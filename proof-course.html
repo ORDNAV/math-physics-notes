@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Craft of Proof — An Interactive Course</title>
+<script>(function(){try{var t=localStorage.getItem("proofcourse.theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']] },
+  chtml: { scale: 1.0 }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js" async></script>
+<style>
+:root{
+  --bg:#f7f5f0; --panel:#ffffff; --ink:#1c1e21; --muted:#6b6f76; --line:#e3ded3;
+  --accent:#7a4522; --accent2:#2f6b57; --accent3:#3a4a7a; --gold:#b8892b;
+  --def:#eef4f1; --thm:#f2eef7; --warn:#fbeeea; --code:#f0ece2;
+  --maxw:820px;
+}
+html[data-theme="dark"]{
+  --bg:#16130f; --panel:#1e1a15; --ink:#ece6da; --muted:#a89e8c; --line:#342d23;
+  --accent:#e0a86a; --accent2:#74c3a0; --accent3:#93a7dd; --gold:#d8ab55;
+  --def:#15231d; --thm:#211b2a; --warn:#2a1c15; --code:#241f18;
+}
+html[data-theme="dark"] header.top{background:rgba(22,19,15,.92)}
+html[data-theme="dark"] .worked{background:#1b1712}
+html[data-theme="dark"] .exercise{background:#20190f}
+html[data-theme="dark"] .hero{box-shadow:none}
+html[data-theme="dark"] kbd{background:var(--accent3);color:#16130f}
+html[data-theme="dark"] nav.toc a.active,html[data-theme="dark"] nav.toc a.active.done::before{color:#16130f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Georgia,'Iowan Old Style',Cambria,'Times New Roman',serif;line-height:1.62;font-size:18px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(247,245,240,.94);
+  backdrop-filter:saturate(140%) blur(6px);border-bottom:1px solid var(--line);padding:10px 20px}
+.topbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.brand{font-weight:700;font-size:19px;letter-spacing:.2px}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-spacing:0}
+.progwrap{flex:1;max-width:360px}
+.progbar{height:9px;background:var(--code);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.progfill{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--gold));transition:width .3s}
+.progtext{font-size:12px;color:var(--muted);margin-top:3px;font-family:system-ui,sans-serif}
+.resetbtn{font-family:system-ui,sans-serif;font-size:12px;color:var(--muted);background:none;
+  border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer}
+.resetbtn:hover{color:var(--ink);border-color:var(--muted)}
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px 1fr;gap:28px;padding:24px 20px 80px}
+nav.toc{position:sticky;top:74px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;
+  font-family:system-ui,sans-serif;font-size:13.5px;border-right:1px solid var(--line);padding-right:14px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 8px;border-radius:6px;margin:1px 0}
+nav.toc a:hover{background:var(--code);color:var(--ink)}
+nav.toc a.done::before{content:"✓ ";color:var(--accent2);font-weight:700}
+nav.toc a.active{background:var(--accent);color:#fff}
+nav.toc a.active.done::before{color:#fff}
+nav.toc .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin:14px 0 4px;font-weight:700}
+main{min-width:0}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px 34px;margin-bottom:26px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.hero h1{margin:0 0 6px;font-size:32px;line-height:1.15}
+.hero p{color:var(--muted);margin:.4em 0}
+section.module{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:26px 34px;margin-bottom:22px;scroll-margin-top:80px}
+section.module>h2{font-size:25px;margin:.1em 0 .1em;border-bottom:2px solid var(--line);padding-bottom:10px}
+.mnum{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h3{font-size:19px;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.7em 0}
+.callout{border-radius:10px;padding:14px 18px;margin:16px 0;border:1px solid var(--line)}
+.callout .lab{font-family:system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:4px}
+.def{background:var(--def)} .def .lab{color:var(--accent2)}
+.thm{background:var(--thm)} .thm .lab{color:var(--accent3)}
+.warn{background:var(--warn)} .warn .lab{color:var(--accent)}
+.worked{border-left:3px solid var(--accent2);background:#fbfcfb;padding:8px 18px;margin:16px 0;border-radius:0 8px 8px 0}
+.worked .lab{font-family:system-ui,sans-serif;font-size:12px;font-weight:700;color:var(--accent2);letter-spacing:.06em}
+.exercise{border:1px dashed var(--gold);border-radius:10px;padding:14px 18px;margin:18px 0;background:#fffdf8}
+.exercise .lab{font-family:system-ui,sans-serif;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+details{margin:8px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px 12px}
+details[open]{padding-bottom:10px}
+summary{cursor:pointer;font-family:system-ui,sans-serif;font-size:14px;font-weight:600;padding:8px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:var(--gold)}
+details[open]>summary::before{content:"▾ "}
+.hint summary{color:var(--accent3)} .soln summary{color:var(--accent)}
+code,.mono{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px}
+.done-toggle{font-family:system-ui,sans-serif;font-size:13px;margin-top:20px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);display:flex;align-items:center;gap:8px}
+.done-toggle input{width:17px;height:17px;accent-color:var(--accent2);cursor:pointer}
+table.ref{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+table.ref th,table.ref td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.ref th{background:var(--code);font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}nav.toc{display:none}.grid2{grid-template-columns:1fr}}
+.tip{font-size:15px;color:var(--muted);font-style:italic}
+kbd{font-family:system-ui,sans-serif;font-size:11px;background:var(--ink);color:#fff;border-radius:4px;padding:1px 6px}
+.pill{display:inline-block;font-family:system-ui,sans-serif;font-size:11px;background:var(--code);border:1px solid var(--line);border-radius:20px;padding:2px 10px;margin:2px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topbar">
+    <div class="brand">The Craft of Proof <small>from logic to mathematical maturity</small></div>
+    <div class="progwrap">
+      <div class="progbar"><div class="progfill" id="progfill"></div></div>
+      <div class="progtext" id="progtext">0 of 0 modules complete</div>
+    </div>
+    <button class="resetbtn" id="themebtn">Light mode</button>
+      <button class="resetbtn" id="resetbtn">Reset progress</button>
+  </div>
+</header>
+<div class="layout">
+<nav class="toc" id="toc"></nav>
+<main id="content">
+
+<div class="hero">
+  <h1>The Craft of Proof</h1>
+  <p>An interactive course to build the <strong>mathematical maturity</strong> and abstract reasoning you need to write rigorous proofs yourself — starting from the logic beneath everything and ending with the habits of mind mathematicians actually use.</p>
+  <p class="tip">How to use this: read each module top to bottom, and <strong>attempt every exercise before opening the hints</strong>. The hints are layered — open one at a time, and only advance when you are genuinely stuck. Reveal the full solution last. Tick “Mark complete” as you finish; your progress is saved in this browser.</p>
+  <p><span class="pill">13 modules</span><span class="pill">worked examples</span><span class="pill">layered-hint exercises</span><span class="pill">built-in cheat sheet</span></p>
+</div>
+<section class="module" id="m0" data-title="0 · What a proof is" data-group="Orientation">
+  <div class="mnum">Module 0 · Orientation</div>
+  <h2>What a Proof Actually Is</h2>
+  <p>A <strong>proof</strong> is a finite chain of statements, each of which is either an axiom, a definition, a previously established result, or a logical consequence of earlier statements — ending at the claim you wanted to establish. Nothing more, nothing less. Its job is not to <em>persuade</em> emotionally but to <em>compel</em>: a correct proof leaves no room for a rational sceptic to doubt the conclusion while accepting the hypotheses.</p>
+  <p>Three ideas will recur through the whole course:</p>
+  <div class="callout def"><span class="lab">Definitions are contracts</span>Almost every elementary proof is "unfold the definitions and follow your nose." When stuck, the first move is always: <em>write out exactly what each word means</em>. A proof that "$n$ is even $\Rightarrow n^2$ is even" is really just the definition of "even" applied twice.</div>
+  <div class="callout def"><span class="lab">Structure follows the statement's shape</span>The <em>logical form</em> of a claim dictates the skeleton of its proof before you know any mathematics. "For all $x$, if $P(x)$ then $Q(x)$" is always proved by "Fix an arbitrary $x$; assume $P(x)$; derive $Q(x)$." You can write the first and last lines of most proofs mechanically.</div>
+  <div class="callout warn"><span class="lab">Rigor is honesty about gaps</span>Maturity is not about being clever; it is about noticing the step you were tempted to wave your hands over, and refusing to. Every "clearly," "obviously," and "it follows that" is a place a mistake could hide.</div>
+  <p>The course arc: <strong>Modules 1–5</strong> give you the language (logic, quantifiers, sets, functions). <strong>Modules 6–10</strong> give you the techniques (direct, contrapositive, contradiction, induction, existence/uniqueness, cases). <strong>Modules 11–12</strong> put you in real mathematics and then talk about how proofs are actually <em>found</em>. The <strong>Cheat Sheet</strong> at the end is your memory toolbox.</p>
+  <div class="done-toggle"><input type="checkbox" data-done="m0" id="chk-m0"><label for="chk-m0">Mark complete</label></div>
+</section>
+
+<section class="module" id="m1" data-title="1 · Logic &amp; connectives" data-group="Foundations · language">
+  <div class="mnum">Module 1 · Foundations</div>
+  <h2>Logic and Connectives</h2>
+  <p>A <strong>proposition</strong> is a statement that is definitely true or definitely false (not both). "$7$ is prime" is a proposition; "$x+1$" is not; "this sentence is false" is not. We build compound propositions with five connectives.</p>
+  <div class="callout def"><span class="lab">The five connectives</span>
+  Given propositions $P,Q$: negation $\neg P$ ("not $P$"); conjunction $P\land Q$ ("$P$ and $Q$"); disjunction $P\lor Q$ ("$P$ or $Q$", inclusive); implication $P\Rightarrow Q$ ("if $P$ then $Q$"); biconditional $P\Leftrightarrow Q$ ("$P$ if and only if $Q$"). Their meaning is fixed entirely by truth tables.</div>
+  <p>Two compound propositions are <strong>logically equivalent</strong> ($\equiv$) when they have identical truth values in every row of the truth table. Equivalences are the algebra of reasoning — you rewrite claims into forms that are easier to prove.</p>
+  <div class="callout thm"><span class="lab">Laws you will use constantly</span>
+  De Morgan: $\neg(P\land Q)\equiv \neg P\lor\neg Q$ and $\neg(P\lor Q)\equiv\neg P\land\neg Q$. &nbsp; Implication as disjunction: $(P\Rightarrow Q)\equiv(\neg P\lor Q)$. &nbsp; Contrapositive: $(P\Rightarrow Q)\equiv(\neg Q\Rightarrow\neg P)$. &nbsp; Negated implication: $\neg(P\Rightarrow Q)\equiv(P\land\neg Q)$.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — a truth-table proof</span>
+  <p><em>Claim.</em> $\neg(P\land Q)\equiv \neg P\lor\neg Q$.</p>
+  <p><em>Proof.</em> Build the table over all four assignments of $(P,Q)$:</p>
+  <table class="ref"><tr><th>$P$</th><th>$Q$</th><th>$P\land Q$</th><th>$\neg(P\land Q)$</th><th>$\neg P$</th><th>$\neg Q$</th><th>$\neg P\lor\neg Q$</th></tr>
+  <tr><td>T</td><td>T</td><td>T</td><td>F</td><td>F</td><td>F</td><td>F</td></tr>
+  <tr><td>T</td><td>F</td><td>F</td><td>T</td><td>F</td><td>T</td><td>T</td></tr>
+  <tr><td>F</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td></tr>
+  <tr><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr></table>
+  <p>Columns 4 and 7 agree in every row, so the two propositions are logically equivalent. $\blacksquare$</p>
+  <p class="tip">Notice the shape: to prove an equivalence of <em>propositional</em> formulas, exhaustively checking the finite truth table is a complete, rigorous proof. This will not work once variables range over infinite sets — that is where the real techniques begin.</p></div>
+  <div class="exercise"><span class="lab">Exercise 1A</span>
+  <p>Show that $(P\Rightarrow Q)\equiv(\neg Q\Rightarrow\neg P)$ (a statement and its contrapositive are equivalent).</p>
+  <details class="hint"><summary>Hint 1 — landscape</summary>Same statement type as the worked example: an equivalence of propositional formulas. The technique family is a complete truth table over the four rows.</details>
+  <details class="hint"><summary>Hint 2 — the two columns</summary>Compute the column for $P\Rightarrow Q$ (false only when $P$ is T and $Q$ is F) and the column for $\neg Q\Rightarrow\neg P$ (false only when $\neg Q$ is T and $\neg P$ is F, i.e. $Q$ is F and $P$ is T).</details>
+  <details class="soln"><summary>Solution</summary>
+  <table class="ref"><tr><th>$P$</th><th>$Q$</th><th>$P\Rightarrow Q$</th><th>$\neg Q$</th><th>$\neg P$</th><th>$\neg Q\Rightarrow\neg P$</th></tr>
+  <tr><td>T</td><td>T</td><td>T</td><td>F</td><td>F</td><td>T</td></tr>
+  <tr><td>T</td><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td></tr>
+  <tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td></tr>
+  <tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr></table>
+  <p>Columns 3 and 6 match in all rows, so $(P\Rightarrow Q)\equiv(\neg Q\Rightarrow\neg P)$. $\blacksquare$ This is the logical justification for <em>proof by contrapositive</em> in Module 7.</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 1B</span>
+  <p>A statement's <strong>converse</strong> is $Q\Rightarrow P$. Show by truth table that a statement is <em>not</em> equivalent to its converse, and give a plain-English example where one holds and the other fails.</p>
+  <details class="hint"><summary>Hint 1</summary>You only need one row where $P\Rightarrow Q$ and $Q\Rightarrow P$ disagree to prove non-equivalence.</details>
+  <details class="soln"><summary>Solution</summary><p>In the row $P=$ F, $Q=$ T: $P\Rightarrow Q$ is T but $Q\Rightarrow P$ is F. One differing row suffices to show they are not equivalent. Example: "if $n$ is divisible by $4$ then $n$ is even" is true, but its converse "if $n$ is even then $n$ is divisible by $4$" is false ($n=6$). Confusing a statement with its converse is one of the most common reasoning errors. $\blacksquare$</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m1" id="chk-m1"><label for="chk-m1">Mark complete</label></div>
+</section>
+
+<section class="module" id="m2" data-title="2 · Implication &amp; iff" data-group="Foundations · language">
+  <div class="mnum">Module 2 · Foundations</div>
+  <h2>Implication, Contrapositive, and “If and Only If”</h2>
+  <p>Implication is the connective proofs are built from, and the one beginners misread. $P\Rightarrow Q$ asserts only that <em>you never have $P$ true while $Q$ is false</em>. In particular it is <strong>vacuously true</strong> whenever $P$ is false — "if $0=1$ then I am the Pope" is a true implication.</p>
+  <div class="callout warn"><span class="lab">Three things $P\Rightarrow Q$ does NOT say</span>It does not say $P$ is true. It does not say $Q$ is true. It does not say $Q\Rightarrow P$ (the converse). Asserting the converse from the implication is the classic fallacy of <em>affirming the consequent</em>.</div>
+  <p>The <strong>biconditional</strong> $P\Leftrightarrow Q$ means $P\Rightarrow Q$ <em>and</em> $Q\Rightarrow P$. This is why almost every "iff" proof splits into two halves, proved separately: the "$\Rightarrow$" direction and the "$\Leftarrow$" direction. Keeping them separate is a discipline that prevents circular reasoning.</p>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — structure before content</span>
+  <p><em>Claim.</em> For an integer $n$: $n$ is odd $\Leftrightarrow$ $n^2$ is odd.</p>
+  <p><em>Proof.</em> We prove both directions.</p>
+  <p>($\Rightarrow$) Assume $n$ is odd, so $n=2k+1$ for some integer $k$. Then $n^2=4k^2+4k+1=2(2k^2+2k)+1$, which is odd.</p>
+  <p>($\Leftarrow$) We prove the contrapositive of this direction: if $n$ is <em>even</em> then $n^2$ is even. Assume $n=2k$; then $n^2=4k^2=2(2k^2)$ is even. Hence if $n^2$ is odd, $n$ is odd. $\blacksquare$</p>
+  <p class="tip">Two lessons: (1) an "iff" became two independent tasks; (2) one direction was easier via its contrapositive. Choosing the easier logical form of each piece is a core skill (Module 7).</p></div>
+  <div class="exercise"><span class="lab">Exercise 2A</span>
+  <p>Write the converse, the contrapositive, and the negation of: "If a function $f$ is differentiable at $a$, then $f$ is continuous at $a$." Which of the four statements are true?</p>
+  <details class="hint"><summary>Hint 1</summary>With $P=$ "$f$ differentiable at $a$", $Q=$ "$f$ continuous at $a$": converse is $Q\Rightarrow P$; contrapositive is $\neg Q\Rightarrow\neg P$; negation is $P\land\neg Q$.</details>
+  <details class="hint"><summary>Hint 2</summary>Recall $|x|$ at $a=0$ for the converse; recall the contrapositive is always equivalent to the original.</details>
+  <details class="soln"><summary>Solution</summary><p><strong>Original</strong> (true — a theorem). <strong>Converse:</strong> "if $f$ is continuous at $a$ then $f$ is differentiable at $a$" — <em>false</em>; $f(x)=|x|$ is continuous but not differentiable at $0$. <strong>Contrapositive:</strong> "if $f$ is not continuous at $a$ then $f$ is not differentiable at $a$" — <em>true</em>, being equivalent to the original. <strong>Negation:</strong> "$f$ is differentiable at $a$ and $f$ is not continuous at $a$" — <em>false</em>, since it contradicts the theorem. $\blacksquare$</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 2B</span>
+  <p>Prove: for real $x$, $\;x^2-5x+6=0 \Leftrightarrow (x=2 \text{ or } x=3)$.</p>
+  <details class="hint"><summary>Hint 1</summary>Two directions. One uses factoring; the other substitutes.</details>
+  <details class="soln"><summary>Solution</summary><p>($\Rightarrow$) If $x^2-5x+6=0$ then $(x-2)(x-3)=0$; a product of reals is $0$ only if a factor is $0$, so $x=2$ or $x=3$. ($\Leftarrow$) If $x=2$: $4-10+6=0$. If $x=3$: $9-15+6=0$. Either way the equation holds. $\blacksquare$ The "product is zero" step secretly uses that $\mathbb{R}$ has no zero divisors — an axiom worth noticing.</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m2" id="chk-m2"><label for="chk-m2">Mark complete</label></div>
+</section>
+
+<section class="module" id="m3" data-title="3 · Quantifiers" data-group="Foundations · language">
+  <div class="mnum">Module 3 · Foundations</div>
+  <h2>Quantifiers and Their Negations</h2>
+  <p>Real mathematics quantifies over infinite sets, so truth tables die here and technique begins. Two quantifiers: the universal $\forall$ ("for all") and the existential $\exists$ ("there exists").</p>
+  <div class="callout def"><span class="lab">How each is proved and disproved</span>
+  To prove $\forall x\,P(x)$: fix an <em>arbitrary</em> $x$ and prove $P(x)$ using nothing special about it. To disprove it: exhibit one <strong>counterexample</strong>. To prove $\exists x\,P(x)$: <strong>construct</strong> (or otherwise guarantee) a witness. To disprove it: show $P(x)$ fails for all $x$.</div>
+  <div class="callout thm"><span class="lab">Negation flips quantifiers</span>
+  $\neg\,\forall x\,P(x)\equiv\exists x\,\neg P(x)$ and $\neg\,\exists x\,P(x)\equiv\forall x\,\neg P(x)$. To negate a chain, walk left to right flipping every $\forall\leftrightarrow\exists$ and negating the final predicate: $\neg\,\forall x\,\exists y\,P(x,y)\equiv\exists x\,\forall y\,\neg P(x,y)$.</div>
+  <div class="callout warn"><span class="lab">Order is everything</span>$\forall x\,\exists y$ and $\exists y\,\forall x$ are <em>different</em> claims. "For every lock there is a key" is not "there is a (master) key for every lock." In $\forall x\,\exists y$, the $y$ may depend on $x$; in $\exists y\,\forall x$, one $y$ must work for all $x$. Silently swapping them is the single most common error in analysis proofs.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — order matters, concretely</span>
+  <p>Over the reals, compare (A) $\forall x\,\exists y\;(y>x)$ and (B) $\exists y\,\forall x\;(y>x)$.</p>
+  <p>(A) is <strong>true</strong>: given any $x$, the witness $y=x+1$ satisfies $y>x$. The witness depends on $x$, which is allowed. (B) is <strong>false</strong>: it claims a single real $y$ exceeds every real $x$; but $x=y$ already fails $y>x$. Same predicate, opposite truth values — only the quantifier order changed. $\blacksquare$</p>
+  <p class="tip">This is exactly the gap between "continuous" ($\forall x\,\forall\varepsilon\,\exists\delta$) and "uniformly continuous" ($\forall\varepsilon\,\exists\delta\,\forall x$) — you will meet it in Module 11.</p></div>
+  <div class="exercise"><span class="lab">Exercise 3A</span>
+  <p>Negate, and simplify so no $\neg$ sits left of a quantifier: "$\forall \varepsilon>0\;\exists N\in\mathbb{N}\;\forall n\ge N\;\;|a_n-L|<\varepsilon$" (the definition of $a_n\to L$).</p>
+  <details class="hint"><summary>Hint 1</summary>Flip each quantifier in turn and negate the inner inequality. $\neg(|a_n-L|<\varepsilon)$ is $|a_n-L|\ge\varepsilon$.</details>
+  <details class="hint"><summary>Hint 2</summary>"$\forall n\ge N$" is shorthand for "$\forall n\,(n\ge N\Rightarrow\dots)$"; its negation is "$\exists n\,(n\ge N\land\dots)$", i.e. "$\exists n\ge N$".</details>
+  <details class="soln"><summary>Solution</summary><p>$\exists \varepsilon>0\;\forall N\in\mathbb{N}\;\exists n\ge N\;\;|a_n-L|\ge\varepsilon.$</p><p>In words: there is a fixed error $\varepsilon$ such that, no matter how far out you go, some later term stays at least $\varepsilon$ away from $L$. That is precisely what "$a_n$ does not converge to $L$" means, and knowing this negation cold is how you prove divergence. $\blacksquare$</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 3B</span>
+  <p>Is "$\forall x\in\mathbb{R}\;\exists y\in\mathbb{R}\;\;xy=1$" true? If not, fix it with the smallest honest change to the statement.</p>
+  <details class="hint"><summary>Hint 1</summary>Try to produce the witness $y$ for a given $x$. What is the one value of $x$ that breaks it?</details>
+  <details class="soln"><summary>Solution</summary><p>False: for $x=0$ there is no $y$ with $0\cdot y=1$. For every <em>nonzero</em> $x$ the witness $y=1/x$ works. The smallest honest repair restricts the domain: "$\forall x\in\mathbb{R}\setminus\{0\}\;\exists y\;\;xy=1$", which is true (and is the statement that every nonzero real has a multiplicative inverse — a field axiom). $\blacksquare$ Note how a hidden hypothesis ($x\ne 0$) surfaced by trying to build the witness.</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m3" id="chk-m3"><label for="chk-m3">Mark complete</label></div>
+</section>
+<section class="module" id="m4" data-title="4 · Sets" data-group="Foundations · objects">
+  <div class="mnum">Module 4 · Foundations</div>
+  <h2>Sets and How to Prove Set Statements</h2>
+  <p>A <strong>set</strong> is a collection of objects, its <em>elements</em>; the only primitive is membership, $x\in A$. Sets are equal exactly when they have the same elements — the <strong>Axiom of Extensionality</strong>. This single axiom dictates the shape of nearly every set proof.</p>
+  <div class="callout def"><span class="lab">The definitions you unfold</span>
+  $A\subseteq B$ means $\forall x\,(x\in A\Rightarrow x\in B)$. &nbsp; $A=B$ means $A\subseteq B$ and $B\subseteq A$. &nbsp; $x\in A\cap B$ means $x\in A\land x\in B$; &nbsp; $x\in A\cup B$ means $x\in A\lor x\in B$; &nbsp; $x\in A\setminus B$ means $x\in A\land x\notin B$.</div>
+  <div class="callout thm"><span class="lab">The two master templates</span>
+  To prove <strong>$A\subseteq B$</strong>: "Let $x\in A$ be arbitrary. … Therefore $x\in B$." To prove <strong>$A=B$</strong>: prove $A\subseteq B$ and $B\subseteq A$ separately (double inclusion). These follow directly from the definitions above — set proofs are quantifier-and-connective proofs in disguise.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — double inclusion + De Morgan for sets</span>
+  <p><em>Claim.</em> $A\setminus(B\cup C)=(A\setminus B)\cap(A\setminus C)$.</p>
+  <p><em>Proof.</em> ($\subseteq$) Let $x\in A\setminus(B\cup C)$. Then $x\in A$ and $x\notin B\cup C$. The latter means $\neg(x\in B\lor x\in C)$, which by De Morgan is $x\notin B$ and $x\notin C$. So $x\in A$ and $x\notin B$ (giving $x\in A\setminus B$) and $x\in A$ and $x\notin C$ (giving $x\in A\setminus C$); hence $x\in(A\setminus B)\cap(A\setminus C)$.</p>
+  <p>($\supseteq$) Let $x\in(A\setminus B)\cap(A\setminus C)$. Then $x\in A$, $x\notin B$, and $x\notin C$. From $x\notin B$ and $x\notin C$, De Morgan gives $x\notin B\cup C$. With $x\in A$ this is $x\in A\setminus(B\cup C)$.</p>
+  <p>Both inclusions hold, so the sets are equal. $\blacksquare$</p>
+  <p class="tip">The engine of the proof was the <em>logical</em> De Morgan law from Module 1, applied to the membership predicate. Set algebra is propositional logic wearing a costume.</p></div>
+  <div class="exercise"><span class="lab">Exercise 4A</span>
+  <p>Prove that if $A\subseteq B$ then $A\cap B=A$.</p>
+  <details class="hint"><summary>Hint 1</summary>An equality of sets — use double inclusion. One direction is true for <em>any</em> sets; the other needs the hypothesis $A\subseteq B$.</details>
+  <details class="hint"><summary>Hint 2</summary>For $A\subseteq A\cap B$: take $x\in A$; you need $x\in B$ too, which is exactly where $A\subseteq B$ enters.</details>
+  <details class="soln"><summary>Solution</summary><p>($\subseteq$) Let $x\in A\cap B$. Then $x\in A$ (and $x\in B$), so $x\in A$. [True for any sets.] ($\supseteq$) Let $x\in A$. Since $A\subseteq B$, also $x\in B$. Thus $x\in A$ and $x\in B$, i.e. $x\in A\cap B$. [Here the hypothesis was used.] Both inclusions give $A\cap B=A$. $\blacksquare$</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 4B</span>
+  <p>Disprove: "for all sets $A,B,C$, if $A\cup B=A\cup C$ then $B=C$."</p>
+  <details class="hint"><summary>Hint 1</summary>A universal claim is disproved by one counterexample. Let $A$ swallow the difference between $B$ and $C$.</details>
+  <details class="soln"><summary>Solution</summary><p>Take $A=\{1\}$, $B=\{1\}$, $C=\varnothing$. Then $A\cup B=\{1\}=A\cup C$, yet $B\ne C$. One counterexample refutes the universal statement. $\blacksquare$ (The claim <em>does</em> hold if you also assume $A\cap B=A\cap C$ — a good instinct is to ask what extra hypothesis would rescue a false statement.)</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m4" id="chk-m4"><label for="chk-m4">Mark complete</label></div>
+</section>
+
+<section class="module" id="m5" data-title="5 · Relations &amp; functions" data-group="Foundations · objects">
+  <div class="mnum">Module 5 · Foundations</div>
+  <h2>Relations, Functions, and Well-Definedness</h2>
+  <p>A <strong>function</strong> $f:X\to Y$ assigns to each $x\in X$ exactly one $y\in Y$. Three properties organize most of higher mathematics.</p>
+  <div class="callout def"><span class="lab">Injective, surjective, bijective</span>
+  $f$ is <strong>injective</strong> (one-to-one) if $f(a)=f(b)\Rightarrow a=b$. &nbsp; $f$ is <strong>surjective</strong> (onto) if $\forall y\in Y\,\exists x\in X\;f(x)=y$. &nbsp; $f$ is <strong>bijective</strong> if both. The definition of injectivity is already in contrapositive-friendly form: $a\ne b\Rightarrow f(a)\ne f(b)$.</div>
+  <div class="callout def"><span class="lab">Equivalence relations</span>A relation $\sim$ on $X$ is an <strong>equivalence relation</strong> if it is reflexive ($x\sim x$), symmetric ($x\sim y\Rightarrow y\sim x$), and transitive ($x\sim y\land y\sim z\Rightarrow x\sim z$). Equivalence relations partition $X$ into disjoint classes — the mechanism behind quotient structures $\mathbb{Z}/n\mathbb{Z}$, quotient spaces, and quotient groups.</div>
+  <div class="callout warn"><span class="lab">Well-definedness — the check beginners forget</span>When you define something on equivalence classes by picking a representative (e.g. "$[a]+[b]:=[a+b]$"), you must prove the result does not depend on which representatives you chose. Skipping this is a silent, fatal gap.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — composition preserves injectivity</span>
+  <p><em>Claim.</em> If $f:X\to Y$ and $g:Y\to Z$ are injective, so is $g\circ f$.</p>
+  <p><em>Proof.</em> Suppose $(g\circ f)(a)=(g\circ f)(b)$, i.e. $g(f(a))=g(f(b))$. Since $g$ is injective, $f(a)=f(b)$. Since $f$ is injective, $a=b$. Hence $g\circ f$ is injective. $\blacksquare$</p>
+  <p class="tip">The proof is nothing but "unfold the definition of injective, then apply each hypothesis once." Recognizing which definition to unfold first <em>is</em> the skill.</p></div>
+  <div class="exercise"><span class="lab">Exercise 5A</span>
+  <p>Prove that congruence modulo $n$ — $a\sim b \iff n\mid(a-b)$ — is an equivalence relation on $\mathbb{Z}$.</p>
+  <details class="hint"><summary>Hint 1</summary>Three checks. Unfold "$n\mid m$" as "$\exists k\in\mathbb{Z},\,m=nk$" each time.</details>
+  <details class="hint"><summary>Hint 2</summary>Transitivity: from $a-b=nk$ and $b-c=n\ell$, add to get $a-c=n(k+\ell)$.</details>
+  <details class="soln"><summary>Solution</summary><p><em>Reflexive:</em> $a-a=0=n\cdot 0$, so $a\sim a$. <em>Symmetric:</em> if $a-b=nk$ then $b-a=n(-k)$, so $b\sim a$. <em>Transitive:</em> if $a-b=nk$ and $b-c=n\ell$, then $a-c=(a-b)+(b-c)=n(k+\ell)$, so $a\sim c$. All three hold, so $\sim$ is an equivalence relation. $\blacksquare$ Its classes are the residue classes that form $\mathbb{Z}/n\mathbb{Z}$.</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 5B</span>
+  <p>Let $f:X\to Y$. Prove: $f$ is injective $\iff$ for all subsets $A,B\subseteq X$, $f(A\cap B)=f(A)\cap f(B)$. (Do just the $\Rightarrow$ direction; the interesting inclusion is $f(A)\cap f(B)\subseteq f(A\cap B)$.)</p>
+  <details class="hint"><summary>Hint 1</summary>Take $y\in f(A)\cap f(B)$: it equals $f(a)$ for some $a\in A$ and $f(b)$ for some $b\in B$. Injectivity forces $a=b$.</details>
+  <details class="soln"><summary>Solution</summary><p>The inclusion $f(A\cap B)\subseteq f(A)\cap f(B)$ holds always. For $\supseteq$ assuming $f$ injective: let $y\in f(A)\cap f(B)$. Then $y=f(a)$ with $a\in A$ and $y=f(b)$ with $b\in B$. So $f(a)=f(b)$, and injectivity gives $a=b$. This common point lies in $A\cap B$, and $y=f(a)\in f(A\cap B)$. Hence equality. $\blacksquare$ Without injectivity this fails: distinct $a\in A$, $b\in B$ can share an image.</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m5" id="chk-m5"><label for="chk-m5">Mark complete</label></div>
+</section>
+
+<section class="module" id="m6" data-title="6 · Direct proof" data-group="Techniques">
+  <div class="mnum">Module 6 · Techniques</div>
+  <h2>Direct Proof: Follow the Definitions</h2>
+  <p>A <strong>direct proof</strong> of $P\Rightarrow Q$ assumes $P$ and marches to $Q$ by definitions and prior results. It is the default; reach for anything cleverer only when the direct route stalls. The entire method is: <em>write what you are assuming in symbols, write what you must reach in symbols, and build a bridge.</em></p>
+  <div class="callout def"><span class="lab">Definitions for the examples</span>An integer $n$ is <strong>even</strong> if $n=2k$ for some $k\in\mathbb{Z}$, <strong>odd</strong> if $n=2k+1$. We say $a\mid b$ ("$a$ divides $b$") if $b=ac$ for some $c\in\mathbb{Z}$.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — transitivity of divisibility</span>
+  <p><em>Claim.</em> If $a\mid b$ and $b\mid c$ then $a\mid c$.</p>
+  <p><em>Proof.</em> Assume $a\mid b$ and $b\mid c$. By definition $b=a m$ and $c=b n$ for some integers $m,n$. Substitute the first into the second: $c=b n=(am)n=a(mn)$. Since $mn\in\mathbb{Z}$, this exhibits $c$ as $a$ times an integer, so $a\mid c$. $\blacksquare$</p>
+  <p class="tip">The whole proof is: unfold both hypotheses into equations, substitute, and re-read the result against the definition of the goal. Naming the witnesses ($m,n$) is what makes the substitution possible — <em>always name the object a definition promises</em>.</p></div>
+  <div class="exercise"><span class="lab">Exercise 6A</span>
+  <p>Prove directly: the sum of two odd integers is even.</p>
+  <details class="hint"><summary>Hint 1</summary>Write each odd number with its own witness: $m=2j+1$, $n=2k+1$ — do not reuse the same letter.</details>
+  <details class="hint"><summary>Hint 2</summary>Add, then factor a $2$ out of the result to match the definition of even.</details>
+  <details class="soln"><summary>Solution</summary><p>Let $m=2j+1$ and $n=2k+1$ with $j,k\in\mathbb{Z}$. Then $m+n=2j+2k+2=2(j+k+1)$. Since $j+k+1\in\mathbb{Z}$, $m+n$ is even. $\blacksquare$ The most common beginner slip — writing both as $2k+1$, forcing $m=n$ — is a quantifier error: each "there exists a $k$" gets its own $k$.</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 6B (domain flavor)</span>
+  <p>Let $V$ be a real vector space and $W\subseteq V$. The <em>subspace test</em> says $W$ is a subspace iff $W$ is nonempty and closed under addition and scalar multiplication. Using it, prove that for a linear map $T:V\to V$, the set $\ker T=\{v:Tv=0\}$ is a subspace.</p>
+  <details class="hint"><summary>Hint 1</summary>Three checks: nonempty (is $0$ in it?), closed under $+$, closed under scalars. Use linearity $T(av+bw)=aTv+bTw$.</details>
+  <details class="soln"><summary>Solution</summary><p><em>Nonempty:</em> $T0=0$, so $0\in\ker T$. <em>Addition:</em> if $u,v\in\ker T$ then $T(u+v)=Tu+Tv=0+0=0$, so $u+v\in\ker T$. <em>Scalars:</em> for scalar $a$, $T(av)=aTv=a\cdot 0=0$, so $av\in\ker T$. By the subspace test, $\ker T$ is a subspace. $\blacksquare$ Identical bones to the divisibility proof: unfold the membership condition ($Tv=0$), apply the structural rule (linearity), re-read against the target definition. You met this exact object as the kernel in the rank–nullity theorem.</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m6" id="chk-m6"><label for="chk-m6">Mark complete</label></div>
+</section>
+<section class="module" id="m7" data-title="7 · Contrapositive &amp; contradiction" data-group="Techniques">
+  <div class="mnum">Module 7 · Techniques</div>
+  <h2>Contrapositive and Contradiction</h2>
+  <p>When a direct proof of $P\Rightarrow Q$ stalls because assuming $P$ gives you little to grab, two logically-justified detours help.</p>
+  <div class="callout thm"><span class="lab">Contrapositive</span>Since $(P\Rightarrow Q)\equiv(\neg Q\Rightarrow\neg P)$ (Module 1), you may instead assume $\neg Q$ and derive $\neg P$. Reach for this when $\neg Q$ is a more <em>concrete</em> handle than $P$ — typically when $Q$ is itself a negation or an "irrational/not-divisible/not-equal" statement.</div>
+  <div class="callout thm"><span class="lab">Contradiction (reductio ad absurdum)</span>To prove a statement $S$, assume $\neg S$ and derive a contradiction ($R\land\neg R$ for some $R$). Since $\neg S$ leads to an impossibility, $S$ must hold. Especially natural for proving non-existence and irrationality, where $\neg S$ hands you a concrete object to dismantle.</div>
+  <div class="callout warn"><span class="lab">Don't reach for contradiction reflexively</span>Many "proofs by contradiction" are really direct proofs with a decorative "suppose not" bolted on. If you never actually use the assumption $\neg S$ except to restate the conclusion, delete it — a direct or contrapositive proof is cleaner and less error-prone.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — $\sqrt2$ is irrational (contradiction)</span>
+  <p><em>Proof.</em> Suppose, for contradiction, that $\sqrt2$ is rational. Then $\sqrt2=p/q$ with $p,q\in\mathbb{Z}$, $q\ne 0$, and the fraction in lowest terms (so $p,q$ not both even). Squaring: $2=p^2/q^2$, i.e. $p^2=2q^2$. Thus $p^2$ is even, so $p$ is even (Module 2), say $p=2r$. Then $4r^2=2q^2$, so $q^2=2r^2$, making $q^2$ even and hence $q$ even. But now $p$ and $q$ are both even, contradicting "lowest terms." Therefore $\sqrt2$ is irrational. $\blacksquare$</p>
+  <p class="tip">The contradiction assumption bought us a concrete equation $p^2=2q^2$ to attack. The "lowest terms" setup is what the contradiction finally collides with — always look for the finiteness/minimality you can violate.</p></div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — infinitude of primes (Euclid)</span>
+  <p><em>Proof.</em> Suppose only finitely many primes, $p_1,\dots,p_n$. Let $N=p_1p_2\cdots p_n+1$. Now $N>1$, so it has some prime divisor $p$. If $p$ were one of the $p_i$, then $p$ would divide both $p_1\cdots p_n$ and $N$, hence divide their difference $N-p_1\cdots p_n=1$ — impossible. So $p$ is a prime outside our list, contradicting that the list was complete. Hence there are infinitely many primes. $\blacksquare$</p></div>
+  <div class="exercise"><span class="lab">Exercise 7A</span>
+  <p>Prove by contrapositive: for $n\in\mathbb{Z}$, if $n^2$ is even then $n$ is even.</p>
+  <details class="hint"><summary>Hint 1</summary>The contrapositive is "if $n$ is odd then $n^2$ is odd" — and that has an easy direct proof.</details>
+  <details class="soln"><summary>Solution</summary><p>Contrapositive: assume $n$ is odd, $n=2k+1$. Then $n^2=4k^2+4k+1=2(2k^2+2k)+1$ is odd. Since the contrapositive holds and is equivalent to the original, the claim follows. $\blacksquare$ Directly assuming "$n^2$ even" gives $n^2=2m$, from which extracting "$n$ even" is awkward — the contrapositive dodges that.</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 7B</span>
+  <p>Prove by contradiction: there is no smallest positive rational number.</p>
+  <details class="hint"><summary>Hint 1</summary>Assume such a smallest positive rational $r$ exists, then produce a smaller positive rational.</details>
+  <details class="soln"><summary>Solution</summary><p>Suppose $r$ is the smallest positive rational. Then $r/2$ is rational (rationals are closed under division by $2$) and $0<r/2<r$, a positive rational smaller than $r$ — contradicting minimality. Hence no smallest positive rational exists. $\blacksquare$ The move "halve the supposed extremal object" recurs throughout analysis.</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m7" id="chk-m7"><label for="chk-m7">Mark complete</label></div>
+</section>
+
+<section class="module" id="m8" data-title="8 · Induction" data-group="Techniques">
+  <div class="mnum">Module 8 · Techniques</div>
+  <h2>Mathematical Induction</h2>
+  <p>Induction proves "$\forall n\ge n_0,\;P(n)$" for statements indexed by the natural numbers. It rests on an axiom of $\mathbb{N}$: any set of naturals containing $n_0$ and closed under "add one" contains every natural $\ge n_0$ (equivalently, the <strong>Well-Ordering Principle</strong>: every nonempty set of naturals has a least element).</p>
+  <div class="callout thm"><span class="lab">The template (weak induction)</span>To prove $\forall n\ge n_0\,P(n)$: <strong>Base case</strong> — prove $P(n_0)$. <strong>Inductive step</strong> — fix arbitrary $n\ge n_0$, <em>assume $P(n)$</em> (the induction hypothesis), and prove $P(n+1)$. Conclude $P(n)$ holds for all $n\ge n_0$.</div>
+  <div class="callout thm"><span class="lab">Strong induction</span>Same, but in the step you may assume $P(k)$ for <em>all</em> $n_0\le k\le n$, not just $P(n)$. Use it when $P(n+1)$ depends on earlier cases you cannot control (e.g. factorizations, recursions that jump back more than one step).</div>
+  <div class="callout warn"><span class="lab">Where induction goes wrong</span>(1) Forgetting or fudging the base case — the step alone proves nothing. (2) "Proving" $P(n+1)$ without ever using $P(n)$ — then you did not need induction, or you made an error. (3) The infamous "all horses are the same colour" fallacy: a step that secretly fails at the smallest case ($n=1\to 2$). Always test your step at the very first transition.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — a sum formula (weak)</span>
+  <p><em>Claim.</em> For all $n\ge 1$, $\;1+2+\cdots+n=\dfrac{n(n+1)}{2}$.</p>
+  <p><em>Proof.</em> <em>Base</em> ($n=1$): LHS $=1$, RHS $=\frac{1\cdot2}{2}=1$. ✓ <em>Step:</em> assume $\sum_{i=1}^n i=\frac{n(n+1)}2$. Then
+  $$\sum_{i=1}^{n+1} i=\Big(\sum_{i=1}^{n} i\Big)+(n+1)=\frac{n(n+1)}2+(n+1)=(n+1)\frac{n+2}2=\frac{(n+1)(n+2)}2,$$
+  which is the formula with $n{+}1$ in place of $n$. By induction it holds for all $n\ge1$. $\blacksquare$</p>
+  <p class="tip">The step's key line is "peel off the last term to expose the induction hypothesis." Almost every inductive step is: <em>reduce the $n+1$ object to the $n$ object plus a remainder, then substitute the hypothesis.</em></p></div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — existence of prime factorization (strong)</span>
+  <p><em>Claim.</em> Every integer $n\ge 2$ is a product of primes.</p>
+  <p><em>Proof.</em> Strong induction on $n$. <em>Base</em> $n=2$: $2$ is prime, a product of one prime. <em>Step:</em> let $n>2$ and assume every $k$ with $2\le k<n$ is a product of primes. If $n$ is prime, done. Otherwise $n=ab$ with $2\le a,b<n$; by the hypothesis each of $a,b$ is a product of primes, so their concatenation is a prime factorization of $n$. $\blacksquare$ Weak induction is awkward here because $a,b$ are not $n-1$ — strong induction is the right tool.</p></div>
+  <div class="exercise"><span class="lab">Exercise 8A</span>
+  <p>Prove that $n^3-n$ is divisible by $6$ for all $n\ge 0$.</p>
+  <details class="hint"><summary>Hint 1</summary>Induct on $n$. In the step, expand $(n+1)^3-(n+1)$ and relate it to $n^3-n$.</details>
+  <details class="hint"><summary>Hint 2</summary>$(n+1)^3-(n+1)=(n^3-n)+3n(n+1)$. Now argue $3n(n+1)$ is divisible by $6$ because $n(n+1)$ is even.</details>
+  <details class="soln"><summary>Solution</summary><p><em>Base</em> $n=0$: $0$ is divisible by $6$. <em>Step:</em> assume $6\mid n^3-n$. Then $(n+1)^3-(n+1)=(n^3-n)+3n(n+1)$. The first term is divisible by $6$ by hypothesis. For the second, $n(n+1)$ is a product of consecutive integers, hence even, so $3n(n+1)$ is divisible by $6$. A sum of two multiples of $6$ is a multiple of $6$. By induction, $6\mid n^3-n$ for all $n\ge0$. $\blacksquare$</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 8B (domain flavor)</span>
+  <p>Let $N$ be a linear operator on a finite-dimensional space with $N^{k}=0$ for some $k$ (nilpotent — like the derivative on polynomials). Prove that $I-N$ is invertible, with inverse $I+N+N^2+\cdots+N^{k-1}$. <em>(No induction strictly needed — a telescoping identity does it; prove the identity, then note why it terminates.)</em></p>
+  <details class="hint"><summary>Hint 1</summary>Compute $(I-N)(I+N+\cdots+N^{k-1})$ and let it telescope. Use $N^k=0$.</details>
+  <details class="soln"><summary>Solution</summary><p>Let $S=I+N+\cdots+N^{k-1}$. Then $(I-N)S=(I+N+\cdots+N^{k-1})-(N+N^2+\cdots+N^{k})=I-N^{k}=I-0=I$. The same computation gives $S(I-N)=I$. Hence $I-N$ is invertible with inverse $S$. $\blacksquare$ This is the "Neumann series" truncated by nilpotency — the finite analogue of $\frac{1}{1-x}=\sum x^n$. You saw $D$ on $P_3$ with $D^4=0$; here is why $I-D$ is invertible on that space.</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m8" id="chk-m8"><label for="chk-m8">Mark complete</label></div>
+</section>
+
+<section class="module" id="m9" data-title="9 · Existence, uniqueness, counterexamples" data-group="Techniques">
+  <div class="mnum">Module 9 · Techniques</div>
+  <h2>Existence, Uniqueness, and Counterexamples</h2>
+  <p>Many theorems assert that an object <em>exists</em>, or exists <em>uniquely</em>, or that a pattern <em>fails</em>. Each has a signature proof shape.</p>
+  <div class="callout thm"><span class="lab">The three shapes</span>
+  <strong>Existence:</strong> to prove $\exists x\,P(x)$, <em>construct</em> a witness and verify $P$ (constructive), or derive a contradiction from "no $x$ works" (non-constructive). <strong>Uniqueness:</strong> assume two objects $x_1,x_2$ both satisfy the property and prove $x_1=x_2$. <strong>Existence + uniqueness</strong> = do both, separately. <strong>Disproof of $\forall$:</strong> exhibit one counterexample.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — uniqueness of the identity in a group</span>
+  <p><em>Claim.</em> A group has exactly one identity element.</p>
+  <p><em>Proof (uniqueness).</em> Suppose $e$ and $e'$ are both identities. Because $e$ is an identity, $e\ast e'=e'$. Because $e'$ is an identity, $e\ast e'=e$. Two expressions equal to the same thing are equal: $e=e\ast e'=e'$. So the identity is unique. $\blacksquare$</p>
+  <p class="tip">The uniqueness template in its purest form: name two candidates, use each one's defining property once, force them equal. The trick — evaluating the <em>same</em> product $e\ast e'$ two ways — is worth remembering.</p></div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — a counterexample</span>
+  <p><em>Claim to disprove.</em> "Every continuous function on an open interval is bounded." <em>Counterexample:</em> $f(x)=1/x$ on $(0,1)$ is continuous but unbounded as $x\to0^+$. One example settles it. $\blacksquare$ Finding the right counterexample is a creative act — probe the boundary, the degenerate case, the place a hypothesis is missing (here: the interval is not <em>closed</em>).</p></div>
+  <div class="exercise"><span class="lab">Exercise 9A</span>
+  <p>Prove that every real number $x$ has a unique additive inverse: a unique $y$ with $x+y=0$.</p>
+  <details class="hint"><summary>Hint 1</summary>Existence: exhibit one (what is it?). Uniqueness: suppose $y$ and $y'$ both work and use associativity/commutativity of $+$.</details>
+  <details class="soln"><summary>Solution</summary><p><em>Existence:</em> $y=-x$ satisfies $x+(-x)=0$. <em>Uniqueness:</em> suppose $x+y=0$ and $x+y'=0$. Then $y=y+0=y+(x+y')=(y+x)+y'=0+y'=y'$. So the inverse is unique. $\blacksquare$ The uniqueness argument used only the group axioms — it holds in <em>any</em> group, which is why you prove it once and reuse it forever.</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 9B</span>
+  <p>True or false, with proof or counterexample: "If $f:\mathbb{R}\to\mathbb{R}$ is injective then $f$ is monotonic (strictly increasing or strictly decreasing)."</p>
+  <details class="hint"><summary>Hint 1</summary>It sounds plausible but drops a hypothesis. Continuity is what forces monotonicity; without it you have freedom. Build a piecewise/injective-but-jumpy $f$.</details>
+  <details class="soln"><summary>Solution</summary><p>False. Let $f(x)=1/x$ for $x\ne 0$ and $f(0)=0$. This is injective on $\mathbb{R}$: the map $x\mapsto 1/x$ is injective on $\mathbb{R}\setminus\{0\}$ with values in $\mathbb{R}\setminus\{0\}$, and $f(0)=0$ supplies the one missing value. But it is not monotonic: $f(1)=1>f(2)=\tfrac12$ is a decrease, while $f(-1)=-1<f(1)=1$ is an increase. So injective does not imply monotonic. The missing hypothesis is continuity — the true theorem is “continuous + injective $\Rightarrow$ strictly monotonic.” $\blacksquare$ <span class="tip">Moral: when a plausible claim is false, the fix is usually a missing hypothesis — name it.</span></p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m9" id="chk-m9"><label for="chk-m9">Mark complete</label></div>
+</section>
+<section class="module" id="m10" data-title="10 · Cases, WLOG, pigeonhole" data-group="Techniques">
+  <div class="mnum">Module 10 · Techniques</div>
+  <h2>Cases, WLOG, and the Pigeonhole Principle</h2>
+  <p>Three tactical moves that show up inside proofs of every kind.</p>
+  <div class="callout thm"><span class="lab">Proof by cases</span>If the hypotheses split the situation into finitely many exhaustive possibilities, prove the conclusion in each. The obligations: the cases must be <em>exhaustive</em> (cover everything) and ideally disjoint. Common splits: $n$ even/odd; $x<0$, $x=0$, $x>0$; a divisor's residue mod $m$.</div>
+  <div class="callout thm"><span class="lab">Without loss of generality (WLOG)</span>When a symmetry makes several cases identical up to relabeling, prove one and say the others follow "WLOG." Legitimate only when the symmetry is real — you must be able to permute the names and recover the other cases verbatim. Misused WLOG hides genuine gaps.</div>
+  <div class="callout thm"><span class="lab">Pigeonhole principle</span>If $n+1$ objects go into $n$ boxes, some box holds at least two. Trivial to state, astonishingly powerful: the art is choosing the objects and the boxes so a collision means what you want.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — cases + WLOG: the triangle inequality</span>
+  <p><em>Claim.</em> For all real $a,b$: $|a+b|\le|a|+|b|$.</p>
+  <p><em>Proof.</em> For any real $t$, $-|t|\le t\le|t|$. Adding the inequalities for $t=a$ and $t=b$: $-(|a|+|b|)\le a+b\le|a|+|b|$. A number sandwiched between $-M$ and $M$ satisfies $|a+b|\le M=|a|+|b|$. $\blacksquare$ (A tidy route that dissolves the cases; the case-based proof — signs of $a,b$ — also works and is a good exercise in WLOG.)</p></div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — pigeonhole</span>
+  <p><em>Claim.</em> Among any $n+1$ integers chosen from $\{1,2,\dots,2n\}$, two are consecutive.</p>
+  <p><em>Proof.</em> Partition $\{1,\dots,2n\}$ into the $n$ pairs $\{1,2\},\{3,4\},\dots,\{2n-1,2n\}$ — these are the boxes. Choosing $n+1$ numbers, by pigeonhole two land in the same pair; a pair's members differ by $1$, so they are consecutive. $\blacksquare$ The whole proof is the choice of boxes.</p></div>
+  <div class="exercise"><span class="lab">Exercise 10A</span>
+  <p>Prove that for every integer $n$, $n^2$ leaves remainder $0$ or $1$ upon division by $4$. (Hence no perfect square is $\equiv 2$ or $3\pmod 4$.)</p>
+  <details class="hint"><summary>Hint 1</summary>Cases on the parity of $n$: $n=2k$ or $n=2k+1$. Square each.</details>
+  <details class="soln"><summary>Solution</summary><p><em>Case $n=2k$:</em> $n^2=4k^2\equiv 0\pmod 4$. <em>Case $n=2k+1$:</em> $n^2=4k^2+4k+1=4(k^2+k)+1\equiv 1\pmod 4$. These cases are exhaustive, so $n^2\bmod 4\in\{0,1\}$. $\blacksquare$ Instantly: $3$ is not a sum of... and no square ends in $2,3\pmod 4$ — a favorite tool for showing equations have no integer solutions.</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 10B</span>
+  <p>Show that any $5$ points placed in a unit square have two within distance $\frac{\sqrt2}{2}$ of each other.</p>
+  <details class="hint"><summary>Hint 1</summary>Cut the unit square into $4$ smaller squares (boxes). Five points, four boxes.</details>
+  <details class="hint"><summary>Hint 2</summary>Two points in the same $\tfrac12\times\tfrac12$ square are at most a diagonal apart. What is that diagonal?</details>
+  <details class="soln"><summary>Solution</summary><p>Divide the unit square into four $\tfrac12\times\tfrac12$ sub-squares. By pigeonhole, two of the five points lie in the same sub-square. The greatest distance within a $\tfrac12\times\tfrac12$ square is its diagonal, $\sqrt{(\tfrac12)^2+(\tfrac12)^2}=\frac{\sqrt2}{2}$. Hence those two points are within $\frac{\sqrt2}{2}$. $\blacksquare$</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m10" id="chk-m10"><label for="chk-m10">Mark complete</label></div>
+</section>
+
+<section class="module" id="m11" data-title="11 · Proofs in the wild" data-group="Into real mathematics">
+  <div class="mnum">Module 11 · Into real mathematics</div>
+  <h2>Proofs in the Wild: Analysis and Algebra</h2>
+  <p>Everything so far now combines. Two proofs from the mathematics you actually use, dissected so you see the same machinery at work.</p>
+  <h3>The $\varepsilon$–$\delta$ definition of a limit</h3>
+  <div class="callout def"><span class="lab">Definition</span>$\displaystyle\lim_{x\to a}f(x)=L$ means: $\forall\varepsilon>0\;\exists\delta>0\;\forall x\;\big(0<|x-a|<\delta\Rightarrow|f(x)-L|<\varepsilon\big)$. The quantifier order ($\varepsilon$ first, then $\delta$ may depend on it) is the whole content — reread Module 3.</div>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — a limit proof, and how it is really found</span>
+  <p><em>Claim.</em> $\displaystyle\lim_{x\to 2}(3x-1)=5$.</p>
+  <p><em>Scratch work (not the proof).</em> We need $|(3x-1)-5|<\varepsilon$, i.e. $|3x-6|=3|x-2|<\varepsilon$, i.e. $|x-2|<\varepsilon/3$. That tells us to choose $\delta=\varepsilon/3$.</p>
+  <p><em>Proof.</em> Let $\varepsilon>0$. Choose $\delta=\varepsilon/3>0$. Then whenever $0<|x-2|<\delta$, $$|(3x-1)-5|=3|x-2|<3\delta=3\cdot\tfrac{\varepsilon}{3}=\varepsilon.$$ Hence the limit is $5$. $\blacksquare$</p>
+  <p class="tip">Two lessons of maturity. (1) You <em>find</em> $\delta$ by working backward from the goal on scratch paper, then present it forward as if you knew it — that reversal is normal, not dishonest. (2) The structure "Let $\varepsilon>0$. Choose $\delta=\dots$. Then $\dots$" is dictated by the $\forall\varepsilon\,\exists\delta$ shape before any algebra.</p></div>
+  <h3>An algebraic structure proof</h3>
+  <div class="worked"><span class="lab">WORKED EXAMPLE — a finite subgroup criterion feel</span>
+  <p><em>Claim.</em> In a group $G$, if $g^2=e$ for every $g\in G$, then $G$ is abelian.</p>
+  <p><em>Proof.</em> The hypothesis says every element is its own inverse: $g^{-1}=g$. Take any $a,b\in G$. Then $ab=(ab)^{-1}$ (since $ab$ is its own inverse) $=b^{-1}a^{-1}=ba$ (using each element's self-inverse). So $ab=ba$ for all $a,b$; $G$ is abelian. $\blacksquare$ Pure definition-chasing: translate the hypothesis into $g^{-1}=g$, then compute.</p></div>
+  <div class="exercise"><span class="lab">Exercise 11A</span>
+  <p>Prove from the definition that $\displaystyle\lim_{x\to 3}x^2=9$. (You will need to bound $|x+3|$ by first restricting $\delta\le 1$.)</p>
+  <details class="hint"><summary>Hint 1</summary>$|x^2-9|=|x-3||x+3|$. Control $|x-3|$ with $\delta$; but $|x+3|$ also varies — cap it by pre-restricting.</details>
+  <details class="hint"><summary>Hint 2</summary>If $\delta\le1$ then $|x-3|<1\Rightarrow 2<x<4\Rightarrow|x+3|<7$. Then choose $\delta=\min(1,\varepsilon/7)$.</details>
+  <details class="soln"><summary>Solution</summary><p>Let $\varepsilon>0$; choose $\delta=\min(1,\varepsilon/7)$. Suppose $0<|x-3|<\delta$. Since $\delta\le 1$, $|x+3|=|(x-3)+6|\le|x-3|+6<7$. Hence $$|x^2-9|=|x-3|\,|x+3|<\delta\cdot 7\le\tfrac{\varepsilon}{7}\cdot 7=\varepsilon.$$ So the limit is $9$. $\blacksquare$ The "$\delta=\min(1,\dots)$" trick — tame the wild factor first, then finish — is a permanent fixture of analysis.</p></details></div>
+  <div class="exercise"><span class="lab">Exercise 11B (your domains)</span>
+  <p>Let $A$ be a self-adjoint operator on a complex inner-product space ($\langle Ax,y\rangle=\langle x,Ay\rangle$). Prove every eigenvalue of $A$ is real. <em>(This is why quantum observables have real spectra.)</em></p>
+  <details class="hint"><summary>Hint 1</summary>Let $Ax=\lambda x$ with $x\ne0$. Compute $\langle Ax,x\rangle$ two ways using self-adjointness.</details>
+  <details class="hint"><summary>Hint 2</summary>$\langle Ax,x\rangle=\lambda\langle x,x\rangle$, while $\langle x,Ax\rangle=\overline{\lambda}\langle x,x\rangle$. Self-adjointness equates them; $\langle x,x\rangle\ne0$.</details>
+  <details class="soln"><summary>Solution</summary><p>Suppose $Ax=\lambda x$, $x\ne 0$. Then $\langle Ax,x\rangle=\langle\lambda x,x\rangle=\lambda\langle x,x\rangle$. By self-adjointness, $\langle Ax,x\rangle=\langle x,Ax\rangle=\langle x,\lambda x\rangle=\overline{\lambda}\langle x,x\rangle$. Therefore $\lambda\langle x,x\rangle=\overline{\lambda}\langle x,x\rangle$. Since $x\ne0$, $\langle x,x\rangle>0$, so we may cancel it: $\lambda=\overline{\lambda}$, i.e. $\lambda\in\mathbb{R}$. $\blacksquare$ Every tool of the course appears: unfold a definition (self-adjoint), compute one quantity two ways (as in the group-identity proof), and use a nondegeneracy fact ($\langle x,x\rangle\ne0$) to cancel.</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m11" id="chk-m11"><label for="chk-m11">Mark complete</label></div>
+</section>
+
+<section class="module" id="m12" data-title="12 · Mathematical maturity" data-group="Into real mathematics">
+  <div class="mnum">Module 12 · Into real mathematics</div>
+  <h2>Mathematical Maturity: How Proofs Are Found</h2>
+  <p>Techniques are the grammar; maturity is knowing what to <em>say</em>. Finished proofs hide the search that produced them. Here is the search.</p>
+  <div class="callout thm"><span class="lab">Pólya's loop</span><strong>Understand</strong> — restate the problem in your own words; name every object; write hypotheses and goal in symbols. <strong>Plan</strong> — what kind of statement is the goal (its logical shape picks the skeleton)? have you seen a similar problem? <strong>Execute</strong> — carry out the plan, justifying each step. <strong>Look back</strong> — check it, and ask what else the argument proves.</div>
+  <div class="callout def"><span class="lab">Moves that generate ideas when stuck</span>
+  <strong>Work backward</strong> from the goal until it meets something you can reach forward (the $\varepsilon$–$\delta$ scratch work). <strong>Specialize</strong>: test $n=1,2,3$, or the simplest nontrivial case, to see the mechanism. <strong>Generalize</strong>: sometimes a stronger statement is easier because the induction hypothesis is stronger. <strong>Draw a picture</strong> / compute an example. <strong>Name the obstruction</strong>: say precisely what is stopping you — often the definition you have not unfolded. <strong>Change representation</strong>: coordinates ↔ abstract, algebra ↔ geometry (the divided-power basis that turned a derivative into a shift).</div>
+  <div class="callout warn"><span class="lab">The error catalogue — audit your own proofs against this</span>
+  <strong>Affirming the consequent</strong> (using the converse). &nbsp;<strong>Quantifier swap</strong> ($\forall\exists$ vs $\exists\forall$). &nbsp;<strong>Circular reasoning</strong> (assuming what you're proving, often disguised). &nbsp;<strong>Dividing by something possibly zero.</strong> &nbsp;<strong>Losing a case</strong> (non-exhaustive split, illegitimate WLOG). &nbsp;<strong>Missing base case</strong> or an inductive step that fails at the first transition. &nbsp;<strong>Well-definedness skipped</strong> on quotient constructions. &nbsp;<strong>Existence assumed</strong> ("let $x$ be the smallest…" without knowing one exists).</div>
+  <div class="callout def"><span class="lab">Habits of mature provers</span>Read proofs actively — pause and try to continue before reading on. Keep a private list of <em>tricks</em> you have seen (halve the extremal object, evaluate one quantity two ways, add $0$ cleverly, telescope, pass to the contrapositive). Rewrite your own proofs for a skeptical reader. When you finish, ask: <em>which hypotheses did I actually use?</em> An unused hypothesis is a clue — either the result is stronger than stated, or you made a mistake.</div>
+  <div class="worked"><span class="lab">A worked search — watch the moves fire</span>
+  <p><em>Problem.</em> Show that among any $6$ people, either $3$ mutually know each other or $3$ are mutual strangers.</p>
+  <p><em>Search.</em> Logical shape: an existence claim ("there exist $3$…"). <em>Specialize/represent:</em> model people as vertices, "knows" as a red edge, "stranger" as blue; goal is a monochromatic triangle. <em>Focus one object:</em> fix a person $P$; they have $5$ edges in $2$ colours. <em>Pigeonhole!</em> Some colour, say red, appears on $\ge 3$ of $P$'s edges — to persons $A,B,C$. <em>Cases:</em> if any of $AB,AC,BC$ is red, that pair with $P$ is a red triangle; if none is red, then $A,B,C$ form a blue triangle. Either way, done.</p>
+  <p><em>Proof (cleaned up).</em> Fix a person $P$. Of the $5$ others, by pigeonhole at least $3$ — call them $A,B,C$ — share the same relation with $P$; say all three know $P$. If two of $A,B,C$ know each other, they and $P$ are a mutual-acquaintance triple. If no two of $A,B,C$ know each other, then $A,B,C$ are mutual strangers. In both cases a monochromatic triple exists. $\blacksquare$</p>
+  <p class="tip">Notice: pigeonhole + cases, chosen because the goal was "there exist 3 …" and one person's 5 edges in 2 colours screamed pigeonhole. The finished proof is four lines; the <em>search</em> is what you are training.</p></div>
+  <div class="exercise"><span class="lab">Capstone exercise</span>
+  <p>Prove: every integer $n\ge 2$ has a prime divisor. Then, in one sentence each, name the technique family, the key definition you unfolded, and the one fact about $\mathbb{N}$ you relied on.</p>
+  <details class="hint"><summary>Hint 1</summary>Consider the set of divisors of $n$ that are $\ge 2$; it is nonempty. Use well-ordering to grab its least element and argue that least divisor must be prime.</details>
+  <details class="soln"><summary>Solution</summary><p>Let $D=\{d\in\mathbb{Z}: d\ge 2,\ d\mid n\}$. Since $n\mid n$ and $n\ge2$, $n\in D$, so $D\ne\varnothing$. By the Well-Ordering Principle $D$ has a least element $p$. If $p$ were composite, $p=ab$ with $2\le a<p$; then $a\mid p\mid n$ so $a\in D$ with $a<p$, contradicting minimality. Hence $p$ is prime and $p\mid n$. $\blacksquare$</p><p><strong>Technique:</strong> extremal/contradiction via well-ordering. <strong>Definition unfolded:</strong> "prime" (no divisor strictly between $1$ and itself). <strong>Fact about $\mathbb{N}$:</strong> Well-Ordering — every nonempty set of positive integers has a least element.</p></details></div>
+  <div class="done-toggle"><input type="checkbox" data-done="m12" id="chk-m12"><label for="chk-m12">Mark complete</label></div>
+</section>
+<section class="module" id="cheat" data-title="★ Cheat Sheet" data-group="Reference">
+  <div class="mnum">Reference · Mental Toolbox</div>
+  <h2>Cheat Sheet — Axioms, Theorems &amp; Templates to Know Cold</h2>
+  <p class="tip">These are the items worth holding in memory so you can act on them without lookup. Recall them until they are reflexes.</p>
+
+  <h3>1. Logical equivalences (the algebra of reasoning)</h3>
+  <table class="ref">
+  <tr><th>Name</th><th>Equivalence</th></tr>
+  <tr><td>Double negation</td><td>$\neg(\neg P)\equiv P$</td></tr>
+  <tr><td>De Morgan</td><td>$\neg(P\land Q)\equiv\neg P\lor\neg Q$; &nbsp; $\neg(P\lor Q)\equiv\neg P\land\neg Q$</td></tr>
+  <tr><td>Implication</td><td>$(P\Rightarrow Q)\equiv(\neg P\lor Q)$</td></tr>
+  <tr><td>Contrapositive</td><td>$(P\Rightarrow Q)\equiv(\neg Q\Rightarrow\neg P)$</td></tr>
+  <tr><td>Negated implication</td><td>$\neg(P\Rightarrow Q)\equiv(P\land\neg Q)$</td></tr>
+  <tr><td>Biconditional</td><td>$(P\Leftrightarrow Q)\equiv(P\Rightarrow Q)\land(Q\Rightarrow P)$</td></tr>
+  <tr><td>Distributive</td><td>$P\land(Q\lor R)\equiv(P\land Q)\lor(P\land R)$; &nbsp; dually for $\lor/\land$</td></tr>
+  <tr><td>Contradiction / tautology</td><td>$P\land\neg P\equiv\text{F}$; &nbsp; $P\lor\neg P\equiv\text{T}$</td></tr>
+  </table>
+
+  <h3>2. Quantifier negation (walk left→right, flip each, negate the end)</h3>
+  <table class="ref">
+  <tr><td>$\neg\,\forall x\,P(x)\;\equiv\;\exists x\,\neg P(x)$</td><td>$\neg\,\exists x\,P(x)\;\equiv\;\forall x\,\neg P(x)$</td></tr>
+  <tr><td>$\neg\,\forall x\exists y\,P\;\equiv\;\exists x\forall y\,\neg P$</td><td>$\neg\,\exists x\forall y\,P\;\equiv\;\forall x\exists y\,\neg P$</td></tr>
+  </table>
+  <p class="tip">Order matters: $\forall x\exists y$ (the $y$ may depend on $x$) $\ne$ $\exists y\forall x$ (one $y$ for all). Continuity vs uniform continuity lives here.</p>
+
+  <h3>3. Proof-pattern templates (logical shape ⟶ skeleton)</h3>
+  <table class="ref">
+  <tr><th>Goal shape</th><th>Opening move</th></tr>
+  <tr><td>$\forall x\,P(x)$</td><td>"Let $x$ be arbitrary. …[derive $P(x)$ using nothing special about $x$]."</td></tr>
+  <tr><td>$\exists x\,P(x)$</td><td>Construct/produce a witness $x_0$; verify $P(x_0)$. (Or contradiction.)</td></tr>
+  <tr><td>$P\Rightarrow Q$ (direct)</td><td>"Assume $P$. …[unfold definitions]… Therefore $Q$."</td></tr>
+  <tr><td>$P\Rightarrow Q$ (contrapositive)</td><td>"Assume $\neg Q$. … Therefore $\neg P$."</td></tr>
+  <tr><td>$S$ (contradiction)</td><td>"Suppose $\neg S$. …[derive $R\land\neg R$]… contradiction, so $S$."</td></tr>
+  <tr><td>$P\Leftrightarrow Q$</td><td>Prove ($\Rightarrow$) and ($\Leftarrow$) separately.</td></tr>
+  <tr><td>$A=B$ (sets)</td><td>Double inclusion: $A\subseteq B$ and $B\subseteq A$.</td></tr>
+  <tr><td>$A\subseteq B$</td><td>"Let $x\in A$. … Therefore $x\in B$."</td></tr>
+  <tr><td>$\forall n\ge n_0\,P(n)$</td><td>Induction: base $P(n_0)$; step $P(n)\Rightarrow P(n+1)$ (or strong).</td></tr>
+  <tr><td>Uniqueness</td><td>"Suppose $x_1,x_2$ both work. …[force]… $x_1=x_2$."</td></tr>
+  <tr><td>Disprove $\forall$</td><td>Exhibit one counterexample.</td></tr>
+  <tr><td>Existence + uniqueness</td><td>Do both, separately.</td></tr>
+  </table>
+
+  <h3>4. Definitions to know verbatim</h3>
+  <div class="grid2">
+  <div class="callout def"><span class="lab">Logic / sets / maps</span>even/odd; $a\mid b:\exists c,\,b=ac$; $A\subseteq B$; $A\cap,\cup,\setminus$; injective ($f(a)=f(b)\Rightarrow a=b$); surjective ($\forall y\exists x\,f(x)=y$); bijective; equivalence relation (reflexive, symmetric, transitive).</div>
+  <div class="callout def"><span class="lab">Analysis</span>limit ($\forall\varepsilon\exists\delta\forall x\,0<|x-a|<\delta\Rightarrow|f(x)-L|<\varepsilon$); convergence $a_n\to L$ ($\forall\varepsilon\exists N\forall n\ge N\,|a_n-L|<\varepsilon$); continuity; uniform continuity ($\delta$ independent of $x$); open/closed; compact; supremum (least upper bound).</div>
+  <div class="callout def"><span class="lab">Algebra</span>group (assoc., identity, inverses); abelian; subgroup; vector space (8 axioms); subspace (nonempty, closed under $+$ and scalars); linear map; kernel/image; basis (spanning + independent); dimension.</div>
+  <div class="callout def"><span class="lab">Number theory</span>prime; gcd; $a\equiv b\pmod n$ ($n\mid a-b$); coprime; the division algorithm quotient/remainder.</div>
+  </div>
+
+  <h3>5. Axiom systems (the ground floor)</h3>
+  <table class="ref">
+  <tr><th>System</th><th>Core axioms</th></tr>
+  <tr><td>Field ($\mathbb{R},\mathbb{Q},\mathbb{C}$)</td><td>$+,\times$ associative &amp; commutative; distributive; additive identity $0$ &amp; inverses; multiplicative identity $1\ne0$ &amp; inverses for nonzero. ⟹ no zero divisors.</td></tr>
+  <tr><td>Ordered field ($\mathbb{R}$)</td><td>a total order compatible with $+$ and with $\times$ by positives.</td></tr>
+  <tr><td>Completeness of $\mathbb{R}$</td><td>Every nonempty set bounded above has a least upper bound ($\sup$). — the axiom separating $\mathbb{R}$ from $\mathbb{Q}$; source of IVT, EVT, Bolzano–Weierstrass.</td></tr>
+  <tr><td>Peano ($\mathbb{N}$)</td><td>$0\in\mathbb{N}$; successor is injective; $0$ is no successor; <em>induction axiom</em>. Equivalent to Well-Ordering.</td></tr>
+  <tr><td>Well-Ordering</td><td>Every nonempty subset of $\mathbb{N}$ has a least element. (Powers induction &amp; "smallest counterexample" proofs.)</td></tr>
+  <tr><td>ZFC (set theory), informally</td><td>Extensionality (a set = its members); pairing, union, power set; specification/replacement; infinity; foundation; <em>choice</em>.</td></tr>
+  <tr><td>Axiom of Choice</td><td>A choice function exists for any family of nonempty sets. Underwrites: every vector space has a basis; every ideal extends to a maximal one; Tychonoff; Zorn's Lemma (its usual working form).</td></tr>
+  </table>
+
+  <h3>6. Bedrock theorems for the toolbox</h3>
+  <div class="grid2">
+  <div class="callout thm"><span class="lab">Discrete / algebra</span>Well-Ordering Principle; Division Algorithm; Bézout ($\gcd(a,b)=ax+by$); Euclid's Lemma ($p\mid ab\Rightarrow p\mid a$ or $p\mid b$); Fundamental Theorem of Arithmetic (unique prime factorization); Pigeonhole; Binomial Theorem; Lagrange's Theorem (subgroup order divides group order); Rank–Nullity ($\dim\ker+\dim\operatorname{im}=\dim V$).</div>
+  <div class="callout thm"><span class="lab">Analysis / topology</span>Triangle inequality; AM–GM; Cauchy–Schwarz ($|\langle x,y\rangle|\le\|x\|\,\|y\|$); Intermediate Value Theorem; Extreme Value Theorem; Bolzano–Weierstrass (bounded sequences have convergent subsequences); Heine–Borel (compact $=$ closed &amp; bounded in $\mathbb{R}^n$); Mean Value Theorem; monotone convergence; spectral theorem (self-adjoint ⟹ real spectrum, orthonormal eigenbasis).</div>
+  </div>
+
+  <h3>7. Tricks worth memorizing</h3>
+  <p><span class="pill">work backward, present forward</span><span class="pill">evaluate one quantity two ways</span><span class="pill">halve the extremal object</span><span class="pill">add and subtract the same term</span><span class="pill">telescoping sums</span><span class="pill">$\delta=\min(1,\dots)$ to tame a wild factor</span><span class="pill">pass to the contrapositive</span><span class="pill">choose the right boxes (pigeonhole)</span><span class="pill">change basis / representation</span><span class="pill">smallest counterexample (well-ordering)</span><span class="pill">which hypothesis did I not use?</span></p>
+  <div class="done-toggle"><input type="checkbox" data-done="cheat" id="chk-cheat"><label for="chk-cheat">Mark complete</label></div>
+</section>
+
+</main>
+</div>
+<script>
+(function(){
+  var KEY='proofcourse.progress.v1';
+  var sections=[].slice.call(document.querySelectorAll('section.module'));
+  var toc=document.getElementById('toc');
+  var done={};
+  try{done=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){done={};}
+
+  // theme toggle
+  var THEME='proofcourse.theme', tbtn=document.getElementById('themebtn');
+  function setTheme(t){document.documentElement.setAttribute('data-theme',t);
+    try{localStorage.setItem(THEME,t);}catch(e){}
+    if(tbtn) tbtn.textContent = (t==='dark') ? 'Light mode' : 'Dark mode';}
+  setTheme(document.documentElement.getAttribute('data-theme')||'dark');
+  if(tbtn) tbtn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    setTheme(cur);});
+
+  // build TOC grouped
+  var lastGroup=null;
+  sections.forEach(function(s){
+    var g=s.getAttribute('data-group');
+    if(g!==lastGroup){var h=document.createElement('div');h.className='grp';h.textContent=g;toc.appendChild(h);lastGroup=g;}
+    var a=document.createElement('a');
+    a.href='#'+s.id; a.textContent=s.getAttribute('data-title'); a.setAttribute('data-for',s.id);
+    if(done[s.id]) a.classList.add('done');
+    toc.appendChild(a);
+  });
+
+  var total=sections.length;
+  function refresh(){
+    var n=0; sections.forEach(function(s){if(done[s.id])n++;});
+    document.getElementById('progfill').style.width=(total? (100*n/total):0)+'%';
+    document.getElementById('progtext').textContent=n+' of '+total+' modules complete';
+    sections.forEach(function(s){
+      var link=toc.querySelector('a[data-for="'+s.id+'"]');
+      var box=document.querySelector('input[data-done="'+s.id+'"]');
+      if(box) box.checked=!!done[s.id];
+      if(link) link.classList.toggle('done',!!done[s.id]);
+    });
+  }
+  document.querySelectorAll('input[data-done]').forEach(function(box){
+    box.addEventListener('change',function(){
+      var id=box.getAttribute('data-done');
+      if(box.checked) done[id]=1; else delete done[id];
+      try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}
+      refresh();
+    });
+  });
+  document.getElementById('resetbtn').addEventListener('click',function(){
+    if(!confirm('Clear all progress?'))return;
+    done={}; try{localStorage.removeItem(KEY);}catch(e){}
+    document.querySelectorAll('details[open]').forEach(function(d){d.open=false;});
+    refresh();
+  });
+
+  // active-section highlight
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        toc.querySelectorAll('a').forEach(function(a){a.classList.remove('active');});
+        var link=toc.querySelector('a[data-for="'+en.target.id+'"]');
+        if(link) link.classList.add('active');
+      }
+    });
+  },{rootMargin:'-45% 0px -50% 0px'});
+  sections.forEach(function(s){obs.observe(s);});
+
+  refresh();
+})();
+</script>
+</body>
+</html>

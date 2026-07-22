@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set Theory · Group Theory · Lie Algebras — Interactive Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root {
+  --bg:#0d1117; --sb:#161b27; --card:#1a2035; --border:#252d45;
+  --text:#cdd9f5; --muted:#6e7fa3; --head:#e6f0ff;
+  --accent:#64ffda; --accent2:#c792ea; --gold:#ffc947;
+  --thm-bg:#172040; --thm-b:#4d8ffc;
+  --def-bg:#122a22; --def-b:#3ecf8e;
+  --ex-bg:#2a1e10; --ex-b:#e8a840;
+  --pf-bg:#1e1630; --pf-b:#9c6cd4;
+  --warn-bg:#2a1414; --warn-b:#e06060;
+  --ins-bg:#0e2522; --ins-b:#64ffda;
+  --sw:280px; font-size:17px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Crimson Pro',Georgia,serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;line-height:1.75}
+
+/* ── Sidebar ── */
+#sb{position:fixed;top:0;left:0;bottom:0;width:var(--sw);background:var(--sb);border-right:1px solid var(--border);overflow-y:auto;z-index:200;display:flex;flex-direction:column}
+#sb-head{padding:18px 16px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--sb);z-index:1}
+#sb-head h2{font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+#sb-head p{font-size:12px;color:var(--muted);font-family:'Inter',sans-serif}
+#prog-wrap{height:3px;background:var(--border);margin-top:10px;border-radius:2px;overflow:hidden}
+#prog-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .4s}
+#nav{list-style:none;padding:6px 0;flex:1}
+.nav-label{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:14px 16px 5px}
+.nav-item button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;border-left:3px solid transparent;color:var(--muted);font-family:'Crimson Pro',serif;font-size:15px;padding:7px 16px;cursor:pointer;transition:all .15s;text-align:left}
+.nav-item button:hover{color:var(--text);background:rgba(100,255,218,.05)}
+.nav-item.active button{color:var(--accent);background:rgba(100,255,218,.07);border-left-color:var(--accent)}
+.nav-num{font-family:'JetBrains Mono',monospace;font-size:11px;min-width:22px;color:var(--muted)}
+.nav-item.active .nav-num{color:var(--accent)}
+.nav-done{margin-left:auto;width:14px;height:14px;background:var(--accent);border-radius:50%;font-size:9px;line-height:14px;text-align:center;color:#0d1117;font-weight:bold;display:none}
+.nav-item.done .nav-done{display:block}
+
+/* ── Main ── */
+#main{margin-left:var(--sw);flex:1;min-height:100vh}
+#content{max-width:800px;margin:0 auto;padding:52px 44px 90px}
+
+/* ── Chapter header ── */
+.ch-part{font-family:'Inter',sans-serif;font-size:11px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.ch-num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+.ch-title{font-size:2.3em;font-weight:600;color:var(--head);line-height:1.2;margin:6px 0 10px}
+.ch-sub{font-style:italic;color:var(--muted);font-size:1.05em;margin-bottom:0}
+.ch-divider{border:none;border-top:1px solid var(--border);margin:28px 0}
+
+/* ── Typography ── */
+h2{font-size:1.55em;color:var(--head);margin:36px 0 12px;font-weight:600}
+h3{font-size:1.2em;color:var(--accent2);margin:24px 0 8px;font-weight:600}
+p{margin:0 0 14px}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin:3px 0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:'JetBrains Mono',monospace;background:rgba(100,255,218,.08);padding:2px 5px;border-radius:3px;font-size:.82em}
+strong{color:var(--head);font-weight:600}
+
+/* ── Boxes ── */
+.box{border-left:4px solid;border-radius:0 8px 8px 0;padding:14px 18px;margin:18px 0}
+.box .lbl{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px;display:block}
+.thm{background:var(--thm-bg);border-color:var(--thm-b)} .thm .lbl{color:var(--thm-b)}
+.def{background:var(--def-bg);border-color:var(--def-b)} .def .lbl{color:var(--def-b)}
+.ex{background:var(--ex-bg);border-color:var(--ex-b)} .ex .lbl{color:var(--ex-b)}
+.ins{background:var(--ins-bg);border-color:var(--ins-b)} .ins .lbl{color:var(--ins-b)}
+.warn{background:var(--warn-bg);border-color:var(--warn-b)} .warn .lbl{color:var(--warn-b)}
+details.pf{background:var(--pf-bg);border-left:4px solid var(--pf-b);border-radius:0 8px 8px 0;margin:14px 0}
+details.pf summary{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:var(--pf-b);letter-spacing:.08em;text-transform:uppercase;padding:10px 16px;cursor:pointer;user-select:none}
+details.pf summary::-webkit-details-marker{display:none}
+details.pf summary::before{content:'▶  ';font-size:9px}
+details.pf[open] summary::before{content:'▼  '}
+details.pf .pf-body{padding:4px 16px 14px;border-top:1px solid var(--border)}
+.pf-body p:last-child{margin-bottom:0}
+.qed{float:right;color:var(--pf-b)}
+
+/* ── Interactive ── */
+.demo{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;margin:24px 0}
+.demo h3{color:var(--gold);margin:0 0 14px;font-size:1.05em}
+.btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px 13px;border-radius:6px;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;transition:all .15s;margin:3px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.on{background:rgba(100,255,218,.1);border-color:var(--accent);color:var(--accent)}
+.btn-g{border-color:var(--gold);color:var(--gold)}
+.btn-g:hover,.btn-g.on{background:rgba(255,201,71,.1)}
+select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:6px;font-family:'Inter',sans-serif;font-size:13px;cursor:pointer}
+select:focus{outline:none;border-color:var(--accent)}
+
+/* ── Quiz ── */
+.quiz{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;margin:32px 0 0}
+.quiz>h3{color:var(--gold);margin:0 0 18px;font-size:1.05em}
+.q-item{margin-bottom:20px}
+.q-item p{font-weight:600;color:var(--head);margin-bottom:10px}
+.q-opts{display:flex;flex-direction:column;gap:7px}
+.q-opt{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all .15s;font-size:.95em}
+.q-opt:hover{border-color:var(--accent);background:rgba(100,255,218,.04)}
+.q-opt.right{border-color:var(--def-b);background:rgba(62,207,142,.08);color:var(--def-b)}
+.q-opt.wrong{border-color:var(--warn-b);background:rgba(224,96,96,.08);color:var(--warn-b)}
+.q-opt input{margin-top:3px;accent-color:var(--accent);flex-shrink:0}
+.q-fb{display:none;font-size:.88em;margin-top:7px;padding:7px 11px;border-radius:5px}
+.q-fb.show{display:block}
+.q-fb.ok{background:rgba(62,207,142,.12);color:var(--def-b)}
+.q-fb.no{background:rgba(224,96,96,.12);color:var(--warn-b)}
+.q-check{background:var(--accent);color:#0d1117;border:none;padding:9px 22px;border-radius:6px;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;cursor:pointer;margin-top:6px;transition:opacity .15s}
+.q-check:hover{opacity:.9}
+.q-score{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* ── Chapter nav ── */
+.ch-nav{display:flex;justify-content:space-between;margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}
+.ch-nav button{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 16px;border-radius:7px;cursor:pointer;font-family:'Crimson Pro',serif;font-size:15px;transition:all .15s}
+.ch-nav button:hover{border-color:var(--accent);color:var(--accent)}
+.ch-nav button:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
+
+/* ── Cover ── */
+.cover{text-align:center;padding:40px 0 20px}
+.cover h1{font-size:2.6em;color:var(--head);font-weight:600;line-height:1.2;margin-bottom:12px}
+.cover .sub{font-size:1.1em;color:var(--muted);font-style:italic;margin-bottom:32px}
+.part-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:28px 0;text-align:left}
+.pc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.pc h3{font-size:.95em;margin:0 0 8px;font-family:'Inter',sans-serif;font-weight:600}
+.pc h3.p1{color:var(--accent)} .pc h3.p2{color:var(--accent2)} .pc h3.p3{color:var(--gold)}
+.pc ul{list-style:none;padding:0;margin:0;font-size:.88em;color:var(--muted)}
+.pc li::before{content:'→ ';color:inherit}
+.pc li{color:var(--muted)}
+.start-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0d1117;border:none;padding:13px 30px;border-radius:8px;font-family:'Inter',sans-serif;font-weight:700;font-size:15px;cursor:pointer;margin-top:12px;transition:transform .2s,box-shadow .2s}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(100,255,218,.25)}
+.journey{display:flex;align-items:center;flex-wrap:wrap;gap:7px;justify-content:center;margin:20px 0;font-family:'Inter',sans-serif;font-size:12px}
+.js{background:var(--card);border:1px solid var(--border);padding:5px 12px;border-radius:20px}
+.js.p{border-color:var(--accent);color:var(--accent);font-weight:600}
+.js.s{border-color:var(--accent2);color:var(--accent2)}
+.ja{color:var(--muted);font-size:16px}
+
+/* ── Venn SVG ── */
+.venn-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.venn-btns{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+#venn-svg{max-width:380px;width:100%}
+.venn-lbl{font-family:'Inter',sans-serif;font-size:13px;color:var(--accent);text-align:center;min-height:22px}
+
+/* ── Cayley table ── */
+.ctbl{border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:13px;margin:12px auto}
+.ctbl th,.ctbl td{width:38px;height:38px;text-align:center;border:1px solid var(--border);padding:0;transition:background .15s}
+.ctbl th{background:rgba(100,255,218,.08);color:var(--accent)}
+.ctbl td{background:var(--bg);color:var(--text)}
+.ctbl td:hover{background:rgba(199,146,234,.2)}
+.ctbl .op-cell{background:rgba(199,146,234,.15)!important;color:var(--accent2)!important;font-weight:600}
+
+/* ── Axiom accordion ── */
+.ax-card{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.ax-hd{display:flex;align-items:center;gap:10px;padding:11px 15px;cursor:pointer;transition:background .15s}
+.ax-hd:hover{background:rgba(100,255,218,.04)}
+.ax-num{font-family:'JetBrains Mono',monospace;font-size:11px;background:rgba(100,255,218,.1);color:var(--accent);padding:2px 8px;border-radius:4px;min-width:30px;text-align:center}
+.ax-name{font-weight:600;color:var(--head);flex:1;font-size:.95em}
+.ax-toggle{color:var(--muted);font-size:16px;transition:transform .2s}
+.ax-card.open .ax-toggle{transform:rotate(90deg)}
+.ax-body{display:none;padding:0 15px 14px;border-top:1px solid var(--border)}
+.ax-card.open .ax-body{display:block}
+.ax-formal{font-family:'JetBrains Mono',monospace;font-size:11px;background:rgba(0,0,0,.35);padding:9px 13px;border-radius:5px;color:var(--accent2);margin:10px 0;overflow-x:auto;line-height:1.6}
+.ax-body p{font-size:.93em;color:var(--muted);margin:6px 0 0}
+
+/* ── Fact grid ── */
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:13px}
+.fc h4{font-family:'Inter',sans-serif;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.fc p{font-size:.88em;color:var(--muted);margin:0}
+
+/* ── History note ── */
+.hist{border-left:3px solid var(--gold);padding:10px 15px;margin:14px 0;background:rgba(255,201,71,.04);font-size:.92em;font-style:italic;color:var(--muted)}
+.hist strong{color:var(--gold);font-style:normal}
+
+/* ── KaTeX ── */
+.katex-display{overflow-x:auto;padding:2px 0}
+
+/* ── Mobile ── */
+#mob-bar{display:none;align-items:center;gap:10px;padding:10px 14px;background:var(--sb);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+#mob-toggle{background:none;border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:6px;cursor:pointer;font-size:16px}
+@media(max-width:760px){
+  :root{--sw:0px}
+  #sb{transform:translateX(-280px);width:280px;transition:transform .3s}
+  #sb.open{transform:translateX(0)}
+  #mob-bar{display:flex}
+  #main{margin-left:0}
+  #content{padding:24px 18px 60px}
+  .cover h1{font-size:1.9em}
+}
+</style>
+</head>
+<body>
+
+<aside id="sb">
+  <div id="sb-head">
+    <h2>∈ Sets · Groups · Lie</h2>
+    <p>Interactive Mathematics Course</p>
+    <div id="prog-wrap"><div id="prog-bar"></div></div>
+  </div>
+  <ul id="nav">
+    <li class="nav-item" data-id="home"><button onclick="nav('home')"><span class="nav-num">⌂</span>Overview<span class="nav-done">✓</span></button></li>
+    <li class="nav-label">Part I — Set Theory</li>
+    <li class="nav-item" data-id="0"><button onclick="nav('0')"><span class="nav-num">0</span>Prologue: Why Sets?<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="1"><button onclick="nav('1')"><span class="nav-num">1</span>Naive Set Theory<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="2"><button onclick="nav('2')"><span class="nav-num">2</span>ZFC Axioms<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="3"><button onclick="nav('3')"><span class="nav-num">3</span>Relations<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="4"><button onclick="nav('4')"><span class="nav-num">4</span>Functions<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="5"><button onclick="nav('5')"><span class="nav-num">5</span>Cardinality &amp; Infinity<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="6"><button onclick="nav('6')"><span class="nav-num">6</span>Ordinals &amp; Cardinals<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="7"><button onclick="nav('7')"><span class="nav-num">7</span>Axiom of Choice<span class="nav-done">✓</span></button></li>
+    <li class="nav-label">Part II — Group Theory</li>
+    <li class="nav-item" data-id="8"><button onclick="nav('8')"><span class="nav-num">8</span>Algebraic Structures<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="9"><button onclick="nav('9')"><span class="nav-num">9</span>Groups<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="10"><button onclick="nav('10')"><span class="nav-num">10</span>Subgroups &amp; Cosets<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="11"><button onclick="nav('11')"><span class="nav-num">11</span>Homomorphisms<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="12"><button onclick="nav('12')"><span class="nav-num">12</span>Group Actions<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="13"><button onclick="nav('13')"><span class="nav-num">13</span>Quotient Groups<span class="nav-done">✓</span></button></li>
+    <li class="nav-label">Part III — Lie Theory</li>
+    <li class="nav-item" data-id="14"><button onclick="nav('14')"><span class="nav-num">14</span>Rings, Fields &amp; Algebras<span class="nav-done">✓</span></button></li>
+    <li class="nav-item" data-id="15"><button onclick="nav('15')"><span class="nav-num">15</span>Lie Groups &amp; Lie Algebras<span class="nav-done">✓</span></button></li>
+  </ul>
+</aside>
+
+<div id="mob-bar">
+  <button id="mob-toggle" onclick="toggleSb()">☰</button>
+  <span id="mob-title" style="font-family:'Inter',sans-serif;font-size:13px;color:var(--muted)">Set Theory · Group Theory · Lie</span>
+</div>
+
+<main id="main">
+  <div id="content"></div>
+</main>
+
+<!-- ════════════ CHAPTER TEMPLATES ════════════ -->
+
+<template id="t-home">
+<div class="cover">
+  <p class="ch-part">Welcome</p>
+  <h1 class="ch-title">Sets, Groups<br>&amp; Lie Algebras</h1>
+  <p class="sub">A rigorous interactive course — from the empty set to gauge symmetry</p>
+  <div class="journey">
+    <span class="js p">Set Theory</span><span class="ja">→</span>
+    <span class="js">Relations &amp; Functions</span><span class="ja">→</span>
+    <span class="js">Cardinality</span><span class="ja">→</span>
+    <span class="js p">Group Theory</span><span class="ja">→</span>
+    <span class="js s">Lie Groups</span><span class="ja">→</span>
+    <span class="js s">Lie Algebras</span>
+  </div>
+  <div class="part-cards">
+    <div class="pc"><h3 class="p1">Part I · Set Theory</h3><ul>
+      <li>Naive sets &amp; Russell's paradox</li><li>ZFC axioms (interactive)</li>
+      <li>Relations, equivalence classes</li><li>Functions: inj / surj / bij</li>
+      <li>Cardinality &amp; Cantor's diagonal</li><li>Ordinals, cardinals, ℵ</li>
+      <li>Axiom of Choice &amp; Zorn's Lemma</li>
+    </ul></div>
+    <div class="pc"><h3 class="p2">Part II · Group Theory</h3><ul>
+      <li>Algebraic structure hierarchy</li><li>Groups + Cayley table builder</li>
+      <li>Subgroups &amp; Lagrange's theorem</li><li>Homomorphisms &amp; 1st Iso Thm</li>
+      <li>Group actions, orbits, stabilizers</li><li>Normal subgroups &amp; quotients</li>
+    </ul></div>
+    <div class="pc"><h3 class="p3">Part III · Lie Theory</h3><ul>
+      <li>Rings, fields &amp; algebras over fields</li><li>Lie groups as smooth manifolds</li>
+      <li>Lie algebra = tangent space at e</li><li>The Lie bracket [X,Y]</li>
+      <li>Exponential map exp: 𝔤 → G</li><li>Physics: SO(3), SU(2), gauge fields</li>
+    </ul></div>
+  </div>
+  <p style="color:var(--muted);font-size:.95em;max-width:520px;margin:0 auto 16px">
+    Primary objective: deep understanding of sets. Group theory and Lie algebras grow naturally from that foundation.
+    Targeted at readers with a physics/engineering graduate background who want the <em>why</em>, not just the <em>what</em>.
+  </p>
+  <button class="start-btn" onclick="nav('0')">Begin the Course →</button>
+</div>
+</template>
+
+<!-- ── Chapter 0 ── -->
+<template id="t-0">
+<div>
+  <p class="ch-part">Part I · Set Theory</p>
+  <p class="ch-num">Chapter 0</p>
+  <h1 class="ch-title">Prologue: Why Sets?</h1>
+  <p class="ch-sub">On foundations, crises, and the unreasonable power of a simple idea</p>
+  <hr class="ch-divider">
+
+  <p>In the 1870s Georg Cantor asked an innocent question about the convergence of trigonometric series and, in trying to answer it, invented an entirely new branch of mathematics. The objects he needed — collections of real numbers, then collections of those collections — had never been studied as mathematical objects in their own right. He called them <em>Mengen</em>: sets.</p>
+
+  <p>Within a generation, mathematicians realised that <em>every</em> mathematical object — numbers, functions, spaces, symmetries — could be encoded as a set. This was both liberating and terrifying. If everything is a set, the theory of sets is the foundation of all mathematics. And if that foundation has a crack, everything built on it might collapse.</p>
+
+  <div class="hist"><strong>1901 — Russell's Paradox.</strong> Bertrand Russell showed that the "set of all sets that do not contain themselves" leads to a direct logical contradiction. Cantor's intuitive notion of "any collection whatsoever" is inconsistent.</div>
+
+  <h2>The Hilbert Program and Its Fate</h2>
+  <p>David Hilbert responded with an ambitious programme: formalise <em>all</em> mathematics on a finite set of axioms and prove that system consistent. Ernst Zermelo and Abraham Fraenkel built exactly such an axiom system for set theory (ZF, later ZFC). Then in 1931 Kurt Gödel proved two incompleteness theorems that ended Hilbert's dream:</p>
+
+  <div class="box thm"><span class="lbl">Gödel's Incompleteness Theorems (1931)</span>
+    <p><strong>First:</strong> Any consistent formal system powerful enough to express arithmetic contains true statements that cannot be proved within that system.</p>
+    <p style="margin:8px 0 0"><strong>Second:</strong> Such a system cannot prove its own consistency.</p>
+  </div>
+
+  <p>ZFC survives — we use it — but we know it is either inconsistent or contains unprovable truths (such as the Continuum Hypothesis, as Cohen showed in 1963). This is the water we swim in.</p>
+
+  <h2>Why You Should Care</h2>
+  <div class="fg">
+    <div class="fc"><h4>As a Physicist</h4><p>Lie groups and their algebras encode symmetries. Every conserved quantity (Noether) corresponds to a symmetry. The Standard Model is built from $U(1)\times SU(2)\times SU(3)$. All of this rests on group theory, which rests on set theory.</p></div>
+    <div class="fc"><h4>As an Engineer</h4><p>Control theory, signal processing, robotics kinematics — all use linear algebra, which is algebra over fields, which requires the ZFC axiom of infinity to construct $\mathbb{R}$.</p></div>
+    <div class="fc"><h4>As a Mathematician</h4><p>The set-theoretic independence results (AC, CH, large cardinals) are the frontier. Understanding what is and isn't provable from ZFC is one of the deepest open areas of logic.</p></div>
+  </div>
+
+  <h2>The Road Ahead</h2>
+  <p>We begin with naive sets — Cantor's original intuition — study why it fails, then build ZFC carefully. From there: relations encode structure, functions encode transformation, cardinality measures size. Once we understand infinite sets, we add algebraic structure (operations, axioms) to get groups, rings, fields. Finally, combining group structure with smooth manifold structure gives Lie groups, whose infinitesimal structure is a Lie algebra.</p>
+
+  <div class="box ins"><span class="lbl">Central Insight</span>
+  <p>A <strong>set</strong> is pure extension — a collection with no inherent structure. Everything we care about (topology, algebra, measure, geometry) is a set <em>plus</em> additional data. Understanding what sets can and cannot do tells us exactly what we are adding each time we impose more structure.</p>
+  </div>
+
+  <div class="quiz"><h3>🎯 Quick Check</h3>
+    <div class="q-item" data-correct="1">
+      <p>Russell's Paradox shows that:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q0-1"> Cantor's diagonal argument is flawed</label>
+        <label class="q-opt"><input type="radio" name="q0-1"> The naive collection "all sets not containing themselves" is not a set</label>
+        <label class="q-opt"><input type="radio" name="q0-1"> ZFC is inconsistent</label>
+        <label class="q-opt"><input type="radio" name="q0-1"> The real numbers are uncountable</label>
+      </div>
+      <div class="q-fb" data-ok="Exactly. The collection $R=\{x : x\notin x\}$ leads to $R\in R \Leftrightarrow R\notin R$, a contradiction. It is not a set in any consistent system." data-no="Recall: the paradox arises from assuming any property defines a set."></div>
+    </div>
+    <div class="q-item" data-correct="2">
+      <p>Gödel's First Incompleteness Theorem implies:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q0-2"> Mathematics is inconsistent</label>
+        <label class="q-opt"><input type="radio" name="q0-2"> We can always decide truth algorithmically</label>
+        <label class="q-opt"><input type="radio" name="q0-2"> In any sufficiently powerful consistent system there are true but unprovable statements</label>
+        <label class="q-opt"><input type="radio" name="q0-2"> ZFC cannot prove the Axiom of Choice</label>
+      </div>
+      <div class="q-fb" data-ok="Correct. Gödel constructed a sentence that, roughly, says 'I am not provable.' If the system is consistent, this sentence is true but unprovable." data-no="Gödel's theorem does not imply inconsistency — it says consistent systems have gaps."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button disabled>← Previous</button>
+    <button onclick="nav('1')">Naive Set Theory →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 1 ── -->
+<template id="t-1">
+<div>
+  <p class="ch-part">Part I · Set Theory</p>
+  <p class="ch-num">Chapter 1</p>
+  <h1 class="ch-title">Naive Set Theory</h1>
+  <p class="ch-sub">Cantor's paradise, its operations, and the serpent within</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 1.1 — Set (Cantor, 1895)</span>
+  <p>A <strong>set</strong> is a collection into a whole of definite, well-distinguished objects of our intuition or thought, called the <strong>elements</strong> (or <em>members</em>) of the set. We write $a \in A$ if $a$ is an element of $A$, and $a \notin A$ otherwise.</p>
+  </div>
+
+  <p>This definition is "naive" because it relies on intuition ("collection", "well-distinguished") without specifying what makes a property valid for defining a set. We will fix this in Chapter 2 with axioms.</p>
+
+  <h2>Notation &amp; Basic Concepts</h2>
+  <p><strong>Roster notation:</strong> $A = \{1, 2, 3\}$, $B = \{a, b, c\}$. Order and repetition are irrelevant: $\{1,2,3\} = \{3,1,2\} = \{1,1,2,3\}$.</p>
+  <p><strong>Set-builder notation:</strong> $\{x \mid P(x)\}$ — the set of all $x$ satisfying property $P$. For example, $\{n \in \mathbb{Z} \mid n^2 < 10\} = \{-3,-2,-1,0,1,2,3\}$.</p>
+  <p><strong>The empty set</strong> $\emptyset = \{\}$ contains no elements. It is unique.</p>
+
+  <div class="box def"><span class="lbl">Definition 1.2 — Subset</span>
+  <p>$A \subseteq B$ (read "$A$ is a subset of $B$") iff $\forall x,\; x\in A \Rightarrow x \in B$. We write $A \subsetneq B$ for <em>proper</em> subset ($A\subseteq B$ and $A\neq B$). Equality: $A=B$ iff $A\subseteq B$ and $B\subseteq A$.</p>
+  </div>
+
+  <div class="box ins"><span class="lbl">Key Insight</span>
+  <p>The empty set $\emptyset$ is a subset of <em>every</em> set — the statement "$x\in\emptyset \Rightarrow x\in A$" is vacuously true. This is not a convention; it follows directly from the definition of subset.</p></div>
+
+  <h2>Set Operations</h2>
+
+  $$A \cup B = \{x \mid x\in A \text{ or } x\in B\} \qquad \text{(union)}$$
+  $$A \cap B = \{x \mid x\in A \text{ and } x\in B\} \qquad \text{(intersection)}$$
+  $$A \setminus B = \{x \mid x\in A \text{ and } x\notin B\} \qquad \text{(difference)}$$
+  $$A^c = \{x \in U \mid x\notin A\} \qquad \text{(complement relative to universe }U\text{)}$$
+  $$A \triangle B = (A\setminus B)\cup(B\setminus A) \qquad \text{(symmetric difference)}$$
+
+  <div class="box def"><span class="lbl">Definition 1.3 — Power Set</span>
+  <p>The <strong>power set</strong> of $A$ is $\mathcal{P}(A) = \{S \mid S \subseteq A\}$, the set of all subsets of $A$. If $|A|=n$ then $|\mathcal{P}(A)| = 2^n$.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 1.4</span>
+  <p>$\mathcal{P}(\{1,2\}) = \{\emptyset, \{1\}, \{2\}, \{1,2\}\}$. Note $\emptyset \in \mathcal{P}(A)$ always, and $A \in \mathcal{P}(A)$ always.</p>
+  </div>
+
+  <h2>Cartesian Product</h2>
+  <div class="box def"><span class="lbl">Definition 1.5</span>
+  <p>The <strong>Cartesian product</strong> $A \times B = \{(a,b) \mid a\in A,\, b\in B\}$. An ordered pair $(a,b)$ is distinct from $(b,a)$ when $a\neq b$. (The set-theoretic construction of ordered pairs is Kuratowski's: $(a,b) \coloneqq \{\{a\},\{a,b\}\}$.)</p>
+  </div>
+
+  <h2>De Morgan's Laws</h2>
+  <div class="box thm"><span class="lbl">Theorem 1.6 — De Morgan</span>
+  <p>$(A\cup B)^c = A^c \cap B^c$ and $(A\cap B)^c = A^c \cup B^c$.</p>
+  </div>
+  <details class="pf"><summary>Proof</summary><div class="pf-body">
+  <p>We prove the first. $x\in(A\cup B)^c \Leftrightarrow x\notin(A\cup B) \Leftrightarrow \neg(x\in A \vee x\in B) \Leftrightarrow x\notin A \wedge x\notin B \Leftrightarrow x\in A^c \wedge x\in B^c \Leftrightarrow x\in A^c\cap B^c$. <span class="qed">□</span></p>
+  </div></details>
+
+  <h2>Russell's Paradox</h2>
+  <p>Cantor's definition allows any property to define a set. In 1901, Russell considered the property $P(x) \equiv x\notin x$ and formed:</p>
+  $$R = \{x \mid x \notin x\}$$
+
+  <div class="box warn"><span class="lbl">Paradox</span>
+  <p>Is $R\in R$? If yes, then $R$ satisfies $P$, so $R\notin R$ — contradiction. If no, then $R$ does not satisfy $P$, so $R\in R$ — contradiction. The assumption that $R$ is a set is false.</p>
+  </div>
+
+  <p>This shows that unrestricted set-builder notation $\{x \mid P(x)\}$ is inconsistent. We need axioms to restrict which properties can define sets. That is the content of Chapter 2.</p>
+
+  <!-- Interactive Venn Diagram -->
+  <div class="demo">
+    <h3>⟁ Interactive: Set Operations</h3>
+    <div class="venn-wrap">
+      <div class="venn-btns">
+        <button class="btn" onclick="venn('A')">A</button>
+        <button class="btn" onclick="venn('B')">B</button>
+        <button class="btn" onclick="venn('union')">A ∪ B</button>
+        <button class="btn" onclick="venn('inter')">A ∩ B</button>
+        <button class="btn" onclick="venn('diff_AB')">A ∖ B</button>
+        <button class="btn" onclick="venn('diff_BA')">B ∖ A</button>
+        <button class="btn" onclick="venn('sym')">A △ B</button>
+        <button class="btn" onclick="venn('comp')">Complement</button>
+        <button class="btn" onclick="venn('none')">Clear</button>
+      </div>
+      <svg id="venn-svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="clip-A"><circle cx="155" cy="110" r="90"/></clipPath>
+          <clipPath id="clip-B"><circle cx="245" cy="110" r="90"/></clipPath>
+          <clipPath id="clip-rect"><rect x="10" y="10" width="380" height="200"/></clipPath>
+        </defs>
+        <!-- Universe -->
+        <rect id="v-univ" x="10" y="10" width="380" height="200" rx="8" fill="none" stroke="#252d45" stroke-width="1.5"/>
+        <!-- Highlight regions -->
+        <circle id="v-A-only" cx="155" cy="110" r="90" fill="#64ffda" fill-opacity="0" clip-path="url(#clip-rect)"/>
+        <circle id="v-B-only" cx="245" cy="110" r="90" fill="#64ffda" fill-opacity="0" clip-path="url(#clip-rect)"/>
+        <rect id="v-comp" x="10" y="10" width="380" height="200" rx="8" fill="#64ffda" fill-opacity="0"/>
+        <!-- Intersection highlight (B region clipped to A) -->
+        <circle id="v-inter" cx="245" cy="110" r="90" fill="#64ffda" fill-opacity="0" clip-path="url(#clip-A)"/>
+        <!-- Circle outlines -->
+        <circle cx="155" cy="110" r="90" fill="none" stroke="#4d8ffc" stroke-width="2" fill-opacity="0"/>
+        <circle cx="245" cy="110" r="90" fill="none" stroke="#c792ea" stroke-width="2" fill-opacity="0"/>
+        <!-- Circle fills (semi-transparent) -->
+        <circle cx="155" cy="110" r="90" fill="#4d8ffc" fill-opacity="0.06"/>
+        <circle cx="245" cy="110" r="90" fill="#c792ea" fill-opacity="0.06"/>
+        <!-- Labels -->
+        <text x="105" y="115" text-anchor="middle" fill="#4d8ffc" font-size="22" font-family="JetBrains Mono,monospace" font-weight="600">A</text>
+        <text x="295" y="115" text-anchor="middle" fill="#c792ea" font-size="22" font-family="JetBrains Mono,monospace" font-weight="600">B</text>
+        <text x="370" y="200" fill="#6e7fa3" font-size="11" font-family="Inter,sans-serif">U</text>
+      </svg>
+      <div class="venn-lbl" id="venn-lbl">Click a button to highlight a region</div>
+    </div>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 1 Quiz</h3>
+    <div class="q-item" data-correct="3">
+      <p>Let $A = \{1,2,3\}$. Which statement is TRUE?</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q1-1"> $\{1,2\} \in A$</label>
+        <label class="q-opt"><input type="radio" name="q1-1"> $3 \subseteq A$</label>
+        <label class="q-opt"><input type="radio" name="q1-1"> $|\mathcal{P}(A)| = 6$</label>
+        <label class="q-opt"><input type="radio" name="q1-1"> $\emptyset \subseteq A$</label>
+      </div>
+      <div class="q-fb" data-ok="Correct. $\emptyset \subseteq A$ for every set $A$ — the universal subset." data-no="$\{1,2\}\notin A$ (it's a subset, not element). Elements aren't subsets. $|\mathcal{P}(A)|=2^3=8$, not 6."></div>
+    </div>
+    <div class="q-item" data-correct="1">
+      <p>Russell's Paradox reveals that naive set theory is inconsistent because:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q1-2"> Infinite sets cannot exist</label>
+        <label class="q-opt"><input type="radio" name="q1-2"> Unrestricted comprehension — any property defines a set — leads to contradiction</label>
+        <label class="q-opt"><input type="radio" name="q1-2"> The power set of $\mathbb{N}$ is too large</label>
+        <label class="q-opt"><input type="radio" name="q1-2"> Ordered pairs are not well-defined</label>
+      </div>
+      <div class="q-fb" data-ok="Yes. The culprit is the unrestricted axiom schema of comprehension, which ZFC replaces with restricted separation." data-no="The paradox is specifically about unrestricted comprehension."></div>
+    </div>
+    <div class="q-item" data-correct="2">
+      <p>$A \triangle B$ (symmetric difference) equals:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q1-3"> $A \cap B$</label>
+        <label class="q-opt"><input type="radio" name="q1-3"> $A \cup B$</label>
+        <label class="q-opt"><input type="radio" name="q1-3"> $(A\setminus B)\cup(B\setminus A)$</label>
+        <label class="q-opt"><input type="radio" name="q1-3"> $(A\cup B)\setminus\emptyset$</label>
+      </div>
+      <div class="q-fb" data-ok="Correct — elements in exactly one of A or B." data-no="Symmetric difference = elements in A or B but not both."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('0')">← Prologue</button>
+    <button onclick="nav('2')">ZFC Axioms →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 2 ── -->
+<template id="t-2">
+<div>
+  <p class="ch-part">Part I · Set Theory</p>
+  <p class="ch-num">Chapter 2</p>
+  <h1 class="ch-title">ZFC Axioms</h1>
+  <p class="ch-sub">The nine sentences on which all of modern mathematics is built</p>
+  <hr class="ch-divider">
+
+  <p>Zermelo–Fraenkel set theory with the Axiom of Choice (ZFC) replaces Cantor's informal notion with nine precise axioms. The strategy: instead of saying "any property defines a set," we list exactly which set-forming operations are allowed.</p>
+
+  <div class="box ins"><span class="lbl">Guiding Principle</span>
+  <p>We never form a set "from scratch" using a property alone. We always start with a set we already have and extract elements satisfying a property — keeping us inside the set-theoretic universe rather than falling outside it.</p></div>
+
+  <h2>The Nine Axioms</h2>
+  <p>Click each axiom to expand its formal statement, informal meaning, and motivation.</p>
+
+  <div id="axioms-container">
+    <div class="ax-card" data-ax="0">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A1</span><span class="ax-name">Extensionality</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∀A ∀B [ (∀x, x∈A ↔ x∈B) → A=B ]</div>
+        <p><strong>In words:</strong> Two sets are equal if and only if they have the same elements. A set is entirely determined by its members — not by how it was constructed or named.</p>
+        <p><strong>Why it matters:</strong> This tells us equality of sets is purely extensional. $\{1,2,3\} = \{3,1,2\}$ and $\{x\in\mathbb{Z}\mid x^2=1\} = \{-1,1\}$ are the same set.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="1">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A2</span><span class="ax-name">Empty Set</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∃A ∀x [ x ∉ A ]</div>
+        <p><strong>In words:</strong> There exists a set with no elements — the empty set $\emptyset$. By Extensionality, it is unique.</p>
+        <p><strong>Why it matters:</strong> The empty set is the primordial object from which all other sets are built. Without this axiom, we have no starting point.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="2">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A3</span><span class="ax-name">Pairing</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∀a ∀b ∃P ∀x [ x∈P ↔ (x=a ∨ x=b) ]</div>
+        <p><strong>In words:</strong> For any two sets $a$ and $b$, there exists the set $\{a, b\}$.</p>
+        <p><strong>Why it matters:</strong> Lets us construct ordered pairs (via Kuratowski: $(a,b) = \{\{a\},\{a,b\}\}$) and thereby all of combinatorics and relations.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="3">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A4</span><span class="ax-name">Union</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∀F ∃U ∀x [ x∈U ↔ ∃A(A∈F ∧ x∈A) ]</div>
+        <p><strong>In words:</strong> For any family of sets $\mathcal{F}$, there exists the set $\bigcup \mathcal{F}$ of all elements belonging to at least one member of $\mathcal{F}$.</p>
+        <p><strong>Why it matters:</strong> Allows building larger sets from families. In particular $A\cup B = \bigcup\{A,B\}$.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="4">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A5</span><span class="ax-name">Power Set</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∀A ∃P ∀x [ x∈P ↔ x⊆A ]</div>
+        <p><strong>In words:</strong> For every set $A$ there exists its power set $\mathcal{P}(A)$, the collection of all subsets of $A$.</p>
+        <p><strong>Why it matters:</strong> This axiom is what makes uncountable sets possible. Starting from $\mathbb{N}$, applying Power Set gives a set of cardinality $2^{\aleph_0}$ — which Cantor proved equals $|\mathbb{R}|$.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="5">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A6</span><span class="ax-name">Separation (Schema)</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∀A ∀p ∃S ∀x [ x∈S ↔ (x∈A ∧ φ(x,p)) ]</div>
+        <p><strong>In words:</strong> Given a set $A$ and any property $\varphi$, there exists the subset $\{x\in A \mid \varphi(x)\}$. This is a <em>schema</em> — one axiom for each formula $\varphi$.</p>
+        <p><strong>Why it matters:</strong> This is the safe replacement for unrestricted comprehension. We can only <em>separate</em> elements of an existing set — we cannot conjure new sets from nothing. This is exactly what prevents Russell's Paradox.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="6">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A7</span><span class="ax-name">Replacement (Schema)</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∀A ∀p [(∀x∈A ∃!y φ(x,y,p)) → ∃B ∀y(y∈B ↔ ∃x∈A φ(x,y,p))]</div>
+        <p><strong>In words:</strong> If $\varphi$ defines a function on a set $A$ (mapping each $x\in A$ to a unique $y$), then the image of $A$ under this function is also a set.</p>
+        <p><strong>Why it matters:</strong> Allows transfinite constructions. Without Replacement, we cannot build ordinals beyond $\omega+\omega$, and much of set theory is inaccessible.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="7">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A8</span><span class="ax-name">Infinity</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∃I [ ∅∈I ∧ ∀x(x∈I → x∪{x}∈I) ]</div>
+        <p><strong>In words:</strong> There exists an infinite set — specifically one containing $\emptyset$ and closed under the successor operation $x \mapsto x\cup\{x\}$.</p>
+        <p><strong>Why it matters:</strong> The natural numbers are constructed as: $0=\emptyset$, $1=\{0\}$, $2=\{0,1\}$, $3=\{0,1,2\}$, etc. Without this axiom, only finite mathematics is possible.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="8">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">A9</span><span class="ax-name">Foundation (Regularity)</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∀A [ A≠∅ → ∃x∈A (x∩A=∅) ]</div>
+        <p><strong>In words:</strong> Every non-empty set $A$ has an element that is disjoint from $A$.</p>
+        <p><strong>Why it matters:</strong> This prevents pathological sets like $x = \{x\}$ (a set containing itself) and infinite descending chains $\cdots\in x_2\in x_1\in x_0$. It ensures the set-theoretic universe is "well-founded" — sets are built in layers.</p>
+      </div>
+    </div>
+    <div class="ax-card" data-ax="9">
+      <div class="ax-hd" onclick="toggleAx(this)">
+        <span class="ax-num">AC</span><span class="ax-name">Axiom of Choice</span><span class="ax-toggle">▶</span>
+      </div>
+      <div class="ax-body">
+        <div class="ax-formal">∀F [∅∉F → ∃f: F→⋃F, ∀A∈F f(A)∈A]</div>
+        <p><strong>In words:</strong> For any family of non-empty sets, there is a choice function selecting one element from each.</p>
+        <p><strong>Why it matters:</strong> Independent of ZF (Gödel 1938, Cohen 1963). Equivalent to Zorn's Lemma, Well-Ordering Theorem, and many other results. Discussed in depth in Chapter 7.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>How ZFC Avoids Paradox</h2>
+  <p>Russell's $R = \{x\mid x\notin x\}$ fails because Separation only allows $\{x\in A\mid x\notin x\}$ for an existing set $A$. By Foundation, no set contains itself, so $\{x\in A\mid x\notin x\} = A$ for all $A$ — no contradiction.</p>
+
+  <div class="box thm"><span class="lbl">Theorem 2.1 — No Universal Set</span>
+  <p>There is no set of all sets.</p></div>
+  <details class="pf"><summary>Proof</summary><div class="pf-body">
+  <p>Suppose $V$ is a set containing every set. By Separation, $R = \{x\in V\mid x\notin x\}$ is a set. If $R\in R$ then $R\notin R$; if $R\notin R$ then $R\in V$ and $R\notin R$ so $R\in R$. Contradiction. Hence $V$ cannot exist. <span class="qed">□</span></p>
+  </div></details>
+
+  <div class="quiz"><h3>🎯 Chapter 2 Quiz</h3>
+    <div class="q-item" data-correct="1">
+      <p>Which axiom specifically prevents Russell's Paradox?</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q2-1"> Foundation</label>
+        <label class="q-opt"><input type="radio" name="q2-1"> Separation (replacing unrestricted comprehension)</label>
+        <label class="q-opt"><input type="radio" name="q2-1"> Power Set</label>
+        <label class="q-opt"><input type="radio" name="q2-1"> Replacement</label>
+      </div>
+      <div class="q-fb" data-ok="Separation restricts set-builder notation to subsets of existing sets, blocking $\{x\mid x\notin x\}$ from being formed without a host set." data-no="Foundation prevents sets containing themselves, but the key fix is Separation replacing unrestricted comprehension."></div>
+    </div>
+    <div class="q-item" data-correct="3">
+      <p>The Axiom of Infinity introduces:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q2-2"> The real numbers $\mathbb{R}$</label>
+        <label class="q-opt"><input type="radio" name="q2-2"> The power set operation</label>
+        <label class="q-opt"><input type="radio" name="q2-2"> A set containing $\emptyset$ closed under $x\mapsto x\cup\{x\}$</label>
+        <label class="q-opt"><input type="radio" name="q2-2"> The Axiom of Choice</label>
+      </div>
+      <div class="q-fb" data-ok="Exactly — this is the von Neumann construction: $0=\emptyset, 1=\{\emptyset\}, 2=\{\emptyset,\{\emptyset\}\}, \ldots$" data-no="The Axiom of Infinity guarantees an inductive set, from which $\mathbb{N}$ is extracted by Separation."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('1')">← Naive Set Theory</button>
+    <button onclick="nav('3')">Relations →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 3 ── -->
+<template id="t-3">
+<div>
+  <p class="ch-part">Part I · Set Theory</p>
+  <p class="ch-num">Chapter 3</p>
+  <h1 class="ch-title">Relations</h1>
+  <p class="ch-sub">How sets talk to each other — and the deep structure of equivalence</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 3.1 — Ordered Pair (Kuratowski)</span>
+  <p>$(a,b) \coloneqq \{\{a\},\{a,b\}\}$. This encodes order purely set-theoretically: $(a,b) = (c,d) \Leftrightarrow a=c \text{ and } b=d$.</p>
+  </div>
+
+  <div class="box def"><span class="lbl">Definition 3.2 — Relation</span>
+  <p>A <strong>binary relation</strong> from $A$ to $B$ is any subset $R \subseteq A\times B$. We write $aRb$ (or $a\sim b$) to mean $(a,b)\in R$. A relation on $A$ means $R\subseteq A\times A$.</p>
+  </div>
+
+  <h2>Properties of Relations on $A$</h2>
+  <div class="fg">
+    <div class="fc"><h4>Reflexive</h4><p>$\forall a\in A,\; aRa$. Every element is related to itself. Example: $\leq$ on $\mathbb{R}$.</p></div>
+    <div class="fc"><h4>Symmetric</h4><p>$aRb \Rightarrow bRa$. Example: "is a sibling of" on people.</p></div>
+    <div class="fc"><h4>Antisymmetric</h4><p>$aRb \wedge bRa \Rightarrow a=b$. Example: $\leq$ on $\mathbb{R}$.</p></div>
+    <div class="fc"><h4>Transitive</h4><p>$aRb \wedge bRc \Rightarrow aRc$. Example: $<$ on $\mathbb{R}$.</p></div>
+  </div>
+
+  <h2>Equivalence Relations</h2>
+  <div class="box def"><span class="lbl">Definition 3.3</span>
+  <p>A relation $\sim$ on $A$ is an <strong>equivalence relation</strong> if it is reflexive, symmetric, and transitive. The <strong>equivalence class</strong> of $a$ is $[a] = \{x\in A\mid x\sim a\}$.</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 3.4 — Partition Theorem</span>
+  <p>The equivalence classes of $\sim$ on $A$ form a <strong>partition</strong> of $A$: they are pairwise disjoint, non-empty, and their union is $A$. Conversely, every partition of $A$ defines an equivalence relation ($a\sim b$ iff $a,b$ are in the same block).</p>
+  </div>
+  <details class="pf"><summary>Proof</summary><div class="pf-body">
+  <p><strong>Non-empty:</strong> $a\in[a]$ by reflexivity. <strong>Disjoint:</strong> If $[a]\cap[b]\neq\emptyset$, let $c\in[a]\cap[b]$. Then $c\sim a$ and $c\sim b$, so $a\sim c\sim b$ (transitivity+symmetry), giving $a\sim b$. For any $x\in[a]$: $x\sim a\sim b$, so $x\in[b]$; thus $[a]\subseteq[b]$ and by symmetry $[a]=[b]$. <strong>Union:</strong> $a\in[a]\subseteq\bigcup_{b\in A}[b]$. <span class="qed">□</span></p>
+  </div></details>
+
+  <div class="box ex"><span class="lbl">Example 3.5 — Integers modulo $n$</span>
+  <p>On $\mathbb{Z}$, define $a\equiv b\pmod{n}$ iff $n\mid(a-b)$. This is an equivalence relation. The equivalence classes are $[0],[1],\ldots,[n-1]$, and their collection is $\mathbb{Z}/n\mathbb{Z}$, the integers mod $n$. This construction is fundamental to group theory (Chapter 9).</p>
+  </div>
+
+  <h2>Order Relations</h2>
+  <div class="box def"><span class="lbl">Definition 3.6</span>
+  <ul>
+    <li>A <strong>partial order</strong> on $A$ is a reflexive, antisymmetric, transitive relation. $(A,\leq)$ is a poset.</li>
+    <li>A <strong>total order</strong> additionally satisfies: $\forall a,b,\; a\leq b \vee b\leq a$.</li>
+    <li>A <strong>well-order</strong> is a total order in which every non-empty subset has a least element. ($\mathbb{N}$ with $\leq$ is well-ordered; $\mathbb{Z}$ is not.)</li>
+  </ul>
+  </div>
+
+  <div class="box ins"><span class="lbl">Structural Insight</span>
+  <p>Equivalence relations and partitions are <em>the same object</em> viewed differently. This duality recurs throughout mathematics: cosets partition a group (Chapter 10); fibers of a function partition its domain (Chapter 4); orbits partition a set acted on by a group (Chapter 12).</p></div>
+
+  <div class="quiz"><h3>🎯 Chapter 3 Quiz</h3>
+    <div class="q-item" data-correct="2">
+      <p>The relation "$a\equiv b\pmod{3}$" on $\mathbb{Z}$ partitions $\mathbb{Z}$ into how many equivalence classes?</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q3-1"> 2</label>
+        <label class="q-opt"><input type="radio" name="q3-1"> 1</label>
+        <label class="q-opt"><input type="radio" name="q3-1"> 3</label>
+        <label class="q-opt"><input type="radio" name="q3-1"> Infinitely many</label>
+      </div>
+      <div class="q-fb" data-ok="Three classes: $[0]=\{\ldots,-3,0,3,6,\ldots\}$, $[1]=\{\ldots,-2,1,4,7,\ldots\}$, $[2]=\{\ldots,-1,2,5,8,\ldots\}$." data-no="The classes are the remainders mod 3: there are exactly 3."></div>
+    </div>
+    <div class="q-item" data-correct="0">
+      <p>Which is an equivalence relation on $\mathbb{R}$?</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q3-2"> $a\sim b \Leftrightarrow \lfloor a\rfloor = \lfloor b\rfloor$ (same integer part)</label>
+        <label class="q-opt"><input type="radio" name="q3-2"> $a\sim b \Leftrightarrow a < b$</label>
+        <label class="q-opt"><input type="radio" name="q3-2"> $a\sim b \Leftrightarrow a \leq b$</label>
+        <label class="q-opt"><input type="radio" name="q3-2"> $a\sim b \Leftrightarrow |a-b| > 0$</label>
+      </div>
+      <div class="q-fb" data-ok="Yes: same integer part is reflexive ($\lfloor a\rfloor=\lfloor a\rfloor$), symmetric, and transitive. The others fail reflexivity or symmetry." data-no="$a < b$ is not reflexive or symmetric. $a\leq b$ is not symmetric. $|a-b|>0$ fails reflexivity."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('2')">← ZFC Axioms</button>
+    <button onclick="nav('4')">Functions →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 4 ── -->
+<template id="t-4">
+<div>
+  <p class="ch-part">Part I · Set Theory</p>
+  <p class="ch-num">Chapter 4</p>
+  <h1 class="ch-title">Functions</h1>
+  <p class="ch-sub">The fundamental morphisms of set theory — and what they preserve</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 4.1 — Function</span>
+  <p>A <strong>function</strong> $f: A\to B$ is a relation $f\subseteq A\times B$ such that for every $a\in A$ there exists a <em>unique</em> $b\in B$ with $(a,b)\in f$, written $f(a)=b$. We call $A$ the <strong>domain</strong>, $B$ the <strong>codomain</strong>, and $\{f(a)\mid a\in A\}$ the <strong>image</strong> (or range) $\mathrm{im}(f)\subseteq B$.</p>
+  </div>
+
+  <p>The <em>uniqueness</em> condition is what makes a relation a function: each input has exactly one output. The codomain $B$ and image $\mathrm{im}(f)$ need not be equal — the codomain is declared, the image is computed.</p>
+
+  <h2>Classifications</h2>
+  <div class="box def"><span class="lbl">Definition 4.2 — Injection, Surjection, Bijection</span>
+  <ul>
+    <li><strong>Injective</strong> (one-to-one): $f(a)=f(b)\Rightarrow a=b$. Different inputs give different outputs.</li>
+    <li><strong>Surjective</strong> (onto): $\forall b\in B\, \exists a\in A,\; f(a)=b$. Every element of $B$ is hit.</li>
+    <li><strong>Bijective</strong>: both injective and surjective. A bijection establishes a perfect pairing between $A$ and $B$.</li>
+  </ul>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 4.3</span>
+  <ul>
+    <li>$f:\mathbb{R}\to\mathbb{R},\; f(x)=2x$ — injective and surjective (bijective)</li>
+    <li>$f:\mathbb{R}\to\mathbb{R},\; f(x)=x^2$ — neither (not injective: $f(-1)=f(1)$; not surjective: $-1\notin\mathrm{im}(f)$)</li>
+    <li>$f:\mathbb{R}\to[0,\infty),\; f(x)=x^2$ — surjective but not injective</li>
+    <li>$f:[0,\infty)\to[0,\infty),\; f(x)=x^2$ — bijective</li>
+  </ul>
+  </div>
+
+  <h2>Composition and Inverse</h2>
+  <div class="box def"><span class="lbl">Definition 4.4</span>
+  <p>For $f:A\to B$ and $g:B\to C$, the <strong>composition</strong> is $(g\circ f):A\to C$ defined by $(g\circ f)(a)=g(f(a))$. A function $f:A\to B$ has an <strong>inverse</strong> $f^{-1}:B\to A$ iff $f$ is bijective.</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 4.5</span>
+  <p>(a) If $f,g$ are injective, so is $g\circ f$. (b) If $f,g$ are surjective, so is $g\circ f$. (c) $f$ has a left inverse iff injective; a right inverse iff surjective (requires AC for surjections in general).</p>
+  </div>
+
+  <h2>Fibers and the Canonical Decomposition</h2>
+  <div class="box def"><span class="lbl">Definition 4.6 — Fiber</span>
+  <p>The <strong>fiber</strong> of $b\in B$ under $f$ is $f^{-1}(b) = \{a\in A\mid f(a)=b\}$. The fibers are pairwise disjoint and their union is $A$ — they partition $A$ into an equivalence relation $a\sim a' \Leftrightarrow f(a)=f(a')$.</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 4.7 — Canonical Decomposition</span>
+  <p>Every function $f:A\to B$ factors as $A \xrightarrow{\pi} A/{\sim} \xrightarrow{\tilde{f}} \mathrm{im}(f) \xrightarrow{\iota} B$ where $\pi$ is surjective, $\tilde{f}$ is bijective, and $\iota$ is injective (inclusion). This is the <strong>epi–iso–mono</strong> factorisation.</p>
+  </div>
+
+  <div class="box ins"><span class="lbl">Why This Matters</span>
+  <p>Bijections are the "isomorphisms" of set theory — they show two sets have identical structure (just different names). The canonical decomposition says: every function consists of a "collapsing" part (the surjection), an "identification" part (the bijection), and an "inclusion" part (the injection). This pattern recurs in every algebraic structure as the First Isomorphism Theorem.</p></div>
+
+  <div class="quiz"><h3>🎯 Chapter 4 Quiz</h3>
+    <div class="q-item" data-correct="2">
+      <p>The function $f:\mathbb{N}\to\mathbb{N}$, $f(n)=2n$ is:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q4-1"> Surjective but not injective</label>
+        <label class="q-opt"><input type="radio" name="q4-1"> Bijective</label>
+        <label class="q-opt"><input type="radio" name="q4-1"> Injective but not surjective</label>
+        <label class="q-opt"><input type="radio" name="q4-1"> Neither</label>
+      </div>
+      <div class="q-fb" data-ok="Injective: $2m=2n\Rightarrow m=n$. Not surjective: $1\in\mathbb{N}$ is not in the image (only even numbers are)." data-no="Check: $f(1)=2, f(2)=4, \ldots$ — all even. So 1, 3, 5, … are not in the image."></div>
+    </div>
+    <div class="q-item" data-correct="1">
+      <p>The fibers of a function $f:A\to B$ always form:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q4-2"> A total order on $A$</label>
+        <label class="q-opt"><input type="radio" name="q4-2"> A partition of $A$</label>
+        <label class="q-opt"><input type="radio" name="q4-2"> The power set of $B$</label>
+        <label class="q-opt"><input type="radio" name="q4-2"> A bijection from $A$ to $B$</label>
+      </div>
+      <div class="q-fb" data-ok="The fibers are pairwise disjoint and cover $A$. This is equivalent to the kernel equivalence relation $a\sim a' \Leftrightarrow f(a)=f(a')$." data-no="Fibers partition the domain — this is the canonical decomposition."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('3')">← Relations</button>
+    <button onclick="nav('5')">Cardinality →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 5 ── -->
+<template id="t-5">
+<div>
+  <p class="ch-part">Part I · Set Theory</p>
+  <p class="ch-num">Chapter 5</p>
+  <h1 class="ch-title">Cardinality &amp; Infinity</h1>
+  <p class="ch-sub">Cantor's most radical discovery: not all infinities are equal</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 5.1 — Equinumerosity</span>
+  <p>Sets $A$ and $B$ are <strong>equinumerous</strong> (have the same cardinality), written $|A|=|B|$ or $A\approx B$, if there exists a bijection $f:A\to B$. We write $|A|\leq|B|$ if there exists an injection $A\hookrightarrow B$.</p>
+  </div>
+
+  <p>This is the <em>only</em> intrinsically set-theoretic notion of size. It makes sense for infinite sets where counting fails.</p>
+
+  <h2>Countable Infinity</h2>
+  <div class="box def"><span class="lbl">Definition 5.2</span>
+  <p>A set is <strong>countably infinite</strong> if it is equinumerous with $\mathbb{N}$. It is <strong>countable</strong> if finite or countably infinite.</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 5.3 — $\mathbb{Z}$ and $\mathbb{Q}$ are countable</span></div>
+  <details class="pf"><summary>Proof sketch</summary><div class="pf-body">
+  <p><strong>$\mathbb{Z}$:</strong> Biject via $n\mapsto\begin{cases}2n & n\geq 0 \\ -2n-1 & n<0\end{cases}$, giving $0\mapsto0,\, 1\mapsto2,\,-1\mapsto1,\,2\mapsto4,\ldots$ <br>
+  <strong>$\mathbb{Q}$:</strong> Arrange all fractions $p/q$ ($p\in\mathbb{Z},q\in\mathbb{N}^+,\gcd(|p|,q)=1$) in a grid and traverse diagonally, enumerating all rationals. <span class="qed">□</span></p>
+  </div></details>
+
+  <h2>Cantor's Diagonal Argument</h2>
+  <div class="box thm"><span class="lbl">Theorem 5.4 — $\mathbb{R}$ is uncountable</span>
+  <p>$|\mathbb{R}| > |\mathbb{N}|$. Specifically, $[0,1]$ is uncountable.</p>
+  </div>
+  <details class="pf"><summary>Proof (Cantor 1891)</summary><div class="pf-body">
+  <p>Suppose for contradiction that there is a surjection $f:\mathbb{N}\to[0,1]$, enumerating all reals:
+  $$f(0)=0.a_{00}\,a_{01}\,a_{02}\ldots$$
+  $$f(1)=0.a_{10}\,a_{11}\,a_{12}\ldots$$
+  $$f(2)=0.a_{20}\,a_{21}\,a_{22}\ldots$$
+  Define $x = 0.d_0\,d_1\,d_2\ldots$ where $d_n = \begin{cases}5 & \text{if }a_{nn}\neq 5\\6 & \text{if }a_{nn}=5\end{cases}$. Then $x\in[0,1]$ but $x\neq f(n)$ for all $n$ (they differ in the $n$-th decimal place). So $f$ is not surjective — contradiction. <span class="qed">□</span></p>
+  </div></details>
+
+  <h2>Cantor's Theorem</h2>
+  <div class="box thm"><span class="lbl">Theorem 5.5 — $|\mathcal{P}(A)| > |A|$ for every set $A$</span></div>
+  <details class="pf"><summary>Proof</summary><div class="pf-body">
+  <p>The injection $a\mapsto\{a\}$ shows $|A|\leq|\mathcal{P}(A)|$. Suppose $g:A\to\mathcal{P}(A)$ is any function. Let $D=\{a\in A\mid a\notin g(a)\}$. Then $D\subseteq A$, so $D\in\mathcal{P}(A)$. For any $a\in A$: $a\in D\Leftrightarrow a\notin g(a)$, so $D\neq g(a)$. Thus $g$ is not surjective. <span class="qed">□</span></p>
+  </div></details>
+
+  <p>This gives an infinite hierarchy: $|\mathbb{N}| < |\mathcal{P}(\mathbb{N})| < |\mathcal{P}(\mathcal{P}(\mathbb{N}))| < \cdots$</p>
+
+  <h2>The Continuum Hypothesis</h2>
+  <div class="box warn"><span class="lbl">Open Problem (in ZFC)</span>
+  <p>Is there a set $A$ with $|\mathbb{N}| < |A| < |\mathbb{R}|$? The Continuum Hypothesis (CH) asserts: NO — there is no cardinality strictly between $\aleph_0$ and $2^{\aleph_0}$. Gödel (1938) showed CH is consistent with ZFC; Cohen (1963) showed its negation is also consistent. CH is <em>independent</em> of ZFC — neither provable nor disprovable.</p>
+  </div>
+
+  <!-- Cardinality interactive demo -->
+  <div class="demo">
+    <h3>⟁ Interactive: Bijection Gallery</h3>
+    <p style="font-size:.9em;color:var(--muted);margin-bottom:12px">Select a bijection to see how two "differently sized-looking" sets are actually equinumerous.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn" onclick="showBij('nz')">$\mathbb{N} \approx \mathbb{Z}$</button>
+      <button class="btn" onclick="showBij('nq')">$\mathbb{N} \approx \mathbb{Q}^+$</button>
+      <button class="btn" onclick="showBij('nn2')">$\mathbb{N} \approx \mathbb{N}\times\mathbb{N}$</button>
+      <button class="btn" onclick="showBij('01r')">$(0,1) \approx \mathbb{R}$</button>
+    </div>
+    <div id="bij-display" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:13px;min-height:80px">
+      <span style="color:var(--muted)">Select a bijection above.</span>
+    </div>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 5 Quiz</h3>
+    <div class="q-item" data-correct="0">
+      <p>Cantor's diagonal argument proves:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q5-1"> There is no surjection $\mathbb{N}\to\mathbb{R}$</label>
+        <label class="q-opt"><input type="radio" name="q5-1"> There is no injection $\mathbb{N}\to\mathbb{R}$</label>
+        <label class="q-opt"><input type="radio" name="q5-1"> $\mathbb{R}$ is finite</label>
+        <label class="q-opt"><input type="radio" name="q5-1"> $\mathbb{Q}$ is uncountable</label>
+      </div>
+      <div class="q-fb" data-ok="Correct. The argument assumes a surjection exists and derives a contradiction by constructing a real number not in the enumeration." data-no="The diagonal argument shows any proposed surjection from $\mathbb{N}$ to $[0,1]$ misses a constructed real number."></div>
+    </div>
+    <div class="q-item" data-correct="3">
+      <p>Cantor's Theorem $|\mathcal{P}(A)|>|A|$ implies:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q5-2"> All infinite sets have the same cardinality</label>
+        <label class="q-opt"><input type="radio" name="q5-2"> $\mathcal{P}(\mathbb{N})$ is countable</label>
+        <label class="q-opt"><input type="radio" name="q5-2"> $|\mathbb{R}| = |\mathbb{N}|$</label>
+        <label class="q-opt"><input type="radio" name="q5-2"> There is no largest cardinality</label>
+      </div>
+      <div class="q-fb" data-ok="Yes: $|\mathbb{N}| < |\mathcal{P}(\mathbb{N})| < |\mathcal{P}(\mathcal{P}(\mathbb{N}))| < \cdots$ gives an infinite strictly increasing sequence of infinite cardinalities." data-no="Cantor's theorem creates a strictly increasing sequence of cardinalities with no top."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('4')">← Functions</button>
+    <button onclick="nav('6')">Ordinals &amp; Cardinals →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 6 ── -->
+<template id="t-6">
+<div>
+  <p class="ch-part">Part I · Set Theory</p>
+  <p class="ch-num">Chapter 6</p>
+  <h1 class="ch-title">Ordinals &amp; Cardinals</h1>
+  <p class="ch-sub">The arithmetic of infinity — ordered and unordered</p>
+  <hr class="ch-divider">
+
+  <h2>Well-Ordered Sets</h2>
+  <div class="box def"><span class="lbl">Definition 6.1</span>
+  <p>A <strong>well-ordering</strong> of a set $A$ is a total order $\leq$ on $A$ such that every non-empty subset has a least element. $(A,\leq)$ is then a <strong>well-ordered set</strong>.</p>
+  </div>
+  <p>$(\mathbb{N},\leq)$ is well-ordered. $(\mathbb{Z},\leq)$ is not (the set $\mathbb{Z}$ itself has no least element). $(\mathbb{R},\leq)$ is not. But the Axiom of Choice implies every set <em>can</em> be well-ordered (see Chapter 7).</p>
+
+  <h2>Ordinal Numbers</h2>
+  <p>Von Neumann defined ordinals as sets that are transitive (every element is also a subset) and well-ordered by $\in$:</p>
+  $$0=\emptyset,\quad 1=\{0\}=\{\emptyset\},\quad 2=\{0,1\},\quad 3=\{0,1,2\},\quad\ldots$$
+  $$\omega = \{0,1,2,3,\ldots\} = \mathbb{N},\quad \omega+1=\{0,1,2,\ldots,\omega\},\quad \omega+2,\ldots$$
+  $$\omega\cdot 2,\quad\omega^2,\quad\omega^\omega,\quad\varepsilon_0=\omega^{\omega^{\omega^{\cdot^{\cdot^{\cdot}}}}}$$
+
+  <div class="box def"><span class="lbl">Definition 6.2 — Successor and Limit Ordinals</span>
+  <p>The <strong>successor</strong> of ordinal $\alpha$ is $S(\alpha)=\alpha\cup\{\alpha\}=\alpha+1$. An ordinal is a <strong>limit ordinal</strong> if it is neither $0$ nor a successor — e.g., $\omega, \omega\cdot 2, \omega^2$.</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 6.3 — Transfinite Induction</span>
+  <p>If $P(\alpha)$ holds for $\alpha=0$, and if $P(\beta)$ for all $\beta<\alpha$ implies $P(\alpha)$, then $P(\alpha)$ holds for all ordinals $\alpha$.</p>
+  </div>
+
+  <h2>Cardinal Numbers</h2>
+  <div class="box def"><span class="lbl">Definition 6.4</span>
+  <p>A <strong>cardinal number</strong> is an ordinal not equinumerous with any smaller ordinal. Cardinals: $0,1,2,3,\ldots,\aleph_0,\aleph_1,\aleph_2,\ldots$ where $\aleph_0=\omega=|\mathbb{N}|$ and $\aleph_1$ is the next uncountable cardinal.</p>
+  </div>
+
+  <div class="fg">
+    <div class="fc"><h4>$\aleph_0$</h4><p>$|\mathbb{N}|=|\mathbb{Z}|=|\mathbb{Q}|$. Countably infinite. $\aleph_0+\aleph_0=\aleph_0$, $\aleph_0\cdot\aleph_0=\aleph_0$.</p></div>
+    <div class="fc"><h4>$2^{\aleph_0}$</h4><p>$|\mathcal{P}(\mathbb{N})|=|\mathbb{R}|=|\mathbb{C}|=|(0,1)|$. The "continuum." CH: is $2^{\aleph_0}=\aleph_1$?</p></div>
+    <div class="fc"><h4>$\aleph_\omega$</h4><p>$\sup(\aleph_0,\aleph_1,\aleph_2,\ldots)$ — a limit cardinal. The smallest uncountable cardinal not reachable by successor.</p></div>
+  </div>
+
+  <h2>Beth Numbers</h2>
+  $$\beth_0 = \aleph_0,\qquad \beth_{\alpha+1} = 2^{\beth_\alpha},\qquad \beth_\lambda = \sup_{\alpha<\lambda}\beth_\alpha$$
+  <p>GCH (Generalised Continuum Hypothesis): $\beth_\alpha = \aleph_\alpha$ for all $\alpha$. Also independent of ZFC.</p>
+
+  <div class="box ins"><span class="lbl">Physical Analogy</span>
+  <p>Ordinals measure <em>position</em> in a well-ordered sequence (first, second, $\omega$-th…). Cardinals measure <em>size</em>. A physicist's analogy: ordinals are like a numbering of quantum states by energy; cardinals are like the degeneracy (how many states at each level). They coincide for finite sets but diverge dramatically for infinite ones.</p>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 6 Quiz</h3>
+    <div class="q-item" data-correct="1">
+      <p>In the von Neumann ordinal construction, $3$ is the set:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q6-1"> $\{\{\{\emptyset\}\}\}$</label>
+        <label class="q-opt"><input type="radio" name="q6-1"> $\{\emptyset, \{\emptyset\}, \{\emptyset,\{\emptyset\}\}\}$</label>
+        <label class="q-opt"><input type="radio" name="q6-1"> $\{1,2,3\}$</label>
+        <label class="q-opt"><input type="radio" name="q6-1"> $\{\emptyset,\emptyset,\emptyset\}$</label>
+      </div>
+      <div class="q-fb" data-ok="$3=\{0,1,2\}=\{\emptyset,\{\emptyset\},\{\emptyset,\{\emptyset\}\}\}$ — each ordinal is the set of all smaller ordinals." data-no="Each von Neumann ordinal $n$ is the set $\{0,1,\ldots,n-1\}$."></div>
+    </div>
+    <div class="q-item" data-correct="0">
+      <p>$\omega + 1$ (as an ordinal) satisfies:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q6-2"> $\omega+1 \neq 1+\omega$ as ordinals</label>
+        <label class="q-opt"><input type="radio" name="q6-2"> $\omega+1 = \omega$ as cardinals</label>
+        <label class="q-opt"><input type="radio" name="q6-2"> $\omega+1$ is a limit ordinal</label>
+        <label class="q-opt"><input type="radio" name="q6-2"> $\omega+1 = \omega\cdot 2$</label>
+      </div>
+      <div class="q-fb" data-ok="Ordinal addition is not commutative: $1+\omega=\omega$ (we prepend one element to a countable sequence, still countable in type) but $\omega+1$ is a proper successor." data-no="Careful: ordinal arithmetic is not commutative. $|\omega+1|=\aleph_0$ but $\omega+1\neq 1+\omega$ as ordinals."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('5')">← Cardinality</button>
+    <button onclick="nav('7')">Axiom of Choice →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 7 ── -->
+<template id="t-7">
+<div>
+  <p class="ch-part">Part I · Set Theory</p>
+  <p class="ch-num">Chapter 7</p>
+  <h1 class="ch-title">The Axiom of Choice</h1>
+  <p class="ch-sub">The most powerful and most controversial axiom in mathematics</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Axiom of Choice (AC)</span>
+  <p>For every family $\{A_i\}_{i\in I}$ of non-empty sets, there exists a <strong>choice function</strong> $f:I\to\bigcup_{i\in I}A_i$ with $f(i)\in A_i$ for all $i$.</p>
+  </div>
+
+  <p>For <em>finite</em> families, no axiom is needed — just pick elements one by one. For infinite families, especially uncountably infinite ones, there may be no rule or formula for choosing; AC asserts such a choice exists nonetheless.</p>
+
+  <h2>Equivalent Formulations</h2>
+  <div class="box thm"><span class="lbl">Theorem 7.1 — AC Equivalents (in ZF)</span>
+  <p>The following are all equivalent to the Axiom of Choice:</p>
+  <ol style="margin-top:8px">
+    <li><strong>Zorn's Lemma:</strong> If every chain in a poset $(P,\leq)$ has an upper bound in $P$, then $P$ has a maximal element.</li>
+    <li><strong>Well-Ordering Theorem:</strong> Every set can be well-ordered.</li>
+    <li><strong>Tychonoff's Theorem:</strong> Any product of compact topological spaces is compact.</li>
+    <li><strong>Basis Theorem:</strong> Every vector space has a Hamel basis.</li>
+    <li><strong>Trichotomy:</strong> For any two cardinals $\kappa,\lambda$: $\kappa\leq\lambda$ or $\lambda\leq\kappa$.</li>
+  </ol>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 7.2 — Zorn's Lemma in Algebra</span>
+  <p>Every ring has a maximal ideal. Proof: Let $P$ be the poset of proper ideals under inclusion. Every chain of proper ideals has an upper bound (their union, which is still proper since $1$ is in none of them). By Zorn's Lemma, there is a maximal proper ideal. <em>This uses AC.</em></p>
+  </div>
+
+  <h2>Surprising Consequences</h2>
+  <div class="box warn"><span class="lbl">Banach–Tarski Paradox</span>
+  <p>Using AC, a solid ball in $\mathbb{R}^3$ can be decomposed into finitely many pieces and reassembled (using only rigid motions) into <em>two</em> balls of the same size. The pieces are not measurable — AC can produce sets with no well-defined volume. This is not a physical paradox but a theorem about the mathematical continuum.</p>
+  </div>
+
+  <div class="box ins"><span class="lbl">Independence</span>
+  <p>AC is <strong>independent</strong> of ZF: Gödel (1938) built a model of ZF where AC holds (the Constructible Universe $L$); Cohen (1963) built a model where AC fails. So we cannot prove or disprove AC from ZF alone. Mathematicians almost universally adopt ZFC (ZF + AC) because without it, many essential theorems (Hahn–Banach, maximal ideals, basis theorem) are unprovable.</p>
+  </div>
+
+  <h2>When Can We Avoid Choice?</h2>
+  <p>AC is unnecessary when: the family is finite; the sets have a canonical element (e.g., the least element of a well-ordered set); we are in a constructive or computable setting. In physics, we typically work with $\mathbb{R}^n$ or Hilbert spaces, where explicit constructions suffice — but the existence of complete bases, maximal subspaces, etc., quietly invokes AC.</p>
+
+  <div class="quiz"><h3>🎯 Chapter 7 Quiz</h3>
+    <div class="q-item" data-correct="2">
+      <p>Zorn's Lemma requires which hypothesis about the poset?</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q7-1"> Every element has a successor</label>
+        <label class="q-opt"><input type="radio" name="q7-1"> The poset is totally ordered</label>
+        <label class="q-opt"><input type="radio" name="q7-1"> Every chain has an upper bound in the poset</label>
+        <label class="q-opt"><input type="radio" name="q7-1"> The poset is finite</label>
+      </div>
+      <div class="q-fb" data-ok="Correct. Zorn: if every chain (totally ordered subset) has an upper bound in $P$, then $P$ has a maximal element." data-no="Zorn's Lemma applies to partially ordered sets where every chain has an upper bound — not necessarily total order, and not necessarily finite."></div>
+    </div>
+    <div class="q-item" data-correct="1">
+      <p>The Axiom of Choice is:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q7-2"> Provable from ZF</label>
+        <label class="q-opt"><input type="radio" name="q7-2"> Independent of ZF (consistent with ZF and with its negation)</label>
+        <label class="q-opt"><input type="radio" name="q7-2"> Inconsistent with ZF</label>
+        <label class="q-opt"><input type="radio" name="q7-2"> Equivalent to the Continuum Hypothesis</label>
+      </div>
+      <div class="q-fb" data-ok="Yes — this is the Gödel–Cohen result. ZFC and ZF+¬AC are both consistent (assuming ZF is)." data-no="AC is independent of ZF — neither provable nor disprovable from ZF alone."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('6')">← Ordinals &amp; Cardinals</button>
+    <button onclick="nav('8')">Algebraic Structures →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 8 ── -->
+<template id="t-8">
+<div>
+  <p class="ch-part">Part II · Group Theory</p>
+  <p class="ch-num">Chapter 8</p>
+  <h1 class="ch-title">Algebraic Structures</h1>
+  <p class="ch-sub">What happens when you give a set something to do</p>
+  <hr class="ch-divider">
+
+  <p>A set alone has no internal structure. We add structure by specifying <strong>operations</strong> — functions that combine elements — and imposing <strong>axioms</strong> on their behaviour. The result is an <em>algebraic structure</em>: a set with extra data.</p>
+
+  <div class="box def"><span class="lbl">Definition 8.1 — Binary Operation</span>
+  <p>A <strong>binary operation</strong> on a set $S$ is a function $\star: S\times S\to S$. Note the codomain: $\star$ must be <strong>closed</strong> — combining two elements of $S$ gives an element of $S$.</p>
+  </div>
+
+  <h2>The Algebraic Hierarchy</h2>
+  <p>Each level adds one axiom to the previous:</p>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin:16px 0">
+    <table style="width:100%;border-collapse:collapse;font-size:.92em">
+      <tr style="border-bottom:1px solid var(--border)">
+        <th style="text-align:left;padding:7px 10px;color:var(--accent);font-family:'Inter',sans-serif;font-weight:600;font-size:11px">STRUCTURE</th>
+        <th style="text-align:left;padding:7px 10px;color:var(--accent);font-family:'Inter',sans-serif;font-weight:600;font-size:11px">AXIOMS</th>
+        <th style="text-align:left;padding:7px 10px;color:var(--accent);font-family:'Inter',sans-serif;font-weight:600;font-size:11px">EXAMPLE</th>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:7px 10px;color:var(--head)">Magma</td>
+        <td style="padding:7px 10px;color:var(--muted)">Closure</td>
+        <td style="padding:7px 10px;color:var(--muted)">$(\mathbb{N},-)$ — not closed!</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:7px 10px;color:var(--head)">Semigroup</td>
+        <td style="padding:7px 10px;color:var(--muted)">+ Associativity</td>
+        <td style="padding:7px 10px;color:var(--muted)">$(\mathbb{N},+)$, string concatenation</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:7px 10px;color:var(--head)">Monoid</td>
+        <td style="padding:7px 10px;color:var(--muted)">+ Identity element $e$</td>
+        <td style="padding:7px 10px;color:var(--muted)">$(\mathbb{N},+,0)$, $(\mathbb{N},\cdot,1)$</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:7px 10px;color:var(--head);font-weight:600">Group</td>
+        <td style="padding:7px 10px;color:var(--muted)">+ Inverses</td>
+        <td style="padding:7px 10px;color:var(--muted)">$(\mathbb{Z},+)$, $(\mathbb{R}^*,\cdot)$</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:7px 10px;color:var(--head)">Abelian Group</td>
+        <td style="padding:7px 10px;color:var(--muted)">+ Commutativity</td>
+        <td style="padding:7px 10px;color:var(--muted)">$(\mathbb{Z},+)$, $(\mathbb{R},+)$</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:7px 10px;color:var(--head)">Ring</td>
+        <td style="padding:7px 10px;color:var(--muted)">Two ops $(+,\cdot)$; ab. group under $+$, monoid under $\cdot$, distributivity</td>
+        <td style="padding:7px 10px;color:var(--muted)">$\mathbb{Z}$, $\mathbb{R}[x]$, $M_n(\mathbb{R})$</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:7px 10px;color:var(--head)">Field</td>
+        <td style="padding:7px 10px;color:var(--muted)">Ring where all non-zero elements have $\cdot$-inverses</td>
+        <td style="padding:7px 10px;color:var(--muted)">$\mathbb{Q},\mathbb{R},\mathbb{C},\mathbb{F}_p$</td>
+      </tr>
+      <tr>
+        <td style="padding:7px 10px;color:var(--accent2);font-weight:600">Lie Algebra</td>
+        <td style="padding:7px 10px;color:var(--muted)">Vector space + bilinear bracket $[,]$ (antisymmetric + Jacobi)</td>
+        <td style="padding:7px 10px;color:var(--muted)">$\mathfrak{so}(3)$, $\mathfrak{su}(2)$</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="box ins"><span class="lbl">The Set-Theory Connection</span>
+  <p>Each algebraic structure is a <em>set with additional data</em>. A group $(G,\star)$ is literally the set $G$ together with the function $\star:G\times G\to G$ (itself a subset of $(G\times G)\times G$) satisfying three axioms. The axioms are statements about elements of these sets. Everything reduces to sets.</p>
+  </div>
+
+  <h2>Properties of Binary Operations</h2>
+  <div class="fg">
+    <div class="fc"><h4>Associativity</h4><p>$(a\star b)\star c = a\star(b\star c)$. Allows unambiguous $n$-fold products.</p></div>
+    <div class="fc"><h4>Identity</h4><p>$\exists e:\; e\star a = a\star e = a$. Unique when it exists.</p></div>
+    <div class="fc"><h4>Inverses</h4><p>$\forall a\,\exists a^{-1}:\; a\star a^{-1}=e$. Enables "subtraction."</p></div>
+    <div class="fc"><h4>Commutativity</h4><p>$a\star b = b\star a$. Not assumed in a group — a strong extra condition.</p></div>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 8 Quiz</h3>
+    <div class="q-item" data-correct="2">
+      <p>$(\mathbb{N}, +)$ is a:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q8-1"> Group</label>
+        <label class="q-opt"><input type="radio" name="q8-1"> Magma only</label>
+        <label class="q-opt"><input type="radio" name="q8-1"> Monoid but not a group</label>
+        <label class="q-opt"><input type="radio" name="q8-1"> Field</label>
+      </div>
+      <div class="q-fb" data-ok="$(\mathbb{N},+)$ has associativity and identity $0$, but no inverses ($-1\notin\mathbb{N}$). So it is a monoid." data-no="Check inverses: $2+?=0$ has no solution in $\mathbb{N}$."></div>
+    </div>
+    <div class="q-item" data-correct="1">
+      <p>The set $M_2(\mathbb{R})$ of $2\times 2$ real matrices under multiplication is:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q8-2"> An abelian group</label>
+        <label class="q-opt"><input type="radio" name="q8-2"> A monoid (not a group — singular matrices have no inverse)</label>
+        <label class="q-opt"><input type="radio" name="q8-2"> A field</label>
+        <label class="q-opt"><input type="radio" name="q8-2"> A semigroup only</label>
+      </div>
+      <div class="q-fb" data-ok="Monoid: associative, identity $I_2$, but $\begin{pmatrix}0&0\\0&0\end{pmatrix}$ has no multiplicative inverse." data-no="Singular matrices (det=0) have no inverse, so it's not a group. But it has identity $I$, so it's a monoid."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('7')">← Axiom of Choice</button>
+    <button onclick="nav('9')">Groups →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 9 ── -->
+<template id="t-9">
+<div>
+  <p class="ch-part">Part II · Group Theory</p>
+  <p class="ch-num">Chapter 9</p>
+  <h1 class="ch-title">Groups</h1>
+  <p class="ch-sub">Symmetry made algebraic — the central object of modern mathematics</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 9.1 — Group</span>
+  <p>A <strong>group</strong> is a pair $(G,\star)$ where $G$ is a set and $\star:G\times G\to G$ satisfies:
+  <ol style="margin-top:8px">
+    <li><strong>Associativity:</strong> $(a\star b)\star c = a\star(b\star c)$ for all $a,b,c\in G$</li>
+    <li><strong>Identity:</strong> $\exists e\in G$ such that $e\star a = a\star e = a$ for all $a\in G$</li>
+    <li><strong>Inverses:</strong> $\forall a\in G,\;\exists a^{-1}\in G$ such that $a\star a^{-1}=a^{-1}\star a=e$</li>
+  </ol>
+  If additionally $a\star b=b\star a$ for all $a,b$, then $G$ is <strong>abelian</strong> (or commutative).</p>
+  </div>
+
+  <p>We usually write $ab$ for $a\star b$, and call the group $G$ (dropping $\star$ when clear).</p>
+
+  <h2>First Properties</h2>
+  <div class="box thm"><span class="lbl">Theorem 9.2 — Elementary Consequences</span>
+  <p>(a) The identity is unique. (b) Inverses are unique. (c) $(ab)^{-1}=b^{-1}a^{-1}$. (d) Cancellation: $ab=ac\Rightarrow b=c$.</p>
+  </div>
+  <details class="pf"><summary>Proof of (c)</summary><div class="pf-body">
+  <p>$(ab)(b^{-1}a^{-1}) = a(bb^{-1})a^{-1} = a\,e\,a^{-1} = aa^{-1}=e$. By uniqueness of inverses, $(ab)^{-1}=b^{-1}a^{-1}$. <span class="qed">□</span></p>
+  </div></details>
+
+  <h2>Examples — A Menagerie of Groups</h2>
+  <div class="fg">
+    <div class="fc"><h4>$(\mathbb{Z},+)$</h4><p>Integers under addition. Identity: 0. Inverse of $n$: $-n$. Abelian and infinite.</p></div>
+    <div class="fc"><h4>$(\mathbb{R}^*,\cdot)$</h4><p>Non-zero reals under multiplication. Identity: 1. Inverse of $x$: $1/x$. Abelian and infinite.</p></div>
+    <div class="fc"><h4>$GL(n,\mathbb{R})$</h4><p>Invertible $n\times n$ real matrices under multiplication. Non-abelian for $n\geq 2$. Infinite Lie group.</p></div>
+    <div class="fc"><h4>$S_n$</h4><p>Permutations of $\{1,\ldots,n\}$ under composition. $|S_n|=n!$. Non-abelian for $n\geq 3$. Crucial in Galois theory.</p></div>
+    <div class="fc"><h4>$\mathbb{Z}/n\mathbb{Z}$</h4><p>Integers mod $n$ under addition. Cyclic of order $n$. Abelian.</p></div>
+    <div class="fc"><h4>$D_n$</h4><p>Dihedral group — symmetries of a regular $n$-gon. $|D_n|=2n$. Non-abelian for $n\geq 3$.</p></div>
+  </div>
+
+  <h2>Order</h2>
+  <div class="box def"><span class="lbl">Definition 9.3</span>
+  <p>The <strong>order</strong> $|G|$ of a group is its cardinality. The <strong>order</strong> of an element $g\in G$ is the smallest $n\in\mathbb{N}^+$ with $g^n=e$ (or $\infty$ if no such $n$ exists).</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 9.4 — $S_3$</span>
+  <p>$S_3$ has order 6. Write permutations in cycle notation: $e=(1)$, $(12)$, $(13)$, $(23)$, $(123)$, $(132)$. Orders: $\mathrm{ord}(e)=1$, $\mathrm{ord}((12))=2$, $\mathrm{ord}((123))=3$. The Cayley table encodes all 36 products.</p>
+  </div>
+
+  <!-- Cayley Table Demo -->
+  <div class="demo">
+    <h3>⟁ Interactive: Cayley Table Builder</h3>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+      <label style="font-family:'Inter',sans-serif;font-size:13px;color:var(--muted)">Choose group:</label>
+      <select id="cayley-sel" onchange="buildCayley()">
+        <option value="Z2">ℤ/2ℤ (order 2)</option>
+        <option value="Z3">ℤ/3ℤ (order 3)</option>
+        <option value="Z4">ℤ/4ℤ (order 4)</option>
+        <option value="V4">Klein V₄ (order 4)</option>
+        <option value="Z6">ℤ/6ℤ (order 6)</option>
+        <option value="S3" selected>S₃ (order 6)</option>
+        <option value="Z8">ℤ/8ℤ (order 8)</option>
+        <option value="Q8">Quaternion Q₈ (order 8)</option>
+      </select>
+    </div>
+    <div id="cayley-info" style="font-size:.88em;color:var(--muted);margin-bottom:12px"></div>
+    <div style="overflow-x:auto"><div id="cayley-tbl"></div></div>
+    <p style="font-size:.82em;color:var(--muted);margin-top:10px">Rows = left factor, columns = right factor. Hover a cell to see the product.</p>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 9 Quiz</h3>
+    <div class="q-item" data-correct="3">
+      <p>In a group, the equation $ax=b$ has:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q9-1"> No solution in general</label>
+        <label class="q-opt"><input type="radio" name="q9-1"> Multiple solutions</label>
+        <label class="q-opt"><input type="radio" name="q9-1"> A solution only if $G$ is abelian</label>
+        <label class="q-opt"><input type="radio" name="q9-1"> Exactly one solution: $x=a^{-1}b$</label>
+      </div>
+      <div class="q-fb" data-ok="$x=a^{-1}b$ always works: $a(a^{-1}b)=(aa^{-1})b=eb=b$. Uniqueness follows from cancellation." data-no="Groups always have unique solutions to $ax=b$ via $x=a^{-1}b$ (left multiply by $a^{-1}$)."></div>
+    </div>
+    <div class="q-item" data-correct="1">
+      <p>$S_3$ is not abelian because:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q9-2"> It has order 6 which is even</label>
+        <label class="q-opt"><input type="radio" name="q9-2"> $(12)\circ(13)\neq(13)\circ(12)$</label>
+        <label class="q-opt"><input type="radio" name="q9-2"> It contains elements of order 3</label>
+        <label class="q-opt"><input type="radio" name="q9-2"> It is not cyclic</label>
+      </div>
+      <div class="q-fb" data-ok="$(12)\circ(13)=(132)$ but $(13)\circ(12)=(123)$. These are different, so $S_3$ is non-abelian." data-no="Non-abelian means two elements don't commute. Find an explicit counterexample."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('8')">← Algebraic Structures</button>
+    <button onclick="nav('10')">Subgroups &amp; Cosets →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 10 ── -->
+<template id="t-10">
+<div>
+  <p class="ch-part">Part II · Group Theory</p>
+  <p class="ch-num">Chapter 10</p>
+  <h1 class="ch-title">Subgroups &amp; Cosets</h1>
+  <p class="ch-sub">Internal structure, and why it constrains the whole</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 10.1 — Subgroup</span>
+  <p>A subset $H\subseteq G$ is a <strong>subgroup</strong>, written $H\leq G$, if $H$ is a group under the same operation. Equivalently (the <strong>subgroup criterion</strong>): $H\neq\emptyset$ and $\forall a,b\in H,\; ab^{-1}\in H$.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 10.2</span>
+  <ul>
+    <li>$2\mathbb{Z}=\{2n\mid n\in\mathbb{Z}\}\leq(\mathbb{Z},+)$. Even integers under addition.</li>
+    <li>$\{e,(123),(132)\}\leq S_3$. The alternating subgroup $A_3\cong\mathbb{Z}/3\mathbb{Z}$.</li>
+    <li>$SL(n,\mathbb{R})=\{A\in GL(n,\mathbb{R})\mid\det A=1\}\leq GL(n,\mathbb{R})$.</li>
+    <li>$SO(n)\leq O(n)\leq GL(n,\mathbb{R})$ — the symmetry tower of Euclidean geometry.</li>
+  </ul>
+  </div>
+
+  <h2>Generated Subgroups &amp; Cyclic Groups</h2>
+  <div class="box def"><span class="lbl">Definition 10.3</span>
+  <p>The <strong>subgroup generated</strong> by $S\subseteq G$ is $\langle S\rangle = \bigcap\{H\leq G\mid S\subseteq H\}$ — the smallest subgroup containing $S$. For $g\in G$: $\langle g\rangle = \{g^n\mid n\in\mathbb{Z}\}$. $G$ is <strong>cyclic</strong> if $G=\langle g\rangle$ for some $g$.</p>
+  </div>
+
+  <h2>Cosets</h2>
+  <div class="box def"><span class="lbl">Definition 10.4 — Left Coset</span>
+  <p>For $H\leq G$ and $a\in G$, the <strong>left coset</strong> $aH = \{ah\mid h\in H\}$. Right coset: $Ha=\{ha\mid h\in H\}$.</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 10.5 — Cosets partition $G$</span>
+  <p>The left cosets of $H$ in $G$ are pairwise disjoint and their union is $G$. Any two cosets are in bijection, so all have the same size $|H|$.</p>
+  </div>
+  <details class="pf"><summary>Proof</summary><div class="pf-body">
+  <p>Define $a\sim_H b \Leftrightarrow a^{-1}b\in H$. This is an equivalence relation (check: reflexive $a^{-1}a=e\in H$; symmetric $a^{-1}b\in H\Rightarrow b^{-1}a=(a^{-1}b)^{-1}\in H$; transitive by closure). The equivalence class of $a$ is $aH$. So cosets are equivalence classes, hence a partition. The map $h\mapsto ah$ is a bijection $H\to aH$, so $|aH|=|H|$. <span class="qed">□</span></p>
+  </div></details>
+
+  <div class="box thm"><span class="lbl">Theorem 10.6 — Lagrange's Theorem</span>
+  <p>If $G$ is a finite group and $H\leq G$, then $|H|$ divides $|G|$. In fact $|G|=|H|\cdot[G:H]$ where $[G:H]$ is the number of distinct left cosets (the <strong>index</strong> of $H$).</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Corollary 10.7</span>
+  <ul>
+    <li>If $|G|=p$ (prime), then $G\cong\mathbb{Z}/p\mathbb{Z}$ — the only group of prime order.</li>
+    <li>If $g\in G$ and $G$ is finite, then $\mathrm{ord}(g)$ divides $|G|$, and $g^{|G|}=e$.</li>
+    <li>Fermat's Little Theorem: $a^p\equiv a\pmod{p}$ for prime $p$ — a consequence of Lagrange applied to $(\mathbb{Z}/p\mathbb{Z})^*$.</li>
+  </ul>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 10 Quiz</h3>
+    <div class="q-item" data-correct="2">
+      <p>In $S_4$ (order 24), which of the following CANNOT be the order of a subgroup?</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q10-1"> 4</label>
+        <label class="q-opt"><input type="radio" name="q10-1"> 8</label>
+        <label class="q-opt"><input type="radio" name="q10-1"> 7</label>
+        <label class="q-opt"><input type="radio" name="q10-1"> 12</label>
+      </div>
+      <div class="q-fb" data-ok="By Lagrange, $|H|$ must divide $|G|=24$. Since $7\nmid 24$, there is no subgroup of order 7." data-no="Lagrange: subgroup order must divide group order. $4|24$, $8|24$, $12|24$ — all allowed. $7\nmid 24$ — impossible."></div>
+    </div>
+    <div class="q-item" data-correct="0">
+      <p>The left cosets of $H=\{e,(12)\}$ in $S_3$ are:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q10-2"> Three cosets, each of size 2</label>
+        <label class="q-opt"><input type="radio" name="q10-2"> Two cosets, each of size 3</label>
+        <label class="q-opt"><input type="radio" name="q10-2"> Six cosets of size 1</label>
+        <label class="q-opt"><input type="radio" name="q10-2"> One coset equal to $S_3$</label>
+      </div>
+      <div class="q-fb" data-ok="$[S_3:H]=|S_3|/|H|=6/2=3$. The three cosets are $H=\{e,(12)\}$, $(13)H=\{(13),(132)\}$, $(23)H=\{(23),(123)\}$." data-no="Index $= |G|/|H| = 6/2 = 3$, giving 3 cosets of size 2."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('9')">← Groups</button>
+    <button onclick="nav('11')">Homomorphisms →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 11 ── -->
+<template id="t-11">
+<div>
+  <p class="ch-part">Part II · Group Theory</p>
+  <p class="ch-num">Chapter 11</p>
+  <h1 class="ch-title">Homomorphisms &amp; Isomorphisms</h1>
+  <p class="ch-sub">Structure-preserving maps — and the theorems that classify groups</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 11.1 — Homomorphism</span>
+  <p>A function $\varphi:G\to H$ between groups is a <strong>homomorphism</strong> if $\varphi(ab)=\varphi(a)\varphi(b)$ for all $a,b\in G$. It is an <strong>isomorphism</strong> if additionally bijective; $G\cong H$ means they are isomorphic — "the same group with different names."</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 11.2 — Basic Properties</span>
+  <p>If $\varphi:G\to H$ is a homomorphism: (a) $\varphi(e_G)=e_H$. (b) $\varphi(g^{-1})=\varphi(g)^{-1}$. (c) $\varphi(g^n)=\varphi(g)^n$ for all $n\in\mathbb{Z}$. (d) $\mathrm{ord}(\varphi(g))$ divides $\mathrm{ord}(g)$.</p>
+  </div>
+
+  <h2>Kernel and Image</h2>
+  <div class="box def"><span class="lbl">Definition 11.3</span>
+  <p>$\ker\varphi = \{g\in G\mid \varphi(g)=e_H\}$ and $\mathrm{im}\,\varphi = \{\varphi(g)\mid g\in G\}$. Then $\ker\varphi\leq G$ and $\mathrm{im}\,\varphi\leq H$.</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 11.4</span>
+  <p>$\varphi$ is injective iff $\ker\varphi=\{e_G\}$.</p>
+  </div>
+  <details class="pf"><summary>Proof</summary><div class="pf-body">
+  <p>($\Rightarrow$) If $\varphi$ is injective and $\varphi(g)=e_H=\varphi(e_G)$, then $g=e_G$.<br>
+  ($\Leftarrow$) If $\varphi(a)=\varphi(b)$, then $\varphi(a)\varphi(b)^{-1}=e_H$, so $\varphi(ab^{-1})=e_H$, giving $ab^{-1}\in\ker\varphi=\{e_G\}$, hence $a=b$. <span class="qed">□</span></p>
+  </div></details>
+
+  <h2>The First Isomorphism Theorem</h2>
+  <div class="box thm"><span class="lbl">Theorem 11.5 — First Isomorphism Theorem</span>
+  <p>Let $\varphi:G\to H$ be a group homomorphism. Then $\ker\varphi\trianglelefteq G$ (normal subgroup) and
+  $$G/\ker\varphi \;\cong\; \mathrm{im}\,\varphi$$
+  The map $\tilde\varphi: g\ker\varphi\mapsto\varphi(g)$ is the isomorphism.</p>
+  </div>
+
+  <div class="box ins"><span class="lbl">This is the algebraic canonical decomposition</span>
+  <p>Recall from Chapter 4: every function $f:A\to B$ decomposes as $A\twoheadrightarrow A/{\sim}\xrightarrow{\sim}\mathrm{im}(f)\hookrightarrow B$. The First Isomorphism Theorem is the group-theoretic version: $G\twoheadrightarrow G/\ker\varphi\xrightarrow{\cong}\mathrm{im}\,\varphi\hookrightarrow H$. The pattern is universal — it holds for rings, modules, Lie algebras, and virtually every algebraic structure.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 11.6</span>
+  <p>Define $\varphi:\mathbb{Z}\to\mathbb{Z}/n\mathbb{Z}$ by $\varphi(k)=k\bmod n$. Then $\varphi$ is a surjective homomorphism, $\ker\varphi=n\mathbb{Z}$, and the First Isomorphism Theorem gives $\mathbb{Z}/n\mathbb{Z}\cong\mathbb{Z}/n\mathbb{Z}$ — tautologically, but the construction is the point.</p>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 11 Quiz</h3>
+    <div class="q-item" data-correct="0">
+      <p>The determinant map $\det: GL(n,\mathbb{R})\to\mathbb{R}^*$ is a homomorphism. Its kernel is:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q11-1"> $SL(n,\mathbb{R})$ — matrices with determinant 1</label>
+        <label class="q-opt"><input type="radio" name="q11-1"> $O(n)$ — orthogonal matrices</label>
+        <label class="q-opt"><input type="radio" name="q11-1"> $GL(n,\mathbb{R})$ itself</label>
+        <label class="q-opt"><input type="radio" name="q11-1"> The zero matrix</label>
+      </div>
+      <div class="q-fb" data-ok="$\ker\det = \{A\in GL(n,\mathbb{R})\mid\det A=1\} = SL(n,\mathbb{R})$. By the First Isomorphism Theorem, $GL(n,\mathbb{R})/SL(n,\mathbb{R})\cong\mathbb{R}^*$." data-no="The kernel is the preimage of $1\in\mathbb{R}^*$, i.e., matrices with $\det=1$."></div>
+    </div>
+    <div class="q-item" data-correct="2">
+      <p>If $\varphi:G\to H$ is a homomorphism with $|\ker\varphi|=3$ and $|\mathrm{im}\,\varphi|=5$, then $|G|=$</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q11-2"> 8</label>
+        <label class="q-opt"><input type="radio" name="q11-2"> 2</label>
+        <label class="q-opt"><input type="radio" name="q11-2"> 15</label>
+        <label class="q-opt"><input type="radio" name="q11-2"> 5</label>
+      </div>
+      <div class="q-fb" data-ok="By the First Isomorphism Theorem $|G|=|\ker\varphi|\cdot|\mathrm{im}\,\varphi|=3\cdot 5=15$." data-no="$|G/\ker\varphi|=|\mathrm{im}\,\varphi|=5$ and $|\ker\varphi|=3$, so $|G|=15$ by Lagrange."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('10')">← Subgroups &amp; Cosets</button>
+    <button onclick="nav('12')">Group Actions →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 12 ── -->
+<template id="t-12">
+<div>
+  <p class="ch-part">Part II · Group Theory</p>
+  <p class="ch-num">Chapter 12</p>
+  <h1 class="ch-title">Group Actions</h1>
+  <p class="ch-sub">Groups acting on sets — the operational heart of symmetry</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 12.1 — Group Action</span>
+  <p>A <strong>left action</strong> of group $G$ on set $X$ is a function $G\times X\to X$, written $(g,x)\mapsto g\cdot x$, satisfying: (1) $e\cdot x=x$ for all $x$; (2) $(gh)\cdot x=g\cdot(h\cdot x)$ for all $g,h\in G,\; x\in X$. Equivalently: a homomorphism $G\to\mathrm{Sym}(X)$ (permutations of $X$).</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 12.2 — Canonical Examples</span>
+  <ul>
+    <li><strong>Left regular action:</strong> $G$ acts on itself by $g\cdot h=gh$.</li>
+    <li><strong>Conjugation:</strong> $G$ acts on itself by $g\cdot h=ghg^{-1}$.</li>
+    <li><strong>$SO(3)$ on $\mathbb{R}^3$:</strong> Rotation group acts on 3-space. The fundamental example in physics.</li>
+    <li><strong>$S_n$ on $\{1,\ldots,n\}$:</strong> By definition of permutation.</li>
+    <li><strong>$G$ on cosets $G/H$:</strong> $g\cdot(aH)=(ga)H$. This is how Cayley's theorem is proved.</li>
+  </ul>
+  </div>
+
+  <h2>Orbits and Stabilizers</h2>
+  <div class="box def"><span class="lbl">Definition 12.3</span>
+  <p>For $x\in X$: the <strong>orbit</strong> $G\cdot x=\{g\cdot x\mid g\in G\}$ and the <strong>stabilizer</strong> $G_x=\{g\in G\mid g\cdot x=x\}\leq G$.</p>
+  </div>
+
+  <div class="box thm"><span class="lbl">Theorem 12.4 — Orbit-Stabilizer Theorem</span>
+  $$|G\cdot x|\cdot|G_x| = |G|$$
+  <p>The map $gG_x\mapsto g\cdot x$ is a bijection $G/G_x\xrightarrow{\;\sim\;}G\cdot x$.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 12.5 — Rotations of a cube</span>
+  <p>$G=$ rotation group of the cube has $|G|=24$. Acting on the 6 faces: the orbit of any face is all 6 faces; the stabilizer of a face consists of rotations fixing it — there are 4 (by $0°,90°,180°,270°$). Check: $6\times 4=24$. ✓</p>
+  </div>
+
+  <h2>Burnside's Lemma</h2>
+  <div class="box thm"><span class="lbl">Theorem 12.6 — Burnside (Cauchy-Frobenius)</span>
+  $$\text{number of orbits} = \frac{1}{|G|}\sum_{g\in G}|X^g|$$
+  <p>where $X^g=\{x\in X\mid g\cdot x=x\}$ is the set of points fixed by $g$.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Application: Distinct necklaces</span>
+  <p>How many distinct 3-bead necklaces with beads coloured from $\{R,B\}$ (up to rotation)? $G=\mathbb{Z}/3\mathbb{Z}$ acts on $2^3=8$ colourings. $|X^e|=8$ (identity fixes all), $|X^{(123)}|=|X^{(132)}|=2$ (only RRR and BBB fixed by rotations). Orbits $=(8+2+2)/3=4$: $\{RRR,BBB,RRB\sim RBR\sim BRR,RBB\sim BRB\sim BBR\}$.</p>
+  </div>
+
+  <div class="box ins"><span class="lbl">Physics Connection</span>
+  <p>In quantum mechanics, if a Hamiltonian commutes with all elements of a group $G$ (i.e., $G$ acts on the Hilbert space preserving $H$), then energy eigenspaces are $G$-invariant. The orbit-stabilizer theorem governs the degeneracy structure of energy levels — degenerate states form orbits of the symmetry group.</p>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 12 Quiz</h3>
+    <div class="q-item" data-correct="1">
+      <p>$G=\mathbb{Z}/4\mathbb{Z}$ acts on $X=\{1,2,3,4\}$ by $k\cdot j=(j+k-1\bmod 4)+1$. The orbit of $1$ is:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q12-1"> $\{1\}$ only</label>
+        <label class="q-opt"><input type="radio" name="q12-1"> $\{1,2,3,4\}$</label>
+        <label class="q-opt"><input type="radio" name="q12-1"> $\{1,3\}$</label>
+        <label class="q-opt"><input type="radio" name="q12-1"> $\{2,4\}$</label>
+      </div>
+      <div class="q-fb" data-ok="The action is cyclic rotation: $0\cdot1=1,\;1\cdot1=2,\;2\cdot1=3,\;3\cdot1=4$. The orbit is all of $X$." data-no="Compute each $k\cdot 1$: $0\cdot1=1,\;1\cdot1=2,\;2\cdot1=3,\;3\cdot1=4$."></div>
+    </div>
+    <div class="q-item" data-correct="3">
+      <p>Burnside's lemma counts:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q12-2"> The number of elements in the group</label>
+        <label class="q-opt"><input type="radio" name="q12-2"> The size of each stabilizer</label>
+        <label class="q-opt"><input type="radio" name="q12-2"> The total number of fixed points</label>
+        <label class="q-opt"><input type="radio" name="q12-2"> The number of distinct orbits</label>
+      </div>
+      <div class="q-fb" data-ok="Burnside gives the number of orbits as the average number of fixed points: $\frac{1}{|G|}\sum_g|X^g|$." data-no="Burnside counts orbits — equivalence classes of $X$ under the group action."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('11')">← Homomorphisms</button>
+    <button onclick="nav('13')">Quotient Groups →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 13 ── -->
+<template id="t-13">
+<div>
+  <p class="ch-part">Part II · Group Theory</p>
+  <p class="ch-num">Chapter 13</p>
+  <h1 class="ch-title">Normal Subgroups &amp; Quotient Groups</h1>
+  <p class="ch-sub">Collapsing symmetry — and the building blocks of all groups</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 13.1 — Normal Subgroup</span>
+  <p>$N\leq G$ is <strong>normal</strong>, written $N\trianglelefteq G$, if $gNg^{-1}=N$ for all $g\in G$. Equivalently: every left coset equals the corresponding right coset ($gN=Ng$).</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 13.2</span>
+  <ul>
+    <li>Every subgroup of an abelian group is normal.</li>
+    <li>$\ker\varphi\trianglelefteq G$ for any homomorphism $\varphi:G\to H$ (proved earlier).</li>
+    <li>$SL(n,\mathbb{R})\trianglelefteq GL(n,\mathbb{R})$ (kernel of det).</li>
+    <li>$A_n\trianglelefteq S_n$ (kernel of the sign homomorphism $\mathrm{sgn}:S_n\to\{±1\}$).</li>
+    <li>$\{e,(12)\}$ is NOT normal in $S_3$: $(13)\{e,(12)\}(13)^{-1}=\{e,(23)\}\neq\{e,(12)\}$.</li>
+  </ul>
+  </div>
+
+  <h2>The Quotient Group</h2>
+  <div class="box thm"><span class="lbl">Theorem 13.3 — Quotient Group Construction</span>
+  <p>If $N\trianglelefteq G$, the set of left cosets $G/N=\{gN\mid g\in G\}$ forms a group under $(aN)(bN)=(ab)N$. This is the <strong>quotient group</strong> of $G$ by $N$, of order $|G|/|N|=[G:N]$.</p>
+  </div>
+  <details class="pf"><summary>Why normality is needed</summary><div class="pf-body">
+  <p>For the product $(aN)(bN)=(ab)N$ to be well-defined, we need: if $a'=an_1$ and $b'=bn_2$, then $(a'b')N=(ab)N$. We compute $a'b'=an_1 bn_2=ab(b^{-1}n_1 b)n_2$. For this to lie in $(ab)N$ we need $b^{-1}n_1 b\in N$, i.e., $bNb^{-1}=N$ — exactly normality. <span class="qed">□</span></p>
+  </div></details>
+
+  <div class="box ex"><span class="lbl">Example 13.4 — $\mathbb{Z}/n\mathbb{Z}$ revisited</span>
+  <p>$n\mathbb{Z}\trianglelefteq(\mathbb{Z},+)$ (abelian, so all subgroups normal). The quotient $\mathbb{Z}/n\mathbb{Z}$ has elements $\{0+n\mathbb{Z},\; 1+n\mathbb{Z},\;\ldots,\; (n-1)+n\mathbb{Z}\}$ with addition mod $n$. This is <em>exactly</em> the integers modulo $n$ — the quotient construction <em>is</em> modular arithmetic.</p>
+  </div>
+
+  <h2>Simple Groups and the CFSG</h2>
+  <div class="box def"><span class="lbl">Definition 13.5 — Simple Group</span>
+  <p>A group $G$ is <strong>simple</strong> if $|G|>1$ and its only normal subgroups are $\{e\}$ and $G$. Simple groups are the "atoms" — they cannot be broken down further by quotients.</p>
+  </div>
+
+  <div class="hist"><strong>Classification of Finite Simple Groups (CFSG, completed ~2004):</strong> Every finite simple group is isomorphic to one of: a cyclic group $\mathbb{Z}/p\mathbb{Z}$ (prime $p$), an alternating group $A_n$ ($n\geq 5$), a group of Lie type (e.g., $PSL(n,q)$), or one of 26 sporadic groups — including the <em>Monster group</em> $\mathbb{M}$ of order $\approx 8\times 10^{53}$. The proof spans $\approx 10{,}000$ pages across hundreds of papers.</div>
+
+  <div class="quiz"><h3>🎯 Chapter 13 Quiz</h3>
+    <div class="q-item" data-correct="2">
+      <p>Why is the quotient $G/H$ not always a group when $H\leq G$?</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q13-1"> Because $H$ might be trivial</label>
+        <label class="q-opt"><input type="radio" name="q13-1"> Because $G$ might be abelian</label>
+        <label class="q-opt"><input type="radio" name="q13-1"> Because coset multiplication $(aH)(bH)=(ab)H$ is not well-defined unless $gHg^{-1}=H$</label>
+        <label class="q-opt"><input type="radio" name="q13-1"> Because cosets might have different sizes</label>
+      </div>
+      <div class="q-fb" data-ok="Well-definedness of the product requires $bHb^{-1}=H$ for all $b$, i.e., $H\trianglelefteq G$. Without normality, different representatives give different products." data-no="The issue is well-definedness of coset multiplication, which requires normality."></div>
+    </div>
+    <div class="q-item" data-correct="1">
+      <p>$A_5$ (alternating group on 5 elements, order 60) is simple. This means:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q13-2"> $A_5$ has no subgroups</label>
+        <label class="q-opt"><input type="radio" name="q13-2"> $A_5$ has no normal subgroups other than $\{e\}$ and $A_5$ itself</label>
+        <label class="q-opt"><input type="radio" name="q13-2"> Every element of $A_5$ has order 1 or 60</label>
+        <label class="q-opt"><input type="radio" name="q13-2"> $A_5$ is abelian</label>
+      </div>
+      <div class="q-fb" data-ok="Simple = no proper non-trivial normal subgroups. $A_5$ has many subgroups (e.g., cyclic subgroups of orders 2, 3, 5) but none are normal except the trivial ones." data-no="Simple groups can have subgroups — they just cannot have proper non-trivial *normal* subgroups."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('12')">← Group Actions</button>
+    <button onclick="nav('14')">Rings, Fields &amp; Algebras →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 14 ── -->
+<template id="t-14">
+<div>
+  <p class="ch-part">Part III · Lie Theory</p>
+  <p class="ch-num">Chapter 14</p>
+  <h1 class="ch-title">Rings, Fields &amp; Algebras</h1>
+  <p class="ch-sub">The algebraic context in which Lie algebras live</p>
+  <hr class="ch-divider">
+
+  <div class="box def"><span class="lbl">Definition 14.1 — Ring</span>
+  <p>A <strong>ring</strong> $(R,+,\cdot)$ is a set with two binary operations where: $(R,+)$ is an abelian group (identity $0$, inverse $-r$); $(R,\cdot)$ is associative (identity $1$ if it exists); and $\cdot$ distributes over $+$: $a(b+c)=ab+ac$, $(a+b)c=ac+bc$.</p>
+  </div>
+
+  <div class="fg">
+    <div class="fc"><h4>$\mathbb{Z}$</h4><p>Commutative ring with $1$. The prototypical ring.</p></div>
+    <div class="fc"><h4>$\mathbb{R}[x]$</h4><p>Polynomials over $\mathbb{R}$. Commutative, no zero-divisors.</p></div>
+    <div class="fc"><h4>$M_n(\mathbb{R})$</h4><p>$n\times n$ matrices. Non-commutative. Has zero-divisors.</p></div>
+    <div class="fc"><h4>$\mathbb{Z}/n\mathbb{Z}$</h4><p>Commutative ring. A field iff $n$ is prime.</p></div>
+  </div>
+
+  <div class="box def"><span class="lbl">Definition 14.2 — Field</span>
+  <p>A <strong>field</strong> is a commutative ring $(F,+,\cdot)$ in which every non-zero element has a multiplicative inverse: $F^*=(F\setminus\{0\},\cdot)$ is a group. Examples: $\mathbb{Q},\mathbb{R},\mathbb{C},\mathbb{F}_p=\mathbb{Z}/p\mathbb{Z}$ for prime $p$.</p>
+  </div>
+
+  <h2>Algebras Over Fields</h2>
+  <div class="box def"><span class="lbl">Definition 14.3 — Algebra over a Field</span>
+  <p>An <strong>algebra</strong> over field $\mathbb{F}$ is a vector space $A$ over $\mathbb{F}$ equipped with a bilinear multiplication $A\times A\to A$. That is: a ring that is also an $\mathbb{F}$-vector space, with scalar multiplication compatible with ring multiplication.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 14.4</span>
+  <ul>
+    <li>$M_n(\mathbb{R})$ is an associative $\mathbb{R}$-algebra of dimension $n^2$.</li>
+    <li>$\mathbb{C}$ is a commutative $\mathbb{R}$-algebra of dimension 2.</li>
+    <li>$\mathbb{H}$ (quaternions) is a non-commutative $\mathbb{R}$-algebra of dimension 4 — a division algebra.</li>
+    <li>Any Lie algebra $\mathfrak{g}$ is an $\mathbb{F}$-algebra with non-associative multiplication $[,]$.</li>
+  </ul>
+  </div>
+
+  <h2>Ideals and Quotient Rings</h2>
+  <div class="box def"><span class="lbl">Definition 14.5 — Ideal</span>
+  <p>A subset $I\subseteq R$ is a (two-sided) <strong>ideal</strong> if $(I,+)\leq (R,+)$ and $rI\subseteq I$, $Ir\subseteq I$ for all $r\in R$. The quotient ring $R/I$ is then defined with multiplication $(a+I)(b+I)=(ab+I)$ — directly analogous to quotient groups.</p>
+  </div>
+
+  <div class="box ins"><span class="lbl">Structural Parallel</span>
+  <p>The entire structure of Part II repeats here with different objects: normal subgroups → ideals; quotient groups → quotient rings; group homomorphisms → ring homomorphisms; First Isomorphism Theorem → still holds. This universality is captured by <em>category theory</em>, where all these structures live as categories with the "same shape."</p>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 14 Quiz</h3>
+    <div class="q-item" data-correct="0">
+      <p>$\mathbb{Z}/6\mathbb{Z}$ is a ring but not a field because:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q14-1"> $2$ and $3$ are zero-divisors: $2\cdot 3=0$ in $\mathbb{Z}/6\mathbb{Z}$</label>
+        <label class="q-opt"><input type="radio" name="q14-1"> It is not commutative</label>
+        <label class="q-opt"><input type="radio" name="q14-1"> It has no additive identity</label>
+        <label class="q-opt"><input type="radio" name="q14-1"> $6$ is not prime and not a power of a prime</label>
+      </div>
+      <div class="q-fb" data-ok="$2\cdot 3=6\equiv 0\pmod 6$, so $2$ and $3$ are zero-divisors. Fields have no zero-divisors, so $\mathbb{Z}/6\mathbb{Z}$ is not a field. ($\mathbb{Z}/p\mathbb{Z}$ is a field iff $p$ is prime.)" data-no="The key obstruction is zero-divisors. $\mathbb{Z}/n\mathbb{Z}$ is a field iff $n$ is prime."></div>
+    </div>
+    <div class="q-item" data-correct="2">
+      <p>An algebra over $\mathbb{F}$ is:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q14-2"> A field extension of $\mathbb{F}$</label>
+        <label class="q-opt"><input type="radio" name="q14-2"> A group with a field structure</label>
+        <label class="q-opt"><input type="radio" name="q14-2"> An $\mathbb{F}$-vector space with a bilinear multiplication</label>
+        <label class="q-opt"><input type="radio" name="q14-2"> The same as a module over $\mathbb{F}$</label>
+      </div>
+      <div class="q-fb" data-ok="An algebra = vector space + bilinear multiplication. The multiplication need not be associative (Lie algebras!) or commutative." data-no="An algebra is a vector space with extra multiplicative structure — not just a module (which lacks multiplication)."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('13')">← Quotient Groups</button>
+    <button onclick="nav('15')">Lie Groups &amp; Lie Algebras →</button>
+  </div>
+</div>
+</template>
+
+<!-- ── Chapter 15 ── -->
+<template id="t-15">
+<div>
+  <p class="ch-part">Part III · Lie Theory</p>
+  <p class="ch-num">Chapter 15</p>
+  <h1 class="ch-title">Lie Groups &amp; Lie Algebras</h1>
+  <p class="ch-sub">Where continuous symmetry meets algebra — and why physics lives here</p>
+  <hr class="ch-divider">
+
+  <h2>Lie Groups</h2>
+  <div class="box def"><span class="lbl">Definition 15.1 — Lie Group</span>
+  <p>A <strong>Lie group</strong> $G$ is simultaneously a group and a smooth manifold, such that the operations $G\times G\to G,\;(g,h)\mapsto gh$ and $G\to G,\;g\mapsto g^{-1}$ are smooth maps.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 15.2 — The Classical Lie Groups</span>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.9em">
+    <tr style="border-bottom:1px solid var(--border)">
+      <th style="text-align:left;padding:6px 10px;color:var(--accent);font-family:'Inter',sans-serif;font-size:11px">GROUP</th>
+      <th style="text-align:left;padding:6px 10px;color:var(--accent);font-family:'Inter',sans-serif;font-size:11px">DEFINITION</th>
+      <th style="text-align:left;padding:6px 10px;color:var(--accent);font-family:'Inter',sans-serif;font-size:11px">DIM</th>
+      <th style="text-align:left;padding:6px 10px;color:var(--accent);font-family:'Inter',sans-serif;font-size:11px">PHYSICS ROLE</th>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:6px 10px;color:var(--head)">$GL(n,\mathbb{R})$</td>
+      <td style="padding:6px 10px;color:var(--muted)">Invertible $n\times n$ matrices</td>
+      <td style="padding:6px 10px;color:var(--muted)">$n^2$</td>
+      <td style="padding:6px 10px;color:var(--muted)">General linear symmetry</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:6px 10px;color:var(--head)">$O(n)$</td>
+      <td style="padding:6px 10px;color:var(--muted)">$A^TA=I$</td>
+      <td style="padding:6px 10px;color:var(--muted)">$\frac{n(n-1)}{2}$</td>
+      <td style="padding:6px 10px;color:var(--muted)">Euclidean rotations+reflections</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:6px 10px;color:var(--head)">$SO(3)$</td>
+      <td style="padding:6px 10px;color:var(--muted)">$A^TA=I$, $\det A=1$</td>
+      <td style="padding:6px 10px;color:var(--muted)">$3$</td>
+      <td style="padding:6px 10px;color:var(--muted)">3D rotations, angular momentum</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:6px 10px;color:var(--head)">$SU(2)$</td>
+      <td style="padding:6px 10px;color:var(--muted)">$2\times 2$ unitary, $\det=1$</td>
+      <td style="padding:6px 10px;color:var(--muted)">$3$</td>
+      <td style="padding:6px 10px;color:var(--muted)">Spin, weak isospin</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:6px 10px;color:var(--head)">$SU(3)$</td>
+      <td style="padding:6px 10px;color:var(--muted)">$3\times 3$ unitary, $\det=1$</td>
+      <td style="padding:6px 10px;color:var(--muted)">$8$</td>
+      <td style="padding:6px 10px;color:var(--muted)">Quantum chromodynamics (QCD)</td>
+    </tr>
+    <tr>
+      <td style="padding:6px 10px;color:var(--head)">$U(1)\times SU(2)\times SU(3)$</td>
+      <td style="padding:6px 10px;color:var(--muted)">Product Lie group</td>
+      <td style="padding:6px 10px;color:var(--muted)">$12$</td>
+      <td style="padding:6px 10px;color:var(--muted)"><strong>The Standard Model gauge group</strong></td>
+    </tr>
+  </table></div>
+  </div>
+
+  <h2>The Lie Algebra</h2>
+  <div class="box def"><span class="lbl">Definition 15.3 — Lie Algebra</span>
+  <p>A <strong>Lie algebra</strong> $(\mathfrak{g},[,])$ over field $\mathbb{F}$ is a vector space $\mathfrak{g}$ with a bilinear map $[\,,\,]:\mathfrak{g}\times\mathfrak{g}\to\mathfrak{g}$ (the <strong>Lie bracket</strong>) satisfying:
+  <ol style="margin-top:8px">
+    <li><strong>Antisymmetry:</strong> $[X,Y]=-[Y,X]$</li>
+    <li><strong>Jacobi identity:</strong> $[X,[Y,Z]]+[Y,[Z,X]]+[Z,[X,Y]]=0$</li>
+  </ol>
+  Note: the bracket is <em>not</em> required to be associative.</p>
+  </div>
+
+  <div class="box ins"><span class="lbl">Geometric Meaning</span>
+  <p>Given a Lie group $G$, its Lie algebra $\mathfrak{g}=T_eG$ is the <strong>tangent space at the identity</strong>. Elements of $\mathfrak{g}$ are "infinitesimal generators" of one-parameter subgroups. The bracket $[X,Y]$ measures the non-commutativity of the flows generated by $X$ and $Y$ — it is the Lie derivative of $Y$ along $X$.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 15.4 — $\mathfrak{so}(3)$ and Angular Momentum</span>
+  <p>$SO(3)$ has Lie algebra $\mathfrak{so}(3)=\{A\in M_3(\mathbb{R})\mid A^T+A=0\}$ (skew-symmetric matrices). A basis:
+  $$L_x=\begin{pmatrix}0&0&0\\0&0&-1\\0&1&0\end{pmatrix},\quad L_y=\begin{pmatrix}0&0&1\\0&0&0\\-1&0&0\end{pmatrix},\quad L_z=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&0\end{pmatrix}$$
+  The brackets are $[L_x,L_y]=L_z$, $[L_y,L_z]=L_x$, $[L_z,L_x]=L_y$ — exactly the angular momentum commutation relations $[J_i,J_j]=i\hbar\varepsilon_{ijk}J_k$ of quantum mechanics (up to the factor $i\hbar$).</p>
+  </div>
+
+  <h2>The Exponential Map</h2>
+  <div class="box def"><span class="lbl">Definition 15.5</span>
+  <p>The <strong>exponential map</strong> $\exp:\mathfrak{g}\to G$ is defined by $\exp(X)=e^X=\sum_{n=0}^\infty\frac{X^n}{n!}$ (for matrix groups, this is the matrix exponential). It maps lines through the origin in $\mathfrak{g}$ to one-parameter subgroups of $G$.</p>
+  </div>
+
+  <div class="box ex"><span class="lbl">Example 15.6</span>
+  <p>For $\theta\in\mathbb{R}$, $\exp(\theta L_z) = e^{\theta L_z} = \begin{pmatrix}\cos\theta & -\sin\theta & 0\\\sin\theta & \cos\theta & 0\\ 0&0&1\end{pmatrix}$ — a rotation by $\theta$ around the $z$-axis. The Lie algebra element $L_z$ is the "infinitesimal generator" of $z$-rotations.</p>
+  </div>
+
+  <h2>Structure Constants</h2>
+  <p>Choose a basis $\{T_a\}$ for $\mathfrak{g}$. The brackets are determined by:
+  $$[T_a,T_b]=f_{ab}^{\;\;\;c}T_c \qquad \text{(Einstein summation)}$$
+  where $f_{ab}^{\;\;\;c}$ are the <strong>structure constants</strong>. They encode all algebraic information about the Lie algebra. The Jacobi identity imposes $f_{ab}^{\;\;\;e}f_{ec}^{\;\;\;d}+f_{ca}^{\;\;\;e}f_{eb}^{\;\;\;d}+f_{bc}^{\;\;\;e}f_{ea}^{\;\;\;d}=0$.</p>
+
+  <div class="box thm"><span class="lbl">Theorem 15.7 — Lie's Third Theorem</span>
+  <p>Every finite-dimensional real Lie algebra is the Lie algebra of some Lie group. The connected, simply-connected Lie group with a given Lie algebra is unique.</p>
+  </div>
+
+  <h2>The Path Completed</h2>
+  <div class="box ins"><span class="lbl">The Full Picture</span>
+  <p>
+    <strong>Sets</strong> (Chapter 1) → with operations → <strong>Groups</strong> (Ch. 9) → with smooth structure → <strong>Lie groups</strong> (Ch. 15) → differentiate at identity → <strong>Lie algebras</strong> → exponentiate back → Lie groups.<br><br>
+    The Lie algebra $\mathfrak{g}$ linearises the group $G$: the curved geometry of $G$ (a manifold) is approximated by the flat geometry of $\mathfrak{g}$ (a vector space). This is why physicists work with the algebra (linear!) rather than the group (nonlinear), and recover the group via the exponential map when needed.<br><br>
+    <strong>Noether's Theorem</strong> lives here: each one-parameter subgroup of a symmetry Lie group corresponds to a conserved current. The generators (elements of $\mathfrak{g}$) are the conserved charges — energy, momentum, angular momentum, electric charge.
+  </p>
+  </div>
+
+  <div class="quiz"><h3>🎯 Chapter 15 Quiz</h3>
+    <div class="q-item" data-correct="1">
+      <p>The Lie algebra of a Lie group $G$ is:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q15-1"> The set of all subgroups of $G$</label>
+        <label class="q-opt"><input type="radio" name="q15-1"> The tangent space $T_eG$ at the identity, with the Lie bracket</label>
+        <label class="q-opt"><input type="radio" name="q15-1"> The quotient $G/[G,G]$</label>
+        <label class="q-opt"><input type="radio" name="q15-1"> The group algebra $\mathbb{R}[G]$</label>
+      </div>
+      <div class="q-fb" data-ok="The Lie algebra is the tangent space at the identity with bracket $[X,Y]=XY-YX$ (for matrix groups). It captures infinitesimal symmetry." data-no="The Lie algebra = tangent space at identity = space of infinitesimal generators of one-parameter subgroups."></div>
+    </div>
+    <div class="q-item" data-correct="3">
+      <p>The commutation relation $[L_x,L_y]=L_z$ in $\mathfrak{so}(3)$ corresponds physically to:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q15-2"> The uncertainty principle for energy and time</label>
+        <label class="q-opt"><input type="radio" name="q15-2"> Conservation of linear momentum</label>
+        <label class="q-opt"><input type="radio" name="q15-2"> The Pauli exclusion principle</label>
+        <label class="q-opt"><input type="radio" name="q15-2"> Angular momentum commutation: $[J_x,J_y]=i\hbar J_z$</label>
+      </div>
+      <div class="q-fb" data-ok="The abstract Lie algebra relation $[L_x,L_y]=L_z$ is realised in quantum mechanics as $[J_x,J_y]=i\hbar J_z$, where $J_i=-i\hbar L_i$ are the angular momentum operators." data-no="The $\mathfrak{so}(3)$ structure constants directly give the angular momentum algebra of quantum mechanics."></div>
+    </div>
+    <div class="q-item" data-correct="0">
+      <p>The exponential map $\exp:\mathfrak{g}\to G$ sends:</p>
+      <div class="q-opts">
+        <label class="q-opt"><input type="radio" name="q15-3"> Lines through $0$ in $\mathfrak{g}$ to one-parameter subgroups of $G$</label>
+        <label class="q-opt"><input type="radio" name="q15-3"> Elements of $G$ to their eigenvalues</label>
+        <label class="q-opt"><input type="radio" name="q15-3"> The bracket $[X,Y]$ to $\exp(X)\exp(Y)$</label>
+        <label class="q-opt"><input type="radio" name="q15-3"> Only works for abelian Lie groups</label>
+      </div>
+      <div class="q-fb" data-ok="$t\mapsto\exp(tX)$ is the one-parameter subgroup generated by $X\in\mathfrak{g}$. At $t=0$: $\exp(0)=e$; tangent vector at $0$ is $X$ itself." data-no="The exponential map integrates a Lie algebra element $X$ to the curve $t\mapsto e^{tX}$ in $G$."></div>
+    </div>
+    <button class="q-check" onclick="checkQuiz(this)">Check Answers</button>
+    <div class="q-score"></div>
+  </div>
+  <div class="ch-nav">
+    <button onclick="nav('14')">← Rings, Fields &amp; Algebras</button>
+    <button onclick="nav('home')" style="border-color:var(--accent);color:var(--accent)">↩ Back to Overview</button>
+  </div>
+</div>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+// ── State ──
+const ORDER=['home','0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15'];
+let current=null, visited=new Set();
+
+const KATEX_OPTS={
+  delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+  throwOnError:false,trust:true
+};
+
+function renderMath(el){if(window.renderMathInElement)renderMathInElement(el,KATEX_OPTS);}
+
+// ── Navigation ──
+function nav(id){
+  const tpl=document.getElementById('t-'+id);
+  if(!tpl){console.warn('No template t-'+id);return;}
+  const content=document.getElementById('content');
+  content.innerHTML='';
+  content.appendChild(tpl.content.cloneNode(true));
+  renderMath(content);
+  // mark visited
+  visited.add(id);
+  document.querySelectorAll('.nav-item').forEach(li=>{
+    const isActive=li.dataset.id===id;
+    li.classList.toggle('active',isActive);
+    if(visited.has(li.dataset.id))li.classList.add('done');
+  });
+  // progress
+  const pct=Math.round((visited.size/ORDER.length)*100);
+  document.getElementById('prog-bar').style.width=pct+'%';
+  current=id;
+  window.scrollTo(0,0);
+  // run setup
+  if(chSetup[id])setTimeout(()=>chSetup[id](),50);
+  // close mobile sidebar
+  document.getElementById('sb').classList.remove('open');
+  document.getElementById('mob-title').textContent=
+    document.querySelector(`.nav-item[data-id="${id}"] button`)?.textContent?.trim()||'';
+}
+
+function toggleSb(){document.getElementById('sb').classList.toggle('open');}
+
+// ── Quiz ──
+function checkQuiz(btn){
+  const quiz=btn.closest('.quiz');
+  let score=0,total=0;
+  quiz.querySelectorAll('.q-item').forEach(item=>{
+    const correct=parseInt(item.dataset.correct);
+    const opts=item.querySelectorAll('.q-opt');
+    const fb=item.querySelector('.q-fb');
+    const chosen=item.querySelector('input:checked');
+    total++;
+    opts.forEach(o=>o.classList.remove('right','wrong'));
+    if(chosen){
+      const idx=Array.from(opts).indexOf(chosen.closest('.q-opt'));
+      if(idx===correct){
+        opts[idx].classList.add('right');
+        if(fb){fb.innerHTML='✓ '+fb.dataset.ok;fb.className='q-fb show ok';}
+        score++;
+      } else {
+        opts[idx].classList.add('wrong');
+        opts[correct].classList.add('right');
+        if(fb){fb.innerHTML='✗ '+fb.dataset.no;fb.className='q-fb show no';}
+      }
+    } else {
+      opts[correct].classList.add('right');
+      if(fb){fb.innerHTML='✗ No answer selected. '+fb.dataset.no;fb.className='q-fb show no';}
+    }
+    renderMath(item);
+  });
+  const sc=quiz.querySelector('.q-score');
+  if(sc)sc.innerHTML=`Score: <strong>${score}/${total}</strong>${score===total?' 🎉 Perfect!':score>=total/2?' — Keep going!':' — Review the material above.'}`;
+  btn.style.display='none';
+}
+
+// ── Axiom accordion ──
+function toggleAx(hd){
+  const card=hd.closest('.ax-card');
+  card.classList.toggle('open');
+  hd.querySelector('.ax-toggle').textContent=card.classList.contains('open')?'▼':'▶';
+  if(card.classList.contains('open'))renderMath(card.querySelector('.ax-body'));
+}
+
+// ── Venn diagram ──
+const VENN_CONFIGS={
+  none:{ao:0,bo:0,io:0,co:0,lbl:''},
+  A:{ao:.35,bo:0,io:.35,co:0,lbl:'A'},
+  B:{ao:0,bo:.35,io:.35,co:0,lbl:'B'},
+  union:{ao:.35,bo:.35,io:.35,co:0,lbl:'A ∪ B'},
+  inter:{ao:0,bo:0,io:.5,co:0,lbl:'A ∩ B'},
+  diff_AB:{ao:.45,bo:0,io:0,co:0,lbl:'A ∖ B (A minus B)'},
+  diff_BA:{ao:0,bo:.45,io:0,co:0,lbl:'B ∖ A (B minus A)'},
+  sym:{ao:.45,bo:.45,io:0,co:0,lbl:'A △ B (symmetric difference)'},
+  comp:{ao:0,bo:0,io:0,co:.25,lbl:'(A ∪ B)ᶜ — complement in U'}
+};
+
+function venn(op){
+  const cfg=VENN_CONFIGS[op];
+  if(!cfg)return;
+  // For A-only region: use A circle, clip away B overlap by layering
+  // We'll use opacity on svg elements
+  const svg=document.getElementById('venn-svg');
+  if(!svg)return;
+  const vA=svg.getElementById('v-A-only');
+  const vB=svg.getElementById('v-B-only');
+  const vI=svg.getElementById('v-inter');
+  const vC=svg.getElementById('v-comp');
+  const lbl=document.getElementById('venn-lbl');
+  if(vA){vA.style.fillOpacity=cfg.ao;}
+  if(vB){vB.style.fillOpacity=cfg.bo;}
+  if(vI){vI.style.fillOpacity=cfg.io;}
+  if(vC){vC.style.fillOpacity=cfg.co;}
+  if(lbl)lbl.textContent=cfg.lbl||'Click a button to highlight a region';
+  document.querySelectorAll('.venn-btns .btn').forEach(b=>{
+    b.classList.toggle('on',b.getAttribute('onclick').includes("'"+op+"'"));
+  });
+}
+
+// ── Bijection demo ──
+const BIJS={
+  nz:{title:'ℕ ≈ ℤ',desc:'f(n) = n/2 if n even, −(n+1)/2 if n odd',
+    rows:[[0,1,2,3,4,5,6,7],[0,1,-1,2,-2,3,-3,4]]},
+  nq:{title:'ℕ ≈ ℚ⁺ (Cantor pairing)',desc:'Arrange p/q in a grid; traverse diagonals, skip repeats.',
+    rows:[[0,1,2,3,4,5,6,7],['1/1','1/2','2/1','3/1','1/3','1/4','2/3','3/2']]},
+  nn2:{title:'ℕ ≈ ℕ×ℕ  (Cantor pairing)',desc:'f(n,m) = (n+m)(n+m+1)/2 + m',
+    rows:[[0,1,2,3,4,5,6,7],['(0,0)','(0,1)','(1,0)','(0,2)','(1,1)','(2,0)','(0,3)','(1,2)']]},
+  '01r':{title:'(0,1) ≈ ℝ',desc:'f(x) = tan(π(x−½)) — a bijection from (0,1) to ℝ',
+    rows:[['0.1','0.3','0.5','0.7','0.9','→ 0','→ 1'],['−2.48','−0.73','0','0.73','2.48','−∞','+∞']]}
+};
+function showBij(k){
+  const b=BIJS[k];if(!b)return;
+  const el=document.getElementById('bij-display');if(!el)return;
+  let h=`<div style="color:var(--accent);font-weight:600;margin-bottom:6px">${b.title}</div>`;
+  h+=`<div style="color:var(--muted);font-size:12px;margin-bottom:10px">${b.desc}</div>`;
+  h+='<table style="width:100%;border-collapse:collapse"><tr>';
+  b.rows[0].forEach((v,i)=>{
+    h+=`<td style="text-align:center;padding:3px 6px;border:1px solid var(--border);color:var(--accent)">${v}</td>`;
+  });
+  h+='</tr><tr>';
+  b.rows[1].forEach(v=>{
+    h+=`<td style="text-align:center;padding:3px 6px;border:1px solid var(--border);color:var(--accent2)">${v}</td>`;
+  });
+  h+='</tr><tr>';
+  h+=`<td colspan="${b.rows[0].length}" style="text-align:center;padding:4px;color:var(--muted);font-size:11px">↑ first 8 values of the bijection</td>`;
+  h+='</tr></table>';
+  el.innerHTML=h;
+}
+
+// ── Chapter setup hooks (called after template insertion) ──
+const chSetup={'9':buildCayley};
+// Venn is auto-initialized via onclick in template
+
+// ── Cayley Table ──
+const GROUPS={
+  Z2:{name:'ℤ/2ℤ — Cyclic of order 2',abelian:true,
+    els:['0','1'],
+    mul:(a,b)=>(a+b)%2},
+  Z3:{name:'ℤ/3ℤ — Cyclic of order 3',abelian:true,
+    els:['0','1','2'],
+    mul:(a,b)=>(a+b)%3},
+  Z4:{name:'ℤ/4ℤ — Cyclic of order 4',abelian:true,
+    els:['0','1','2','3'],
+    mul:(a,b)=>(a+b)%4},
+  V4:{name:'Klein four-group V₄ — ℤ/2×ℤ/2',abelian:true,
+    els:['e','a','b','c'],
+    mul:(a,b)=>{const t=[[0,1,2,3],[1,0,3,2],[2,3,0,1],[3,2,1,0]];return t[a][b];}},
+  Z6:{name:'ℤ/6ℤ — Cyclic of order 6',abelian:true,
+    els:['0','1','2','3','4','5'],
+    mul:(a,b)=>(a+b)%6},
+  S3:{name:'S₃ — Symmetric group, order 6 (non-abelian)',abelian:false,
+    els:['e','(12)','(13)','(23)','(123)','(132)'],
+    mul:(a,b)=>{
+      // S3 multiplication table (indices)
+      const t=[
+        [0,1,2,3,4,5],
+        [1,0,4,5,2,3],
+        [2,5,0,4,3,1],
+        [3,4,5,0,1,2],
+        [4,3,1,2,5,0],
+        [5,2,3,1,0,4]
+      ];return t[a][b];}},
+  Z8:{name:'ℤ/8ℤ — Cyclic of order 8',abelian:true,
+    els:['0','1','2','3','4','5','6','7'],
+    mul:(a,b)=>(a+b)%8},
+  Q8:{name:'Quaternion group Q₈ — order 8 (non-abelian)',abelian:false,
+    els:['1','-1','i','-i','j','-j','k','-k'],
+    mul:(a,b)=>{
+      const t=[
+        [0,1,2,3,4,5,6,7],
+        [1,0,3,2,5,4,7,6],
+        [2,3,1,0,6,7,5,4],
+        [3,2,0,1,7,6,4,5],
+        [4,5,7,6,1,0,2,3],
+        [5,4,6,7,0,1,3,2],
+        [6,7,4,5,3,2,1,0],
+        [7,6,5,4,2,3,0,1]
+      ];return t[a][b];}}
+};
+
+function buildCayley(){
+  const sel=document.getElementById('cayley-sel');
+  if(!sel)return;
+  const key=sel.value;
+  const G=GROUPS[key];
+  if(!G)return;
+  const info=document.getElementById('cayley-info');
+  const tbl=document.getElementById('cayley-tbl');
+  if(!info||!tbl)return;
+  info.innerHTML=`<strong style="color:var(--head)">${G.name}</strong> · Order: ${G.els.length} · ${G.abelian?'<span style="color:var(--def-b)">Abelian ✓</span>':'<span style="color:var(--warn-b)">Non-abelian</span>'}`;
+  let h='<table class="ctbl"><tr><td class="op-cell">✦</td>';
+  G.els.forEach(e=>h+=`<th>${e}</th>`);
+  h+='</tr>';
+  G.els.forEach((ra,a)=>{
+    h+=`<tr><th>${ra}</th>`;
+    G.els.forEach((rb,b)=>{
+      const prod=G.els[G.mul(a,b)];
+      h+=`<td title="${ra} ∘ ${rb} = ${prod}">${prod}</td>`;
+    });
+    h+='</tr>';
+  });
+  h+='</table>';
+  tbl.innerHTML=h;
+}
+
+// ── Boot ──
+window.addEventListener('load',()=>nav('home'));
+</script>
+</body>
+</html>
