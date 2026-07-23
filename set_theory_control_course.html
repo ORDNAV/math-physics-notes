@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Set-Theoretic Methods for Control Theory</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+        onload="window._katexReady=true; if(window._initWaiting) initKaTeX();"></script>
+<style>
+:root{
+  --bg:#07091C;--bg2:#0C1228;--bg3:#111A35;--bg4:#162040;
+  --border:#1C2D4E;--border2:#243860;
+  --text:#C4D6EE;--dim:#6A83A8;--faint:#354E70;
+  --cyan:#06DDD5;--amber:#FFAA33;--violet:#9B7FFA;
+  --green:#3DD68C;--coral:#FF5E5B;--blue:#4A9EFF;
+  --side:270px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.75;display:flex;min-height:100vh}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--side);min-height:100vh;background:var(--bg2);
+  border-right:1px solid var(--border);position:fixed;top:0;left:0;
+  overflow-y:auto;z-index:100;display:flex;flex-direction:column;
+}
+.sb-header{padding:22px 18px 16px;border-bottom:1px solid var(--border)}
+.sb-eyebrow{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}
+.sb-title{font-size:13px;font-weight:700;color:#D8EAFF;line-height:1.4}
+.sb-sub{font-size:11px;color:var(--dim);margin-top:4px}
+
+.sb-section{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);padding:14px 18px 5px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;transition:all .15s;border-left:2px solid transparent;font-size:12.5px;color:var(--dim)}
+.nav-item:hover{background:var(--bg3);color:var(--text);border-left-color:var(--border2)}
+.nav-item.active{background:rgba(6,221,213,.06);color:var(--cyan);border-left-color:var(--cyan)}
+.nav-item.visited .nd{background:rgba(61,214,140,.6)}
+.nd{width:5px;height:5px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:background .2s}
+.sb-num{font-family:monospace;font-size:11px;color:var(--faint);min-width:18px}
+.nav-item.active .sb-num{color:var(--cyan)}
+
+/* ── CONTENT ── */
+#content{margin-left:var(--side);flex:1;max-width:860px;padding:52px 56px}
+.section{display:none}
+.section.active{display:block}
+
+/* ── MODULE HEADER ── */
+.m-eyebrow{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+.m-title{font-size:34px;font-weight:800;color:#E2EEFF;line-height:1.15;margin-bottom:14px;letter-spacing:-.02em}
+.m-lead{font-size:15.5px;color:var(--dim);max-width:580px;line-height:1.65;margin-bottom:20px}
+.m-rule{width:44px;height:3px;background:var(--cyan);border-radius:2px;margin-bottom:38px}
+
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:28px}
+.badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;letter-spacing:.05em}
+.b-ml{background:rgba(155,127,250,.1);color:var(--violet);border:1px solid rgba(155,127,250,.25)}
+.b-qc{background:rgba(6,221,213,.07);color:var(--cyan);border:1px solid rgba(6,221,213,.2)}
+.b-nr{background:rgba(61,214,140,.07);color:var(--green);border:1px solid rgba(61,214,140,.2)}
+.b-ctrl{background:rgba(255,170,51,.07);color:var(--amber);border:1px solid rgba(255,170,51,.2)}
+
+/* ── TYPOGRAPHY ── */
+h2{font-size:20px;font-weight:700;color:#D0DFFF;margin:44px 0 14px;padding-top:8px;border-top:1px solid var(--border)}
+h3{font-size:15.5px;font-weight:600;color:#B0C8EE;margin:28px 0 10px}
+p{margin-bottom:16px}
+strong{color:#D8E8FF}
+
+/* ── BOXES ── */
+.box{border-radius:6px;padding:18px 22px;margin:18px 0;border-left:3px solid}
+.box-label{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;display:block;margin-bottom:8px}
+.defn{background:rgba(6,221,213,.04);border-color:var(--cyan)}.defn .box-label{color:var(--cyan)}
+.thm{background:rgba(255,170,51,.04);border-color:var(--amber)}.thm .box-label{color:var(--amber)}
+.prop{background:rgba(155,127,250,.04);border-color:var(--violet)}.prop .box-label{color:var(--violet)}
+.ex{background:rgba(61,214,140,.04);border-color:var(--green)}.ex .box-label{color:var(--green)}
+.app{background:rgba(255,94,91,.04);border-color:var(--coral)}.app .box-label{color:var(--coral)}
+.key{background:rgba(74,158,255,.05);border-color:var(--blue);border-left-width:4px}.key .box-label{color:var(--blue)}
+
+/* ── PROOFS ── */
+.pf-toggle{background:none;border:1px solid var(--border);color:var(--dim);padding:5px 13px;border-radius:4px;cursor:pointer;font-size:12px;font-family:inherit;margin-top:10px;transition:all .15s}
+.pf-toggle:hover{border-color:var(--violet);color:var(--violet)}
+.pf-body{display:none;margin-top:12px;padding:14px 18px;background:var(--bg3);border-radius:4px;border-left:2px solid var(--violet);font-size:13.5px;color:var(--dim);line-height:1.7}
+.pf-body.open{display:block}
+
+/* ── VISUALIZATIONS ── */
+.viz{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:22px;margin:28px 0}
+.viz-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+canvas{display:block;border-radius:4px;background:#060A18;margin:0 auto}
+.viz-ctrl{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.viz-ctrl label{font-size:12px;color:var(--dim)}
+.viz-ctrl input[type=range]{accent-color:var(--cyan);cursor:pointer}
+.vbtn{background:rgba(6,221,213,.09);border:1px solid rgba(6,221,213,.22);color:var(--cyan);padding:5px 13px;border-radius:4px;cursor:pointer;font-size:12px;font-family:inherit;transition:all .15s}
+.vbtn:hover{background:rgba(6,221,213,.18)}
+.vbtn.active{background:rgba(6,221,213,.22);border-color:var(--cyan)}
+.viz-info{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.5}
+
+/* ── PREREQ GRAPH ── */
+#prereq-svg{width:100%;background:var(--bg3);border-radius:8px;border:1px solid var(--border);display:block;cursor:default}
+.g-node{cursor:pointer;transition:all .2s}
+.g-node circle{transition:all .2s;filter:drop-shadow(0 0 6px transparent)}
+.g-node:hover circle,.g-node.hl circle{filter:drop-shadow(0 0 10px currentColor)}
+.prereq-detail{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:20px 22px;margin:16px 0;min-height:80px;transition:all .2s}
+.pd-name{font-size:16px;font-weight:700;color:#D8E8FF;margin-bottom:6px}
+.pd-level{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.pd-desc{font-size:13.5px;color:var(--text);line-height:1.65}
+.pd-keys{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.pd-key{font-size:11px;padding:3px 9px;border-radius:3px;background:var(--bg3);border:1px solid var(--border);color:var(--dim)}
+
+/* ── TABLES ── */
+.mtable{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+.mtable th{background:var(--bg3);padding:8px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--border)}
+.mtable td{padding:10px 14px;border-bottom:1px solid rgba(28,45,78,.5);vertical-align:top}
+.mtable tr:last-child td{border-bottom:none}
+
+/* ── AXIOM LIST ── */
+.axiom-list{list-style:none;margin:10px 0;counter-reset:ax}
+.axiom-list li{counter-increment:ax;padding:9px 0;border-bottom:1px solid rgba(28,45,78,.4);display:flex;gap:14px;font-size:14px}
+.axiom-list li::before{content:'A'counter(ax);font-family:monospace;font-size:11px;font-weight:700;color:var(--amber);flex-shrink:0;padding-top:2px;min-width:22px}
+.axiom-list li:last-child{border-bottom:none}
+
+/* ── FORMULA BLOCK ── */
+.fblock{background:var(--bg3);border-radius:6px;padding:14px 20px;margin:12px 0;text-align:center;overflow-x:auto}
+
+/* ── NAV BUTTONS ── */
+.module-nav{display:flex;justify-content:space-between;margin-top:60px;padding-top:22px;border-top:1px solid var(--border)}
+.mnbtn{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:9px 18px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px;transition:all .15s;display:flex;align-items:center;gap:8px}
+.mnbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.mnbtn.ghost{opacity:0}
+
+/* ── PREREQ DEEP-DIVE CARDS ── */
+.pdc{border:1px solid var(--border);border-radius:10px;margin:32px 0;overflow:hidden;border-top:3px solid var(--pdc-c,var(--cyan))}
+.pdc-hdr{background:var(--bg2);padding:22px 26px 16px}
+.pdc-badge{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--pdc-c,var(--cyan));display:block;margin-bottom:5px}
+.pdc-name{font-size:22px;font-weight:800;color:#E2EEFF;letter-spacing:-.01em;margin-bottom:4px}
+.pdc-tagline{font-size:13px;color:var(--dim)}
+.pdc-body{padding:24px 26px}
+.pdc-sec{margin-bottom:26px}.pdc-sec:last-child{margin-bottom:0}
+.pdc-sec-label{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--pdc-c,var(--cyan));display:block;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.ctable{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0}
+.ctable td{padding:9px 12px;border-bottom:1px solid rgba(28,45,78,.35);vertical-align:top;line-height:1.6}
+.ctable td:first-child{font-weight:700;color:#C2D6F0;white-space:nowrap;min-width:155px;padding-right:18px}
+.ctable tr:last-child td{border-bottom:none}
+.mlist{list-style:none;margin:4px 0}
+.mlist li{padding:6px 0;border-bottom:1px solid rgba(28,45,78,.3);display:flex;gap:10px;font-size:13.5px;line-height:1.55}
+.mlist li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;margin-top:1px}
+.mlist li:last-child{border-bottom:none}
+.prereq-toc{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+.prereq-toc-item{font-size:11.5px;padding:5px 12px;border-radius:5px;border:1px solid var(--border);background:var(--bg2);cursor:pointer;transition:all .15s;color:var(--dim)}
+.prereq-toc-item:hover{border-color:var(--cyan);color:var(--cyan)}
+.prereq-divider{border:none;border-top:1px solid var(--border);margin:40px 0}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--border2)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){#sidebar{width:230px}#content{margin-left:230px;padding:36px 28px}}
+@media(max-width:650px){#sidebar{display:none}#content{margin-left:0;padding:28px 20px}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sb-header">
+    <div class="sb-eyebrow">Graduate Course</div>
+    <div class="sb-title">Set-Theoretic Methods<br>for Control Theory</div>
+    <div class="sb-sub">ML · Quantum Computing · Neurorobotics</div>
+  </div>
+
+  <div class="sb-section">Prerequisites</div>
+  <div class="nav-item active" onclick="go('s0')" id="nav-s0">
+    <span class="nd"></span><span class="sb-num">00</span>Prerequisite Schema
+  </div>
+
+  <div class="sb-section">Foundations</div>
+  <div class="nav-item" onclick="go('s1')" id="nav-s1"><span class="nd"></span><span class="sb-num">01</span>Set Theory Foundations</div>
+  <div class="nav-item" onclick="go('s2')" id="nav-s2"><span class="nd"></span><span class="sb-num">02</span>State Spaces &amp; Reachability</div>
+  <div class="nav-item" onclick="go('s3')" id="nav-s3"><span class="nd"></span><span class="sb-num">03</span>Topological Methods</div>
+  <div class="nav-item" onclick="go('s4')" id="nav-s4"><span class="nd"></span><span class="sb-num">04</span>Lattice Theory &amp; Fixed Points</div>
+
+  <div class="sb-section">Advanced Tools</div>
+  <div class="nav-item" onclick="go('s5')" id="nav-s5"><span class="nd"></span><span class="sb-num">05</span>Convex Set Methods</div>
+  <div class="nav-item" onclick="go('s6')" id="nav-s6"><span class="nd"></span><span class="sb-num">06</span>Set-Valued Maps &amp; DI</div>
+  <div class="nav-item" onclick="go('s7')" id="nav-s7"><span class="nd"></span><span class="sb-num">07</span>Measure-Theoretic Control</div>
+  <div class="nav-item" onclick="go('s8')" id="nav-s8"><span class="nd"></span><span class="sb-num">08</span>Operator Theory &amp; Koopman</div>
+
+  <div class="sb-section">Applications</div>
+  <div class="nav-item" onclick="go('s9')" id="nav-s9"><span class="nd"></span><span class="sb-num">09</span>Machine Learning</div>
+  <div class="nav-item" onclick="go('s10')" id="nav-s10"><span class="nd"></span><span class="sb-num">10</span>Quantum Control</div>
+  <div class="nav-item" onclick="go('s11')" id="nav-s11"><span class="nd"></span><span class="sb-num">11</span>Neurorobotics</div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════ -->
+<main id="content">
+
+<!-- ══════════════════════════════
+     SECTION 0: PREREQUISITES
+══════════════════════════════ -->
+<section class="section active" id="s0">
+  <div class="m-eyebrow">Course Entry Point</div>
+  <div class="m-title">Prerequisite Schema</div>
+  <div class="m-lead">Eight knowledge nodes form the directed acyclic graph of prerequisites for set-theoretic control. Click any node to see what it is, why it matters, and what it unlocks.</div>
+  <div class="m-rule"></div>
+
+  <svg id="prereq-svg" viewBox="0 0 820 580" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0,8 3,0 6" fill="#1C2D4E"/>
+      </marker>
+      <marker id="arr-hi" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+        <polygon points="0 0,8 3,0 6" fill="#06DDD5"/>
+      </marker>
+    </defs>
+    <!-- edges drawn by JS -->
+    <g id="edges"></g>
+    <!-- nodes drawn by JS -->
+    <g id="nodes"></g>
+  </svg>
+
+  <div class="prereq-detail" id="prereq-detail">
+    <div style="color:var(--dim);font-size:13.5px">← Click any node in the graph to read its explanation.</div>
+  </div>
+
+  <h2>Why These Eight?</h2>
+  <p>Set-theoretic control is not one field — it is the intersection of mathematical foundations brought to bear on dynamical systems. The diagram above is a <strong>knowledge dependency graph</strong>: each node unlocks the one above it. You cannot understand viability theory without topology; you cannot understand the Koopman operator without functional analysis; you cannot read a quantum controllability proof without Lie algebra (which lives inside abstract algebra).</p>
+  <p>You need each level <em>applied</em>, not <em>proof-complete</em>. A working fluency in metric spaces, not a graduate analysis course, unlocks most of this material. Use the cards below as a focused briefing: what the subject is, what you specifically need from it, and why it connects to this course.</p>
+
+  <div class="prereq-toc">
+    <span class="prereq-toc-item" onclick="scrollTo0('pdc-logic')">P1 Logic &amp; Proof</span>
+    <span class="prereq-toc-item" onclick="scrollTo0('pdc-sets')">P2 Set Theory</span>
+    <span class="prereq-toc-item" onclick="scrollTo0('pdc-linalg')">P3 Linear Algebra</span>
+    <span class="prereq-toc-item" onclick="scrollTo0('pdc-analysis')">P4 Real Analysis</span>
+    <span class="prereq-toc-item" onclick="scrollTo0('pdc-algebra')">P5 Abstract Algebra</span>
+    <span class="prereq-toc-item" onclick="scrollTo0('pdc-topology')">P6 Topology</span>
+    <span class="prereq-toc-item" onclick="scrollTo0('pdc-measure')">P7 Measure Theory</span>
+    <span class="prereq-toc-item" onclick="scrollTo0('pdc-funcanal')">P8 Functional Analysis</span>
+  </div>
+
+  <!-- ═══ P1: LOGIC ═══ -->
+  <div class="pdc" id="pdc-logic" style="--pdc-c:#9B7FFA">
+    <div class="pdc-hdr">
+      <span class="pdc-badge">P1 · Bedrock — required before everything else</span>
+      <div class="pdc-name">Logic &amp; Proof Theory</div>
+      <div class="pdc-tagline">The meta-language that makes every mathematical statement readable</div>
+    </div>
+    <div class="pdc-body">
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">What it is</span>
+        <p>Logic is the system that determines whether an argument is valid, independent of what the argument is about. Before you can reason about sets, trajectories, or invariant sets, you need to know how to parse and construct formal statements. The ZFC axioms (Module 1) are sentences in predicate logic. The definition of "controlled invariant set" is a nested quantifier statement. Without logic, these definitions are just symbol arrangements.</p>
+        <p>There are two layers. <strong>Propositional logic</strong> deals with atomic propositions $P, Q$ and connectives: $\neg P$ (not), $P\wedge Q$ (and), $P\vee Q$ (or), $P\Rightarrow Q$ (implies), $P\Leftrightarrow Q$ (iff). A tautology is a statement that is true under every truth assignment. <strong>Predicate logic</strong> extends this to statements about objects: $\forall x\in X: P(x)$ and $\exists x\in X: P(x)$. These quantifiers range over sets.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Core Concepts</span>
+        <table class="ctable">
+          <tr><td>Propositional connectives</td><td>$\neg, \wedge, \vee, \Rightarrow, \Leftrightarrow$. Know truth tables for all five. The contrapositive: $A\Rightarrow B$ is equivalent to $\neg B\Rightarrow\neg A$.</td></tr>
+          <tr><td>Universal quantifier $\forall$</td><td>$\forall x\in X: P(x)$ means $P$ holds for <em>every</em> element of $X$. To disprove it, find a single counterexample.</td></tr>
+          <tr><td>Existential quantifier $\exists$</td><td>$\exists x\in X: P(x)$ means $P$ holds for <em>at least one</em> element. To prove it, exhibit the witness.</td></tr>
+          <tr><td>Negation of quantifiers</td><td>$\neg(\forall x: P(x))\Leftrightarrow \exists x: \neg P(x)$ and $\neg(\exists x: P(x))\Leftrightarrow \forall x: \neg P(x)$. This flip is the most-used rule in control proofs.</td></tr>
+          <tr><td>Nested quantifiers</td><td>$\forall x, \exists u: P(x,u)$ means "for every $x$ there is a (possibly different) $u$." This differs from $\exists u, \forall x: P(x,u)$ ("one $u$ works for all $x$"). Order matters.</td></tr>
+          <tr><td>Direct proof</td><td>Assume the hypotheses; derive the conclusion by a finite chain of logical steps.</td></tr>
+          <tr><td>Proof by contradiction</td><td>Assume $\neg C$ (negation of conclusion), derive a logical impossibility (False). Conclude $C$ must hold.</td></tr>
+          <tr><td>Mathematical induction</td><td>Prove a base case $P(0)$ and an inductive step $P(n)\Rightarrow P(n+1)$; conclude $\forall n\in\mathbb{N}: P(n)$. Used in viability iteration convergence proofs.</td></tr>
+        </table>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Why it matters for this course</span>
+        <p>Every definition in set-theoretic control is a nested quantifier statement. "The set $\mathcal{S}$ is controlled-invariant" means $\forall x\in\mathcal{S},\,\exists u\in\mathcal{U}: f(x,u)\in T_\mathcal{S}(x)$. Its negation — which characterizes points to remove from $\mathcal{S}$ — is $\exists x\in\mathcal{S},\,\forall u\in\mathcal{U}: f(x,u)\notin T_\mathcal{S}(x)$. The viability algorithm iteratively strips these "bad" points. That iteration is only correct if you understand the quantifier flip.</p>
+        <p>Lyapunov stability is a triple-nested quantifier: $\forall\varepsilon>0,\,\exists\delta>0,\,\forall x_0:\,\|x_0\|<\delta\Rightarrow\|x(t)\|<\varepsilon\;\forall t\geq 0$. The distinction between uniform stability (where $\delta$ does not depend on $t_0$) and non-uniform stability is purely a matter of quantifier order. You will encounter these kinds of distinctions in every theorem in this course.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Minimum viable knowledge</span>
+        <ul class="mlist">
+          <li>Fluently read $\forall\exists$ statements and negate them, including nested combinations</li>
+          <li>Recognize the difference between $\forall x\,\exists y$ and $\exists y\,\forall x$</li>
+          <li>Write a direct proof and a proof by contradiction for elementary claims</li>
+          <li>Understand why the contrapositive $(\neg B\Rightarrow\neg A)$ is equivalent to $(A\Rightarrow B)$</li>
+          <li>Know what "iff" requires: prove both $A\Rightarrow B$ and $B\Rightarrow A$</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ P2: NAIVE SET THEORY ═══ -->
+  <div class="pdc" id="pdc-sets" style="--pdc-c:#06DDD5">
+    <div class="pdc-hdr">
+      <span class="pdc-badge">P2 · Level 1 — the universal language</span>
+      <div class="pdc-name">Naive Set Theory</div>
+      <div class="pdc-tagline">Every object in mathematics, and in this course, is a set</div>
+    </div>
+    <div class="pdc-body">
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">What it is</span>
+        <p>Cantor's original formulation: a set is any collection of distinct objects, described by listing or by a property. It is "naive" because the property-based definition $\{x: P(x)\}$ leads to Russell's paradox ($R=\{x: x\notin x\}$), which ZFC axioms repair by restricting which constructions are legal. For practical purposes — state spaces, operations, functions — naive set theory is entirely sufficient, and ZFC axioms (Module 1) simply formalize what this module takes for granted.</p>
+        <p>The remarkable fact: <em>all of mathematics can be encoded in sets</em>. The number $0 = \emptyset$, $1 = \{0\}$, $2 = \{0,1\}$, and so on — the natural numbers are sets. Functions are sets (of ordered pairs). Ordered pairs are sets: $(a,b)=\{\{a\},\{a,b\}\}$ (Kuratowski). This is not just a philosophical trick — it means that every object you will encounter in this course is, at bottom, a set.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Core Concepts</span>
+        <table class="ctable">
+          <tr><td>Membership, subset</td><td>$x\in A$. $A\subseteq B$ iff $\forall x: x\in A\Rightarrow x\in B$. $A=B$ iff $A\subseteq B$ and $B\subseteq A$ (extensionality).</td></tr>
+          <tr><td>Operations $\cup,\cap,\setminus$</td><td>Union, intersection, difference. De Morgan: $(A\cup B)^c = A^c\cap B^c$. Essential for computing complements of safe regions and unions of invariant sets.</td></tr>
+          <tr><td>Cartesian product $A\times B$</td><td>$\{(a,b): a\in A, b\in B\}$. The state×input space $\mathcal{X}\times\mathcal{U}$ is a Cartesian product. The occupation measure lives on $\mathcal{X}\times\mathcal{U}$.</td></tr>
+          <tr><td>Power set $\mathcal{P}(A)$</td><td>The set of all subsets: $\{S: S\subseteq A\}$. If $|A|=n$ then $|\mathcal{P}(A)|=2^n$. The lattice of invariant sets (Module 4) is a sublattice of $\mathcal{P}(\mathcal{X})$.</td></tr>
+          <tr><td>Relations</td><td>Any subset $R\subseteq A\times B$. Write $aRb$ for $(a,b)\in R$. Equivalence relations partition a set; partial orders structure it hierarchically.</td></tr>
+          <tr><td>Functions as relations</td><td>$f:A\to B$ is $R\subseteq A\times B$ where $\forall a\in A,\,\exists!b: (a,b)\in R$. Injection, surjection, bijection. The preimage $f^{-1}(S)=\{a: f(a)\in S\}$ always exists as a set, even if $f$ has no inverse.</td></tr>
+          <tr><td>Indexed families</td><td>$\bigcup_{i\in I}A_i$ and $\bigcap_{i\in I}A_i$. Even when $I$ is uncountable, these make sense. The domain of attraction is a union of Lyapunov sublevel sets over all $c>0$.</td></tr>
+        </table>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Why it matters for this course</span>
+        <p>The state space $\mathcal{X}$ is a set. The input space $\mathcal{U}$ is a set. A control policy $\pi:\mathcal{X}\to\mathcal{U}$ is a function (= a special relation = a set of ordered pairs). A trajectory $x:[0,T]\to\mathcal{X}$ is a function. The reachable set $\mathcal{R}(x_0,T)$, the safe set $\mathcal{C}$, the viability kernel — all subsets of $\mathcal{X}$. The Minkowski sum $\mathcal{A}\oplus\mathcal{B}=\{a+b: a\in\mathcal{A}, b\in\mathcal{B}\}$ and Pontryagin difference $\mathcal{A}\ominus\mathcal{B}=\{x: x+\mathcal{B}\subseteq\mathcal{A}\}$ (Module 5) are set operations. Without a solid mental model of how sets work and how set operations compose, no definition in this course can be read correctly.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Minimum viable knowledge</span>
+        <ul class="mlist">
+          <li>All six operations ($\cup,\cap,\setminus,\times,\mathcal{P},A^B$) and De Morgan's laws</li>
+          <li>Functions as relations; preimage $f^{-1}(S)$ as a set operation</li>
+          <li>Indexed families and infinite unions/intersections</li>
+          <li>Equivalence relations and partial orders</li>
+          <li>Russell's paradox — why "the set of all sets" is illegal under ZFC</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ P3: LINEAR ALGEBRA ═══ -->
+  <div class="pdc" id="pdc-linalg" style="--pdc-c:#4A9EFF">
+    <div class="pdc-hdr">
+      <span class="pdc-badge">P3 · Level 2 — the native language of state-space control</span>
+      <div class="pdc-name">Linear Algebra</div>
+      <div class="pdc-tagline">Set theory plus structure: vector spaces, operators, spectra</div>
+    </div>
+    <div class="pdc-body">
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">What it is</span>
+        <p>Linear algebra is set theory plus two operations (addition and scalar multiplication) satisfying 8 structural axioms. A vector space is a set that "behaves linearly." Linear algebra provides both the state space for dynamical systems and the computational tools (eigenvalues, SVD, Lyapunov equations) used throughout control theory. It is also the finite-dimensional precursor to functional analysis — everything in functional analysis is an infinite-dimensional generalization of something in linear algebra.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Core Concepts</span>
+        <table class="ctable">
+          <tr><td>Vector spaces</td><td>A set $V$ with $+$ and scalar multiplication over $\mathbb{R}$ (or $\mathbb{C}$) satisfying 8 axioms: closure, commutativity, associativity, zero vector, negatives, and three distributivity rules. Examples: $\mathbb{R}^n$, polynomials, continuous functions, matrices.</td></tr>
+          <tr><td>Subspaces</td><td>A subset $W\subseteq V$ closed under $+$ and scalar multiplication. Key: column space $\text{Im}(A)=\{Ax: x\in\mathbb{R}^n\}$ and null space $\ker(A)=\{x: Ax=0\}$. The reachable subspace of a linear system is $\text{Im}(\mathcal{C})$ where $\mathcal{C}=[B,AB,\ldots,A^{n-1}B]$.</td></tr>
+          <tr><td>Rank–Nullity Theorem</td><td>$\dim\ker(A)+\dim\text{Im}(A)=n$. Governs "degrees of freedom vs constraints." Full rank = no zero eigenvalue = invertible matrix = controllable system.</td></tr>
+          <tr><td>Eigenvalues &amp; eigenvectors</td><td>$Av=\lambda v$ for nonzero $v$. Stability of $\dot{x}=Ax$: all trajectories $\to 0$ iff $\text{Re}(\lambda_i)<0$ for all $i$. The unstable manifold is the span of eigenvectors with $\text{Re}(\lambda)>0$.</td></tr>
+          <tr><td>Positive definite matrices</td><td>$P\succ 0$: $x^\top Px>0$ for all $x\neq 0$. Equivalent: all eigenvalues positive. The quadratic form $V(x)=x^\top Px$ is the prototype Lyapunov function; its sublevel sets $\{x: x^\top Px\leq c\}$ are ellipsoids (Module 5).</td></tr>
+          <tr><td>SVD</td><td>$A=U\Sigma V^\top$ with $U,V$ orthogonal, $\Sigma$ diagonal. The pseudoinverse $A^+=V\Sigma^+U^\top$ solves least-squares problems. SVD is the computational backbone of DMD (Module 8) and SINDy.</td></tr>
+          <tr><td>Inner products &amp; norms</td><td>$\langle x,y\rangle=x^\top y$, $\|x\|_2=\sqrt{x^\top x}$. Orthogonality, projections, Gram–Schmidt. Gram–Schmidt is the discrete analog of constructing an orthonormal basis in $L^2$ (Module P8).</td></tr>
+          <tr><td>Controllability matrix</td><td>$\mathcal{C}=[B,AB,\ldots,A^{n-1}B]$. Rank $n$ iff the system is controllable — the reachable subspace is all of $\mathbb{R}^n$. This is a linear algebra condition answering a set-theoretic question.</td></tr>
+        </table>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Why it matters for this course</span>
+        <p>The state space of a linear control system is $\mathbb{R}^n$ — a vector space. Reachable sets of linear systems are affine subspaces (under linear inputs) or convex sets (under bounded inputs), both of which are linear algebra objects. Lyapunov functions for linear systems are quadratic forms $V(x)=x^\top Px$; the condition $\dot{V}<0$ becomes a matrix inequality $A^\top P+PA\prec 0$ (a Linear Matrix Inequality). Ellipsoidal reachable sets (Module 5) are defined by positive-definite matrices $P$. The Koopman operator (Module 8) in its finite-rank approximation is a matrix, and its spectral decomposition (eigenvalues, singular values) is classical linear algebra.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Minimum viable knowledge</span>
+        <ul class="mlist">
+          <li>Vector spaces, subspaces, bases, dimension</li>
+          <li>Matrix multiplication, rank, null space, column space, rank–nullity</li>
+          <li>Eigenvalues and their connection to stability of $\dot{x}=Ax$</li>
+          <li>Positive definite matrices and quadratic forms $x^\top Px$</li>
+          <li>SVD — what it computes and how to interpret the singular values</li>
+          <li>Controllability matrix rank condition</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ P4: REAL ANALYSIS ═══ -->
+  <div class="pdc" id="pdc-analysis" style="--pdc-c:#4A9EFF">
+    <div class="pdc-hdr">
+      <span class="pdc-badge">P4 · Level 2 — when does anything converge?</span>
+      <div class="pdc-name">Real Analysis</div>
+      <div class="pdc-tagline">Rigorous infrastructure for limits, continuity, and the existence of solutions</div>
+    </div>
+    <div class="pdc-body">
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">What it is</span>
+        <p>Real analysis makes calculus rigorous. It answers: what exactly does "converges" mean? When does an ODE have a solution? When can you exchange a limit and an integral? Where calculus gives tools, real analysis tells you when those tools are valid. For control theory, the fundamental questions — does a trajectory exist? does it converge to equilibrium? does the viability iteration terminate? — all require analytical guarantees that cannot be obtained without the machinery of metric spaces, completeness, and compactness.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Core Concepts</span>
+        <table class="ctable">
+          <tr><td>Metric spaces</td><td>$(X,d)$ with $d:X\times X\to\mathbb{R}_{\geq 0}$ satisfying positivity, symmetry, triangle inequality. Examples: $(\mathbb{R}^n,\|\cdot\|_2)$, $(C[0,1],\|\cdot\|_\infty)$, $(\mathcal{K}(\mathbb{R}^n), d_H)$ compact subsets with Hausdorff distance.</td></tr>
+          <tr><td>Convergence</td><td>$x_n\to x$ iff $d(x_n,x)\to 0$. In control: does $x(t)\to x^*$ as $t\to\infty$? Does the viability iteration $\mathcal{K}^{(k)}\to\mathcal{S}^*$ converge in Hausdorff distance?</td></tr>
+          <tr><td>Completeness</td><td>Every Cauchy sequence converges. $\mathbb{R}^n$ is complete; $\mathbb{Q}$ is not. The space of compact subsets of $\mathbb{R}^n$ under Hausdorff distance is complete — this guarantees viability iteration converges.</td></tr>
+          <tr><td>Banach Fixed-Point Theorem</td><td>If $T:X\to X$ is a contraction ($d(Tx,Ty)\leq Ld(x,y)$, $L<1$) on a complete metric space, then $T$ has a unique fixed point and $T^n x_0\to x^*$. Powers: Picard–Lindelöf (ODE existence), value iteration in RL (Bellman contraction).</td></tr>
+          <tr><td>Compactness</td><td>Every open cover has a finite subcover. In $\mathbb{R}^n$: compact $\Leftrightarrow$ closed and bounded (Heine–Borel). Extreme value theorem: any continuous $f:K\to\mathbb{R}$ on compact $K$ attains its min and max. This is why optimal controls exist when $\mathcal{U}$ is compact.</td></tr>
+          <tr><td>Lipschitz functions</td><td>$\|f(x)-f(y)\|\leq L\|x-y\|$. Guarantees unique global ODE solutions (Picard–Lindelöf). When $f$ is merely continuous: existence but possibly non-uniqueness (Peano). Practically all control analysis requires Lipschitz.</td></tr>
+          <tr><td>Open/closed sets</td><td>Open: union of open balls. Closed: contains its limit points. In control: domain of attraction is open; attractors and $\omega$-limit sets are closed. The boundary $\partial\mathcal{D}$ of the domain of attraction is closed.</td></tr>
+          <tr><td>Uniform continuity</td><td>Same $\delta$ works for all $x_0$. Heine–Cantor: continuous on compact $\Rightarrow$ uniformly continuous. Relevant when exchanging limits and integrals in occupation measure theory.</td></tr>
+        </table>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Why it matters for this course</span>
+        <p>The <strong>Picard–Lindelöf theorem</strong> (ODE existence/uniqueness) requires Lipschitz continuity of $f$ in $x$ — this is the analytical foundation for all trajectory-based arguments. The <strong>viability kernel computation</strong> converges because the space of compact sets under Hausdorff distance is complete and the Pre iteration is monotone and non-expanding. <strong>Lyapunov stability</strong> is quantified with $\varepsilon,\delta$ in a metric space — the definition is predicate logic applied to metric space convergence. The <strong>Bellman operator</strong> in optimal control is a contraction in $(C(\mathcal{X}),\|\cdot\|_\infty)$ with factor $\gamma$ (discount), making value iteration a Banach fixed-point iteration. Without real analysis, none of these statements can even be made precisely, let alone proved.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Minimum viable knowledge</span>
+        <ul class="mlist">
+          <li>Metric spaces — definition, examples, open and closed sets</li>
+          <li>Convergence ($\varepsilon$-$N$ definition) and Cauchy sequences</li>
+          <li>Completeness — what it means and why $\mathbb{R}^n$ has it but $\mathbb{Q}$ doesn't</li>
+          <li>Banach fixed-point theorem — statement and how to verify the contraction condition</li>
+          <li>Compact sets in $\mathbb{R}^n$ — closed and bounded, extreme value theorem</li>
+          <li>Lipschitz functions and Picard–Lindelöf — when ODE solutions exist and are unique</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ P5: ABSTRACT ALGEBRA ═══ -->
+  <div class="pdc" id="pdc-algebra" style="--pdc-c:#4A9EFF">
+    <div class="pdc-hdr">
+      <span class="pdc-badge">P5 · Level 2 — symmetry and ordered structure</span>
+      <div class="pdc-name">Abstract Algebra</div>
+      <div class="pdc-tagline">Groups for symmetry, lattices for order, Lie algebras for controllability</div>
+    </div>
+    <div class="pdc-body">
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">What it is</span>
+        <p>Abstract algebra studies sets equipped with operations and asks what structure those operations impose. For this course, two branches matter most: <strong>lattice theory</strong> — partial orders with meets and joins, the algebraic framework for reasoning about families of invariant sets — and <strong>Lie group/algebra theory</strong> — smooth groups that model rotational symmetry, robot configuration spaces, and quantum gate operations. Groups capture the idea of symmetry; lattices capture the idea of ordering; Lie algebras capture the infinitesimal structure of continuous symmetry groups.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Core Concepts</span>
+        <table class="ctable">
+          <tr><td>Groups $(G,\cdot)$</td><td>Closure, associativity, identity $e$, inverses. Examples: $(\mathbb{Z},+)$, $GL(n,\mathbb{R})$ (invertible matrices), $SO(3)$ (rotations). Groups encode symmetries of a system.</td></tr>
+          <tr><td>Subgroups, homomorphisms</td><td>$H\leq G$ closed under $\cdot$ and inverses. $\phi:G\to H$ preserving structure: $\phi(g\cdot h)=\phi(g)\cdot\phi(h)$. Kernel $\ker\phi\trianglelefteq G$ is a normal subgroup.</td></tr>
+          <tr><td>Partial orders</td><td>A relation $\leq$ on $L$: reflexive, antisymmetric, transitive. $(L,\leq)$ is a poset. The power set $(\mathcal{P}(\mathcal{X}),\subseteq)$ is a poset; $\mathcal{S}_1\leq\mathcal{S}_2$ means $\mathcal{S}_1\subseteq\mathcal{S}_2$.</td></tr>
+          <tr><td>Lattices</td><td>A poset where every pair $a,b$ has a join $a\vee b$ (least upper bound) and a meet $a\wedge b$ (greatest lower bound). A <em>complete lattice</em> has sup and inf for every subset. $(\mathcal{P}(\mathcal{X}),\subseteq)$: $A\vee B=A\cup B$, $A\wedge B=A\cap B$. Tarski's theorem (Module 4) operates on complete lattices.</td></tr>
+          <tr><td>Lie groups</td><td>A smooth manifold that is also a group. Key examples: $SO(n)$ (orthogonal matrices with det 1), $SU(n)$ (unitary matrices with det 1, quantum state space), $SE(3)=SO(3)\ltimes\mathbb{R}^3$ (rigid body motions). A robot arm's joint space is a torus $T^n=(S^1)^n$, not $\mathbb{R}^n$.</td></tr>
+          <tr><td>Lie algebras $\mathfrak{g}$</td><td>The tangent space at the identity of a Lie group, with the Lie bracket $[A,B]=AB-BA$. For $SU(n)$: $\mathfrak{su}(n)=\{n\times n \text{ traceless skew-Hermitian matrices}\}$. These are the Hamiltonians in quantum control.</td></tr>
+          <tr><td>Exponential map</td><td>$\exp:\mathfrak{g}\to G$, $\exp(A)=\sum_{k=0}^\infty A^k/k! = e^A$ (matrix exponential). Connects infinitesimal generators to finite transformations. A quantum gate $U(t)=e^{-iHt/\hbar}$ is the exponential of the Hamiltonian.</td></tr>
+          <tr><td>Generated subalgebra</td><td>The Lie subalgebra generated by $\{H_0,H_1,\ldots\}$ is the smallest subalgebra containing them — obtained by all nested brackets $[H_i,[H_j,H_k]],\ldots$ This generated subalgebra is an element in the lattice of subalgebras of $\mathfrak{su}(n)$, and its size determines quantum controllability (Module 10).</td></tr>
+        </table>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Why it matters for this course</span>
+        <p><strong>Lattices (Module 4):</strong> The collection of all controlled-invariant subsets of $\mathcal{X}$, ordered by inclusion, is a complete lattice under $(\mathcal{P}(\mathcal{X}),\subseteq)$. The viability kernel is the greatest fixed point of a monotone operator on this lattice — which is exactly Tarski's theorem. Without the language of lattices, this is just "we keep iterating until it stabilizes," with no guarantee it ever will.</p>
+        <p><strong>Lie groups (Modules 10, 11):</strong> The quantum state space evolves on $SU(n)$; the Lie algebra rank condition checks whether the generated subalgebra equals $\mathfrak{su}(n)$. For robotics: a 6-DOF arm's configuration space is $T^6 = (S^1)^6$, not $\mathbb{R}^6$ — using Euler angles forces a local parameterization with unavoidable singularities (gimbal lock for $SO(3)$). The correct formulation requires Lie group geometry.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Minimum viable knowledge</span>
+        <ul class="mlist">
+          <li>Groups, subgroups, homomorphisms — basic fluency</li>
+          <li>Partial orders and complete lattices — meet, join, sup, inf</li>
+          <li>Lie groups $SO(n)$, $SU(n)$, $SE(3)$ — what their elements represent geometrically</li>
+          <li>Lie algebras as tangent spaces; the Lie bracket $[A,B]=AB-BA$</li>
+          <li>The exponential map $e^{tA}$ connecting algebra to group</li>
+          <li>How the Lie algebra generated by a set is computed (via nested brackets)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ P6: TOPOLOGY ═══ -->
+  <div class="pdc" id="pdc-topology" style="--pdc-c:#3DD68C">
+    <div class="pdc-hdr">
+      <span class="pdc-badge">P6 · Level 3 — the geometry of stability</span>
+      <div class="pdc-name">Point-Set Topology</div>
+      <div class="pdc-tagline">Stability is topology. Attractors are closed. Basins of attraction are open.</div>
+    </div>
+    <div class="pdc-body">
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">What it is</span>
+        <p>Topology strips metric spaces down to their essential structure, keeping only the notion of "open sets" without any specific distances. The trade is generality for depth: topological theorems hold in infinite-dimensional spaces, manifolds, and abstract spaces where no natural metric exists. The payoff for control theory is this: almost everything interesting about long-term behavior — convergence, invariance, stability boundaries — can be stated and proved purely topologically, making the results applicable far beyond $\mathbb{R}^n$.</p>
+        <p>The famous slogan is that topology studies properties preserved by continuous deformations (stretching without tearing). A donut and a coffee cup are homeomorphic (topologically equivalent). This matters for robotics because the configuration space of a robot arm with revolute joints is a torus $(S^1)^n$, not $\mathbb{R}^n$ — and the two have fundamentally different topological properties that affect what controllers are possible.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Core Concepts</span>
+        <table class="ctable">
+          <tr><td>Topological space</td><td>$(X,\tau)$ where $\tau\subseteq\mathcal{P}(X)$: $\emptyset,X\in\tau$; arbitrary unions of opens are open; finite intersections of opens are open. Every metric space gives a topology (opens = unions of open balls) but not vice versa.</td></tr>
+          <tr><td>Closed sets</td><td>Complements of open sets. Equivalently: closed iff it contains all its limit points. The closure $\overline{A}$ = smallest closed set containing $A$. The intersection of any family of closed sets is closed — so the intersection of invariant sets is invariant.</td></tr>
+          <tr><td>Continuity (topological)</td><td>$f:X\to Y$ continuous iff $f^{-1}(U)$ is open for every open $U$. Cleaner than $\varepsilon$-$\delta$; works in spaces with no metric. Composition of continuous maps is continuous. A homeomorphism is a bijective continuous map with continuous inverse.</td></tr>
+          <tr><td>Compactness</td><td>$K$ compact iff every open cover has a finite subcover. In $\mathbb{R}^n$: compact $\Leftrightarrow$ closed and bounded. Extreme value theorem. Continuous images of compact sets are compact. Crucial for existence of optimal controls and for $\omega$-limit sets being compact.</td></tr>
+          <tr><td>Connectedness</td><td>$X$ connected iff it cannot be split into two disjoint nonempty open sets. Path-connected: any two points joined by a continuous path. The domain of attraction of an equilibrium is connected; disconnected safe sets require separate CBFs for each component.</td></tr>
+          <tr><td>$\omega$-limit set topology</td><td>$\omega(x_0)=\bigcap_{t\geq 0}\overline{\{x(s):s\geq t\}}$. For bounded trajectories: $\omega(x_0)$ is nonempty, compact, connected, and invariant. This is a topological theorem — it uses the fact that countable intersections of closed sets are closed.</td></tr>
+          <tr><td>Manifolds</td><td>A topological space locally homeomorphic to $\mathbb{R}^n$. $S^1$ (circle), $S^2$ (sphere), $SO(3)\cong\mathbb{RP}^3$, $T^n=(S^1)^n$ (torus). A smooth manifold has a compatible differential structure. Configuration spaces of robots with revolute joints are smooth manifolds, not Euclidean spaces.</td></tr>
+          <tr><td>Quotient spaces</td><td>$X/{\sim}$ with the finest topology making $\pi:X\to X/{\sim}$ continuous. The torus $T^2 = \mathbb{R}^2/\mathbb{Z}^2$; the circle $S^1 = \mathbb{R}/\mathbb{Z}$. Revolute joint angle wrapping is a quotient.</td></tr>
+        </table>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Why it matters for this course</span>
+        <p>Almost every stability result in this course has a topological interpretation. The <strong>domain of attraction</strong> $\mathcal{D}$ is always an open set (Lyapunov's theorem on the topology of basins). <strong>Attractors</strong> — stable equilibria, limit cycles — are compact invariant sets. The <strong>stability boundary</strong> $\partial\mathcal{D}$ is closed. <strong>LaSalle's invariance principle</strong> (Module 3) is fundamentally a topological theorem: the $\omega$-limit set is compact, connected, and invariant. The viability kernel $\text{Viab}(\mathcal{K})$ (Module 2) is closed when $\mathcal{K}$ is compact — a topological fact. For robotics (Module 11): $SO(3)\cong\mathbb{RP}^3$ is topologically non-trivial, so no continuous global parameterization by $\mathbb{R}^3$ exists — this is why Euler angles have singularities and why quaternions (covering space $S^3\to SO(3)$) are needed.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Minimum viable knowledge</span>
+        <ul class="mlist">
+          <li>Open and closed sets; closure $\overline{A}$; boundary $\partial A=\overline{A}\cap\overline{A^c}$</li>
+          <li>Continuity via preimages — preimage of open is open</li>
+          <li>Compactness (sequential version: every sequence has convergent subsequence)</li>
+          <li>Connectedness and path-connectedness</li>
+          <li>Hausdorff spaces — distinct points have disjoint neighborhoods, so limits are unique</li>
+          <li>Basic manifold examples: $S^n$, $T^n$, $SO(3)$, $SE(3)$ and what their elements represent</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ P7: MEASURE THEORY ═══ -->
+  <div class="pdc" id="pdc-measure" style="--pdc-c:#3DD68C">
+    <div class="pdc-hdr">
+      <span class="pdc-badge">P7 · Level 3 — how big is a set?</span>
+      <div class="pdc-name">Measure Theory</div>
+      <div class="pdc-tagline">Probability as set theory; integration beyond Riemann</div>
+    </div>
+    <div class="pdc-body">
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">What it is</span>
+        <p>Measure theory is the rigorous foundation of integration and probability. Where topology asks "is this set open?", measure theory asks "how large is this set?" and "how do I integrate a non-continuous function?" $\sigma$-algebras specify which sets can be assigned a size (measurable sets); measures assign those sizes consistently. The critical innovation over elementary integration is that Lebesgue integration handles limits far better than Riemann: you can exchange limits and integrals under mild conditions, which Riemann cannot guarantee.</p>
+        <p>For control, the relevance is direct: stochastic control systems require probability theory, which is measure theory. Occupation measures — the key object in the Lasserre hierarchy for set-based optimal control — are measures on the state×input space. The Liouville equation governing the evolution of probability densities is a PDE on a space of measures.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Core Concepts</span>
+        <table class="ctable">
+          <tr><td>$\sigma$-Algebras</td><td>$\mathcal{F}\subseteq\mathcal{P}(\Omega)$ closed under complement and countable union (hence countable intersection). Specifies which sets are "measurable." The Borel $\sigma$-algebra $\mathcal{B}(X)$ is generated by open sets and contains all sets you would ever naturally encounter.</td></tr>
+          <tr><td>Measures</td><td>$\mu:\mathcal{F}\to[0,\infty]$ with $\mu(\emptyset)=0$ and countable additivity: $\mu(\bigsqcup_i A_i)=\sum_i\mu(A_i)$ for pairwise disjoint $A_i$. Lebesgue measure $\lambda$: translation-invariant, $\lambda([a,b]^n)=(b-a)^n$. Probability measure: $P(\Omega)=1$. Dirac measure: $\delta_x(A)=\mathbf{1}_A(x)$ — a point mass at $x$.</td></tr>
+          <tr><td>Measurable functions</td><td>$f:(X,\mathcal{F})\to(Y,\mathcal{G})$ is measurable if $f^{-1}(B)\in\mathcal{F}$ for all $B\in\mathcal{G}$. This is the measure-theoretic analog of continuity. Any continuous function between metric spaces with their Borel $\sigma$-algebras is measurable.</td></tr>
+          <tr><td>Lebesgue integral</td><td>$\int f\,d\mu$ built by approximating $f$ with simple functions (weighted sums of indicator functions). Dominated Convergence: if $f_n\to f$ pointwise and $|f_n|\leq g$ with $\int g\,d\mu<\infty$, then $\int f_n\,d\mu\to\int f\,d\mu$. This is why limits and integrals can be exchanged in stochastic control calculations.</td></tr>
+          <tr><td>Probability spaces</td><td>$(\Omega,\mathcal{F},P)$ with $P(\Omega)=1$. Random variables $X:\Omega\to\mathbb{R}$ are measurable functions. $\mathbb{E}[X]=\int X\,dP$. Conditional expectation $\mathbb{E}[X|\mathcal{G}]$ is the unique $\mathcal{G}$-measurable best approximation to $X$.</td></tr>
+          <tr><td>Pushforward measure</td><td>If $X:\Omega\to\mathbb{R}^n$ is a random variable, the pushforward $\mu=X_*P$ defined by $\mu(A)=P(X\in A)$ is the distribution of $X$. In control: the distribution of the state $x(t)$ is the pushforward of the initial distribution $\mu_0$ under the flow $\varphi(t,\cdot)$.</td></tr>
+          <tr><td>Occupation measures</td><td>$\mu_T(A\times B)=\frac{1}{T}\int_0^T\mathbf{1}_A(x(t))\mathbf{1}_B(u(t))\,dt$ — a measure on $\mathcal{X}\times\mathcal{U}$ encoding how much time the trajectory spends in each region with each control. This converts trajectory optimization into a linear program over $\mathcal{M}_+(\mathcal{X}\times\mathcal{U})$ (Module 7).</td></tr>
+          <tr><td>Radon–Nikodym &amp; duality</td><td>If $\nu\ll\mu$ (absolutely continuous), then $d\nu/d\mu$ (density) exists. In the Lasserre hierarchy, the SOS dual variables are densities. The duality between primal measures and dual polynomials is a measure-theoretic fact.</td></tr>
+        </table>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Why it matters for this course</span>
+        <p><strong>Stochastic control (Module 7):</strong> The stochastic reachability probability $P(x(t)\in\mathcal{K},\forall t)$ is an integral over sample paths — a measure-theoretic construction. Without measure theory, this cannot be defined. <strong>Occupation measures and SOS:</strong> The Lasserre hierarchy converts the optimal control problem into a sequence of SDP relaxations by parameterizing measures by their moments. The dual variables are sum-of-squares polynomials. Both sides require measure theory to set up. <strong>Koopman operator (Module 8):</strong> The Koopman operator acts on $L^2(\mu)$ where $\mu$ is the invariant measure — a measure-theoretic object. Its adjoint (Perron-Frobenius) acts on densities $\rho$ satisfying the Liouville equation $\frac{\partial\rho}{\partial t}+\nabla\cdot(f\rho)=0$, a PDE on measures.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Minimum viable knowledge</span>
+        <ul class="mlist">
+          <li>$\sigma$-algebras — what they are and why not every subset needs to be measurable</li>
+          <li>Borel $\sigma$-algebra on $\mathbb{R}^n$; Lebesgue measure vs counting measure vs Dirac</li>
+          <li>Lebesgue integral conceptually — and the Dominated Convergence Theorem</li>
+          <li>Probability spaces $(\Omega,\mathcal{F},P)$, random variables, expectation</li>
+          <li>Conditional expectation $\mathbb{E}[X|\mathcal{G}]$ — what it is conceptually</li>
+          <li>Pushforward measure — how the distribution of $x(t)$ evolves under the flow</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ P8: FUNCTIONAL ANALYSIS ═══ -->
+  <div class="pdc" id="pdc-funcanal" style="--pdc-c:#FFAA33">
+    <div class="pdc-hdr">
+      <span class="pdc-badge">P8 · Level 4 — linear algebra in infinite dimensions</span>
+      <div class="pdc-name">Functional Analysis</div>
+      <div class="pdc-tagline">Functions are vectors; operators are matrices; spectra govern long-term behavior</div>
+    </div>
+    <div class="pdc-body">
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">What it is</span>
+        <p>Functional analysis is linear algebra in infinite dimensions. The "vectors" are functions; the "matrices" are operators. This is where the Koopman operator lives — it turns nonlinear dynamics into a linear operator on a function space. Quantum mechanics is formulated in this language: the Hamiltonian is an (unbounded) self-adjoint operator on a Hilbert space, its spectrum is the set of energy levels, and the evolution $e^{-iHt/\hbar}$ is the exponential of an operator. Optimal control via the HJB equation requires existence theory for PDEs in function spaces.</p>
+        <p>The core tension: infinite-dimensional spaces are far richer than $\mathbb{R}^n$, but also more subtle. A bounded operator on $\mathbb{R}^n$ always has eigenvalues (characteristic polynomial). On $L^2$, this fails — operators can have continuous spectra with no eigenvectors. Much of functional analysis is about understanding what structure survives the passage to infinite dimensions.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Core Concepts</span>
+        <table class="ctable">
+          <tr><td>Normed spaces</td><td>$(V,\|\cdot\|)$ with $\|v\|=0\Leftrightarrow v=0$, $\|\lambda v\|=|\lambda|\|v\|$, triangle inequality. Examples: $(C[0,1],\|\cdot\|_\infty)$, $(L^1(\mu),\|\cdot\|_1)$, $(L^2(\mu),\|\cdot\|_2)$.</td></tr>
+          <tr><td>Banach spaces</td><td>Complete normed spaces. $\mathbb{R}^n$, $L^p(\mu)$ for $1\leq p\leq\infty$ are Banach. The Bellman operator is a contraction in $(C(\mathcal{X}),\|\cdot\|_\infty)$ — convergence of value iteration follows from the Banach fixed-point theorem applied to this function space.</td></tr>
+          <tr><td>Hilbert spaces</td><td>Banach where the norm comes from an inner product $\|v\|^2=\langle v,v\rangle$. Key: $L^2(\mu)=\{f:\int|f|^2\,d\mu<\infty\}$ with $\langle f,g\rangle=\int fg\,d\mu$. Hilbert spaces have orthogonal complements, projections onto closed subspaces, and Parseval's identity. The Riesz Representation: every bounded linear functional is $\langle\cdot,z\rangle$ for a unique $z$.</td></tr>
+          <tr><td>Bounded linear operators</td><td>$T:H\to H$ with $\|T\|_\text{op}=\sup_{\|v\|=1}\|Tv\|<\infty$. Bounded $\Leftrightarrow$ continuous (for linear maps). $\mathcal{B}(H)$ is a Banach algebra. The Koopman operator $\mathcal{K}:L^2\to L^2$, $(\mathcal{K}g)(x)=g(F(x))$, is an isometric linear operator — bounded, even unitary when $F$ preserves the measure.</td></tr>
+          <tr><td>Spectrum $\sigma(T)$</td><td>$\{\lambda\in\mathbb{C}: T-\lambda I\text{ not invertible}\}$. For finite-dim: spectrum = eigenvalues. For infinite-dim: also includes continuous spectrum (no eigenfunction, but approximate eigenfunctions exist) and residual spectrum. The spectral radius $r(T)=\sup|\lambda|$ governs asymptotic growth.</td></tr>
+          <tr><td>Self-adjoint operators</td><td>$T=T^*$ where $\langle Tv,w\rangle=\langle v,T^*w\rangle$. Self-adjoint operators have real spectra. Quantum Hamiltonians are self-adjoint; their spectra = energy levels. The LQR Riccati solution $P$ is a self-adjoint (positive definite) operator.</td></tr>
+          <tr><td>Compact operators</td><td>Map bounded sets to relatively compact sets. On Hilbert space: compact operators have discrete spectra (eigenvalues $\to 0$). The Koopman operator restricted to a finite-dimensional approximation space is effectively a compact operator — this is what DMD computes.</td></tr>
+          <tr><td>Adjoint pair: $\mathcal{K}$ and $\mathcal{L}$</td><td>The Koopman operator $\mathcal{K}$ (acting on observables $g$) and the Perron–Frobenius transfer operator $\mathcal{L}$ (acting on densities $\rho$) are adjoints: $\langle\mathcal{K}g,\rho\rangle=\langle g,\mathcal{L}\rho\rangle$. This duality connects the "trajectory of observables" view with the "evolution of distributions" view.</td></tr>
+        </table>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Why it matters for this course</span>
+        <p><strong>Koopman operator (Module 8):</strong> The central object. $\mathcal{K}:L^2(\mu)\to L^2(\mu)$, $(\mathcal{K}g)(x)=g(F(x))$ is a bounded linear operator on a Hilbert space. Its eigenfunctions $\phi_j$ (satisfying $\mathcal{K}\phi_j=\lambda_j\phi_j$, i.e., $\phi_j(F(x))=\lambda_j\phi_j(x)$) provide "Koopman coordinates" in which nonlinear dynamics are exactly linear. DMD approximates this via SVD on data matrices. <strong>Quantum control (Module 10):</strong> The Hilbert space $\mathcal{H}=\mathbb{C}^n$ (for $n$-level quantum system), the Hamiltonian $H$ is a self-adjoint operator, and quantum channels are completely positive maps on $\mathcal{B}(\mathcal{H})$. <strong>Optimal control via HJB:</strong> The value function $V:\mathcal{X}\to\mathbb{R}$ satisfies a PDE in function space; its viscosity solution theory requires Banach/Sobolev space machinery.</p>
+      </div>
+      <div class="pdc-sec">
+        <span class="pdc-sec-label">Minimum viable knowledge</span>
+        <ul class="mlist">
+          <li>$L^2(\mu)$ function spaces — elements are functions, norm $\|f\|_2=\sqrt{\int|f|^2\,d\mu}$, inner product $\langle f,g\rangle=\int fg\,d\mu$</li>
+          <li>Bounded linear operators — definition, operator norm, continuity equivalence</li>
+          <li>Spectrum — generalization of eigenvalues to infinite dimensions</li>
+          <li>Self-adjoint operators — real spectra, spectral theorem (at least for compact self-adjoint)</li>
+          <li>Adjoint $T^*$: $\langle Tv,w\rangle=\langle v,T^*w\rangle$ — and the Koopman/PF duality</li>
+          <li>Operator exponential $e^{tA}$ as a power series — this is how quantum evolution $e^{-iHt/\hbar}$ works</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="module-nav">
+    <button class="mnbtn ghost">—</button>
+    <button class="mnbtn" onclick="go('s1')">Module 01 → Set Theory Foundations</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 1: SET THEORY FOUNDATIONS
+══════════════════════════════ -->
+<section class="section" id="s1">
+  <div class="m-eyebrow">Module 01</div>
+  <div class="m-title">Set Theory Foundations</div>
+  <div class="m-lead">The axiomatic scaffolding on which all of modern control theory is built. States, inputs, outputs, and trajectories are all sets.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ctrl">Core</span></div>
+
+  <h2>1.1 — Why Axioms?</h2>
+  <p>Cantor's naive set theory (any property defines a set) collapses under Russell's paradox: let $R = \{x \mid x \notin x\}$. Is $R \in R$? Neither answer is consistent. The Zermelo–Fraenkel axioms with Choice (ZFC) repair this by specifying <em>exactly which construction steps are legal</em>.</p>
+
+  <div class="box defn"><span class="box-label">ZFC Axiom System</span>
+  <ul class="axiom-list">
+    <li><strong>Extensionality</strong> — Two sets are equal iff they have the same elements: $A = B \iff \forall x\,(x\in A \leftrightarrow x\in B)$</li>
+    <li><strong>Pairing</strong> — For any $a,b$ there exists $\{a,b\}$</li>
+    <li><strong>Union</strong> — For any set $A$, $\bigcup A = \{x \mid \exists S\in A: x\in S\}$ exists</li>
+    <li><strong>Power Set</strong> — For any $A$, the set $\mathcal{P}(A) = \{S \mid S \subseteq A\}$ exists</li>
+    <li><strong>Infinity</strong> — There exists a set containing $\emptyset$ and closed under $x \mapsto x\cup\{x\}$ (this constructs $\mathbb{N}$)</li>
+    <li><strong>Separation</strong> — For any set $A$ and formula $\varphi$, $\{x\in A \mid \varphi(x)\}$ exists (avoids Russell)</li>
+    <li><strong>Replacement</strong> — The image of a set under a definable function is a set</li>
+    <li><strong>Foundation</strong> — Every nonempty set has a $\in$-minimal element (prevents $x\in x$)</li>
+    <li><strong>Choice (AC)</strong> — For any family of nonempty sets, a choice function exists</li>
+  </ul></div>
+
+  <p><strong>Why A9 (AC) matters for control:</strong> Without AC, the existence of measurable selectors from set-valued maps (critical for differential inclusions, §6) cannot be guaranteed. Nearly every existence theorem in control theory implicitly invokes AC.</p>
+
+  <h2>1.2 — Fundamental Operations</h2>
+  <table class="mtable">
+    <tr><th>Operation</th><th>Definition</th><th>Control Interpretation</th></tr>
+    <tr><td>$A \cup B$</td><td>$\{x \mid x\in A \lor x\in B\}$</td><td>Union of two safe regions</td></tr>
+    <tr><td>$A \cap B$</td><td>$\{x \mid x\in A \land x\in B\}$</td><td>Intersection of two invariant sets</td></tr>
+    <tr><td>$A \setminus B$</td><td>$\{x\in A \mid x\notin B\}$</td><td>Safe set minus obstacles</td></tr>
+    <tr><td>$A \times B$</td><td>$\{(a,b) \mid a\in A,\,b\in B\}$</td><td>State × Input product space</td></tr>
+    <tr><td>$\mathcal{P}(A)$</td><td>$\{S \mid S\subseteq A\}$</td><td>Set of all possible constraint sets</td></tr>
+    <tr><td>$A^B$</td><td>$\{f: B\to A\}$</td><td>Set of all control policies</td></tr>
+  </table>
+
+  <h2>1.3 — Relations and Functions as Sets</h2>
+  <p>A <em>relation</em> between $X$ and $Y$ is simply a subset $R \subseteq X \times Y$. A <em>function</em> $f: X \to Y$ is a relation where every $x\in X$ appears in exactly one pair: $\forall x\in X,\; \exists!\, y\in Y:\, (x,y)\in f$.</p>
+
+  <div class="box defn"><span class="box-label">Dynamical System as a Set Triple</span>
+  A <strong>dynamical system</strong> is a triple $(\mathcal{X}, \mathcal{T}, \varphi)$ where:
+  <ul style="margin-top:8px;list-style:disc;padding-left:18px">
+    <li>$\mathcal{X}$ is the <em>state space</em> (a set, typically a metric space)</li>
+    <li>$\mathcal{T}$ is the <em>time set</em> ($\mathbb{R}_{\geq 0}$, $\mathbb{Z}_{\geq 0}$, or a subset)</li>
+    <li>$\varphi: \mathcal{T} \times \mathcal{X} \to \mathcal{X}$ is the <em>flow</em>, satisfying the <strong>semigroup property</strong>: $\varphi(t+s,x) = \varphi(t,\varphi(s,x))$ and $\varphi(0,x)=x$</li>
+  </ul></div>
+
+  <h2>1.4 — Cantor's Theorem and Cardinality</h2>
+  <div class="box thm"><span class="box-label">Cantor's Theorem</span>
+  For any set $A$: $|\mathcal{P}(A)| > |A|$. In particular, $|\mathcal{P}(\mathbb{N})| = |\mathbb{R}| = \mathfrak{c}$ (the continuum), and the state spaces of control systems are uncountably infinite.
+  <button class="pf-toggle" onclick="togglePf(this)">▶ Proof sketch</button>
+  <div class="pf-body">Suppose $f: A \to \mathcal{P}(A)$ is any function. Define $D = \{x\in A \mid x\notin f(x)\} \in \mathcal{P}(A)$. If $D = f(d)$ for some $d$: if $d\in D$ then $d\notin f(d)=D$, contradiction; if $d\notin D$ then $d\in f(d)=D$, contradiction. So no surjection $f$ can exist. $\square$</div></div>
+
+  <div class="box app"><span class="box-label">Control Theory Connection</span>
+  In a linear system $\dot{x} = Ax + Bu$, $x\in\mathbb{R}^n$, $u\in\mathbb{R}^m$:
+  the state space $\mathbb{R}^n$, input space $\mathbb{R}^m$, output space $\mathbb{R}^p$, and the set of all admissible control functions $\mathcal{U} = \{u:[0,T]\to\mathbb{R}^m \mid u \text{ measurable}\}$ are all sets. <em>Reachability</em> asks: which elements of $\mathbb{R}^n$ belong to the image set $\varphi(T,x_0,\mathcal{U})$?</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s0')">← Prerequisites</button>
+    <button class="mnbtn" onclick="go('s2')">Module 02 → State Spaces</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 2: STATE SPACES
+══════════════════════════════ -->
+<section class="section" id="s2">
+  <div class="m-eyebrow">Module 02</div>
+  <div class="m-title">State Spaces &amp; Reachability Sets</div>
+  <div class="m-lead">The central objects of set-theoretic control: reachable sets, invariant sets, viability kernels, and control barrier functions — all defined as subsets of the state space.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ctrl">Core</span><span class="badge b-ml">ML</span><span class="badge b-nr">Neurorobotics</span></div>
+
+  <h2>2.1 — Control Systems</h2>
+  <p>A continuous-time control system is:</p>
+  <div class="fblock">$$\dot{x}(t) = f(x(t), u(t)),\quad x\in\mathcal{X}\subseteq\mathbb{R}^n,\quad u\in\mathcal{U}\subseteq\mathbb{R}^m$$</div>
+  <p>where $f: \mathcal{X}\times\mathcal{U}\to\mathbb{R}^n$ is the vector field. A <em>trajectory</em> is a function $x:[0,T]\to\mathcal{X}$ satisfying this ODE for some measurable $u(\cdot)$.</p>
+
+  <h2>2.2 — Reachable Set</h2>
+  <div class="box defn"><span class="box-label">Reachable Set</span>
+  The <strong>reachable set at time $T$</strong> from initial condition $x_0$ is:
+  $$\mathcal{R}(x_0, T) = \big\{x\in\mathcal{X} \;\big|\; \exists u(\cdot)\in\mathcal{U}^{[0,T]}: x = \varphi(T,x_0,u(\cdot))\big\}$$
+  The <strong>reachable set over $[0,T]$</strong>:
+  $$\mathcal{R}_{[0,T]}(x_0) = \bigcup_{t\in[0,T]} \mathcal{R}(x_0, t)$$
+  </div>
+
+  <p>For a <em>linear system</em> $\dot{x}=Ax+Bu$ with $u\in\mathcal{U}$ convex, $\mathcal{R}(x_0,T)$ is a convex set. For nonlinear systems it need not be. Computing $\mathcal{R}$ exactly is generally undecidable; the field focuses on <em>overapproximations</em> (ellipsoids, zonotopes, polytopes) and <em>underapproximations</em>.</p>
+
+  <h2>2.3 — Invariant Sets</h2>
+  <div class="box defn"><span class="box-label">Invariant Sets</span>
+  A set $\mathcal{S}\subseteq\mathcal{X}$ is:
+  <ul style="margin-top:8px;list-style:disc;padding-left:18px">
+    <li><strong>Positively invariant</strong> (uncontrolled): $x_0\in\mathcal{S} \Rightarrow \varphi(t,x_0)\in\mathcal{S}\;\forall t\geq 0$</li>
+    <li><strong>Controlled invariant</strong>: $\forall x\in\mathcal{S},\;\exists u\in\mathcal{U}: f(x,u)\in T_\mathcal{S}(x)$ (tangent cone)</li>
+    <li><strong>Robust invariant</strong>: invariant under all disturbances $w\in\mathcal{W}$</li>
+  </ul>
+  </div>
+
+  <p>The tangent cone $T_\mathcal{S}(x)$ at $x\in\partial\mathcal{S}$ is the set of directions pointing into $\mathcal{S}$. For smooth $\mathcal{S} = \{x: h(x)\geq 0\}$: $T_\mathcal{S}(x) = \{v : \nabla h(x)^\top v \geq 0\}$.</p>
+
+  <h2>2.4 — Viability Kernel</h2>
+  <div class="box defn"><span class="box-label">Viability Kernel</span>
+  Given a constraint set $\mathcal{K}\subseteq\mathcal{X}$, the <strong>viability kernel</strong> $\text{Viab}(\mathcal{K})$ is the largest controlled-invariant subset of $\mathcal{K}$:
+  $$\text{Viab}(\mathcal{K}) = \big\{x_0\in\mathcal{K} \;\big|\; \exists u(\cdot): x(t)\in\mathcal{K},\;\forall t\geq 0\big\}$$
+  </div>
+
+  <div class="box thm"><span class="box-label">Viability Kernel Theorem (Aubin 1991)</span>
+  If $\mathcal{K}$ is compact and $f$ is Lipschitz, $\text{Viab}(\mathcal{K})$ is closed and is the largest closed controlled-invariant set contained in $\mathcal{K}$. It equals the fixed point of the operator $\mathcal{V}(\mathcal{S}) = \{x\in\mathcal{S} \mid \exists u\in\mathcal{U}: f(x,u)\in T_\mathcal{S}(x)\}$.
+  <button class="pf-toggle" onclick="togglePf(this)">▶ Why this matters</button>
+  <div class="pf-body">The viability kernel is the set from which a controller can guarantee <em>forever safe</em> operation. Its complement in $\mathcal{K}$ is the "doomed" region — no matter what you do, you eventually leave $\mathcal{K}$. In robotics: $\mathcal{K}$ = joint angle limits; in autonomous driving: $\mathcal{K}$ = road boundary. The viability kernel is computed iteratively via the Pre operator (see §4).</div></div>
+
+  <h2>2.5 — Control Barrier Functions</h2>
+  <div class="box defn"><span class="box-label">Control Barrier Function (CBF)</span>
+  A differentiable $h:\mathcal{X}\to\mathbb{R}$ is a <strong>CBF</strong> for the safe set $\mathcal{C} = \{x: h(x)\geq 0\}$ if there exists an extended class-$\mathcal{K}_\infty$ function $\alpha$ such that:
+  $$\sup_{u\in\mathcal{U}} \big[\nabla h(x)^\top f(x,u)\big] \geq -\alpha(h(x)),\quad \forall x\in\mathcal{X}$$
+  Any controller satisfying $\dot{h}(x,u) + \alpha(h(x))\geq 0$ renders $\mathcal{C}$ forward-invariant.
+  </div>
+
+  <!-- INTERACTIVE: Reachability Visualizer -->
+  <div class="viz">
+    <div class="viz-title">Interactive — Reachable Set Growth</div>
+    <canvas id="cvReach" width="600" height="360"></canvas>
+    <div class="viz-ctrl">
+      <label>Time $T$: <input type="range" id="sl-T" min="0" max="100" value="30" oninput="drawReach()"></label>
+      <label>System: 
+        <select id="sel-sys" onchange="drawReach()" style="background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:12px">
+          <option value="linear">Linear (convex reach set)</option>
+          <option value="nl">Nonlinear (Duffing)</option>
+          <option value="double">Double integrator</option>
+        </select>
+      </label>
+      <button class="vbtn" onclick="animateReach()">▶ Animate</button>
+    </div>
+    <div class="viz-info">Blue boundary = reachable set $\mathcal{R}(x_0, T)$. Green dot = initial condition. The set is the image of all admissible control inputs.</div>
+  </div>
+
+  <div class="box app"><span class="box-label">Application: Safety-Critical ML Inference</span>
+  A neural controller $\pi_\theta: \mathcal{X}\to\mathcal{U}$ is safe if its closed-loop trajectories stay in $\mathcal{C}$. Training with a CBF constraint as a regularizer: $\mathcal{L}_\text{safe}(\theta) = \mathbb{E}[\max(0,\, -\dot{h}(x,\pi_\theta(x)) - \alpha(h(x)))]$ penalizes barrier violations. The safe set is a <em>set-theoretic object</em> enforced via its analytical characterization.</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s1')">← Module 01</button>
+    <button class="mnbtn" onclick="go('s3')">Module 03 → Topology</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 3: TOPOLOGICAL METHODS
+══════════════════════════════ -->
+<section class="section" id="s3">
+  <div class="m-eyebrow">Module 03</div>
+  <div class="m-title">Topological Methods in Control</div>
+  <div class="m-lead">Stability theory is topology. Attractors are closed invariant sets. Lyapunov level sets are the topology of the energy landscape. This module connects open/closed set theory to stability and convergence.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ctrl">Core</span><span class="badge b-ml">ML</span></div>
+
+  <h2>3.1 — Topology on State Space</h2>
+  <div class="box defn"><span class="box-label">Topology</span>
+  A <strong>topology</strong> on $\mathcal{X}$ is a collection $\tau\subseteq\mathcal{P}(\mathcal{X})$ (open sets) satisfying: (i) $\emptyset,\mathcal{X}\in\tau$; (ii) arbitrary unions of open sets are open; (iii) finite intersections of open sets are open. The pair $(\mathcal{X},\tau)$ is a <em>topological space</em>. For $\mathcal{X}=\mathbb{R}^n$, the standard topology is generated by open balls $B_\varepsilon(x)=\{y:\|y-x\|<\varepsilon\}$.
+  </div>
+
+  <p>A set $C\subseteq\mathcal{X}$ is <strong>closed</strong> iff $\mathcal{X}\setminus C$ is open. A set is <strong>compact</strong> iff every open cover has a finite subcover (in $\mathbb{R}^n$: compact $\Leftrightarrow$ closed and bounded, by Heine–Borel). Compactness is the key to <em>existence</em> of optimal controls.</p>
+
+  <h2>3.2 — Limit Sets</h2>
+  <div class="box defn"><span class="box-label">ω-Limit Set</span>
+  For the autonomous system $\dot{x}=f(x)$, the <strong>$\omega$-limit set</strong> of a trajectory $x(t)$ starting at $x_0$ is:
+  $$\omega(x_0) = \bigcap_{t\geq 0}\, \overline{\{x(s) : s\geq t\}}$$
+  Equivalently: $p\in\omega(x_0)$ iff there exists a sequence $t_n\to\infty$ with $x(t_n)\to p$.
+  </div>
+
+  <div class="box thm"><span class="box-label">Poincaré–Bendixson (Planar)</span>
+  If a trajectory of a $C^1$ planar ODE is bounded and its $\omega$-limit set contains no equilibrium, then $\omega(x_0)$ is a periodic orbit. This exhausts the possible long-run behaviors in $\mathbb{R}^2$: equilibria, limit cycles, or connections between them.
+  </div>
+
+  <h2>3.3 — Lyapunov Level Sets as Topology</h2>
+  <p>Given a Lyapunov candidate $V:\mathcal{X}\to\mathbb{R}_{\geq 0}$ with $V(0)=0$, define the <em>sublevel set</em>:</p>
+  <div class="fblock">$$\Omega_c = \{x\in\mathcal{X} \mid V(x) \leq c\}$$</div>
+  <p>If $V$ is positive definite and $\dot{V}(x) = \nabla V(x)^\top f(x) \leq 0$ on $\partial\Omega_c$, then $\Omega_c$ is <strong>positively invariant</strong> (trajectories never escape).</p>
+
+  <div class="box thm"><span class="box-label">LaSalle Invariance Principle</span>
+  Suppose $\Omega_c$ is compact, $V$ is a Lyapunov function with $\dot{V}(x)\leq 0$ on $\Omega_c$. Let $\mathcal{E} = \{x\in\Omega_c : \dot{V}(x)=0\}$ and $\mathcal{M}$ the largest <em>invariant set</em> in $\mathcal{E}$. Then every trajectory starting in $\Omega_c$ converges to $\mathcal{M}$.
+  <button class="pf-toggle" onclick="togglePf(this)">▶ Key idea</button>
+  <div class="pf-body">$V(x(t))$ is nonincreasing and bounded below by 0, so it converges to some $c^*$. The $\omega$-limit set $\omega(x_0)\subseteq\mathcal{E}$ (because on $\omega(x_0)$, $V=c^*$ const, so $\dot{V}=0$). Since $\omega(x_0)$ is itself invariant, $\omega(x_0)\subseteq\mathcal{M}$. $\square$</div></div>
+
+  <h2>3.4 — Basin of Attraction as Open Set</h2>
+  <div class="box defn"><span class="box-label">Domain of Attraction</span>
+  The <strong>domain of attraction</strong> (basin) of an asymptotically stable equilibrium $x^*=0$ is:
+  $$\mathcal{D} = \big\{x_0\in\mathcal{X} \;\big|\; \lim_{t\to\infty}\varphi(t,x_0)=0\big\}$$
+  $\mathcal{D}$ is always an <em>open</em> set (if $f$ is Lipschitz). Computing $\mathcal{D}$ is Zubov's problem.
+  </div>
+
+  <div class="box thm"><span class="box-label">Zubov's Method</span>
+  The domain of attraction $\mathcal{D}$ of $x^*=0$ is the set $\{x: W(x)<1\}$ where $W:\mathcal{D}\to[0,1)$ satisfies the PDE:
+  $$\nabla W(x)^\top f(x) = -h(x)\big(1-W(x)\big)\sqrt{1+\|f(x)\|^2}$$
+  for any positive definite $h$. $\mathcal{D}$ is open; its boundary $\partial\mathcal{D}$ is the "stability boundary" — the set from which trajectories neither converge to $0$ nor diverge.
+  </div>
+
+  <!-- INTERACTIVE: Lyapunov Level Sets -->
+  <div class="viz">
+    <div class="viz-title">Interactive — Lyapunov Level Sets &amp; Phase Portrait</div>
+    <canvas id="cvLya" width="600" height="400"></canvas>
+    <div class="viz-ctrl">
+      <label>System: 
+        <select id="sel-lya" onchange="drawLyapunov()" style="background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:12px">
+          <option value="lin">Linear stable</option>
+          <option value="van">Van der Pol oscillator</option>
+          <option value="saddle">Saddle (unstable)</option>
+        </select>
+      </label>
+      <label>Level $c$: <input type="range" id="sl-c" min="5" max="95" value="40" oninput="drawLyapunov()"></label>
+      <button class="vbtn" id="toggleFlow" onclick="toggleFlowVec()">Show flow</button>
+    </div>
+    <div class="viz-info">Colored contours = Lyapunov sublevel sets $\Omega_c$. Arrows = flow field. Green region = domain of attraction estimate.</div>
+  </div>
+
+  <div class="box app"><span class="box-label">Application: Loss Landscape Topology (ML)</span>
+  The training loss $L(\theta)$ of a neural network defines sublevel sets $\mathcal{L}_c = \{\theta: L(\theta)\leq c\}$ in parameter space. Gradient descent $\dot{\theta}=-\nabla L(\theta)$ is an ODE on $\Theta\cong\mathbb{R}^p$. The topology of $\mathcal{L}_c$ determines whether all local minima are globally optimal — a central open problem in deep learning that directly translates to: "Is $\mathcal{L}_c$ connected for all $c$?"</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s2')">← Module 02</button>
+    <button class="mnbtn" onclick="go('s4')">Module 04 → Lattice Theory</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 4: LATTICE THEORY
+══════════════════════════════ -->
+<section class="section" id="s4">
+  <div class="m-eyebrow">Module 04</div>
+  <div class="m-title">Lattice Theory &amp; Fixed Points</div>
+  <div class="m-lead">The collection of invariant sets under set inclusion forms a lattice. Fixed-point theorems on this lattice give algorithmic tools to compute viability kernels, maximal invariant sets, and safe regions.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ctrl">Core</span><span class="badge b-qc">Quantum</span></div>
+
+  <h2>4.1 — Partial Orders and Lattices</h2>
+  <div class="box defn"><span class="box-label">Partial Order &amp; Lattice</span>
+  A <strong>partial order</strong> on a set $L$ is a relation $\leq$ that is reflexive, antisymmetric, and transitive. $(L,\leq)$ is a <strong>lattice</strong> if every pair $a,b\in L$ has a <em>least upper bound</em> $a\vee b$ (join) and a <em>greatest lower bound</em> $a\wedge b$ (meet). It is a <strong>complete lattice</strong> if <em>every</em> subset has a sup and inf.
+  </div>
+
+  <p><strong>The key example:</strong> $(\mathcal{P}(\mathcal{X}), \subseteq)$ is a complete lattice with $\bigvee \mathcal{F} = \bigcup\mathcal{F}$ and $\bigwedge\mathcal{F} = \bigcap\mathcal{F}$. The sublattice of all <em>closed</em> subsets of $\mathcal{X}$ is also a complete lattice.</p>
+
+  <!-- SVG LATTICE DIAGRAM -->
+  <div class="viz">
+    <div class="viz-title">Interactive — Lattice of Invariant Sets</div>
+    <svg id="lattice-svg" viewBox="0 0 580 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;background:#060A18;border-radius:4px">
+      <!-- drawn by JS -->
+    </svg>
+    <div class="viz-info">Hasse diagram: each node is a controlled-invariant set $\mathcal{S}_i\subseteq\mathcal{X}$. An edge from $a$ to $b$ means $a\subsetneq b$ with no intermediate set. The top element is $\mathcal{X}$ itself; the bottom is $\emptyset$. Hover a node to highlight its chain.</div>
+  </div>
+
+  <h2>4.2 — Tarski's Fixed-Point Theorem</h2>
+  <div class="box thm"><span class="box-label">Tarski's Fixed-Point Theorem (1955)</span>
+  Let $(L,\leq)$ be a <strong>complete lattice</strong> and $f:L\to L$ a <strong>monotone</strong> map ($a\leq b \Rightarrow f(a)\leq f(b)$). Then:
+  <ol style="margin-top:8px;padding-left:18px">
+    <li>$f$ has at least one fixed point.</li>
+    <li>The set of all fixed points $\text{Fix}(f) = \{x: f(x)=x\}$ is itself a complete lattice.</li>
+    <li>The greatest fixed point is $\bigvee\{x: x\leq f(x)\}$ and the least is $\bigwedge\{x: f(x)\leq x\}$.</li>
+  </ol>
+  <button class="pf-toggle" onclick="togglePf(this)">▶ Proof idea</button>
+  <div class="pf-body">Let $\mathcal{P} = \{x\in L : x\leq f(x)\}$. Let $u = \bigvee\mathcal{P}$. For any $x\in\mathcal{P}$, $x\leq u$, so $f(x)\leq f(u)$ (monotonicity). Since $x\leq f(x)\leq f(u)$, we have $u = \bigvee\mathcal{P} \leq f(u)$. So $u\in\mathcal{P}$. Then $f(u)\leq f(f(u))$ so $f(u)\in\mathcal{P}$, thus $f(u)\leq u$. Combined: $f(u)=u$. $\square$</div></div>
+
+  <h2>4.3 — Computing Maximal Invariant Sets</h2>
+  <p>Define the <strong>one-step predecessor operator</strong> for a discrete-time system $x^+= F(x,u)$:</p>
+  <div class="fblock">$$\text{Pre}(\mathcal{S}) = \big\{x\in\mathcal{X} \;\big|\; \exists u\in\mathcal{U}: F(x,u)\in\mathcal{S}\big\}$$</div>
+  <p>Then $\text{Pre}: \mathcal{P}(\mathcal{X})\to\mathcal{P}(\mathcal{X})$ is <strong>monotone</strong> w.r.t. $\subseteq$. The maximal controlled-invariant set inside $\mathcal{K}$ is:</p>
+  <div class="fblock">$$\mathcal{S}^* = \text{Viab}(\mathcal{K}) = \bigcap_{k=0}^\infty \mathcal{K}^{(k)},\quad \mathcal{K}^{(0)}=\mathcal{K},\quad \mathcal{K}^{(k+1)}=\mathcal{K}\cap\text{Pre}(\mathcal{K}^{(k)})$$</div>
+
+  <div class="box thm"><span class="box-label">Convergence of Viability Iteration</span>
+  If $\mathcal{K}$ is compact, the sequence $\mathcal{K}^{(k)}$ is decreasing ($\mathcal{K}^{(k+1)}\subseteq\mathcal{K}^{(k)}$), and converges (in the Hausdorff metric) to $\mathcal{S}^*$. For polytopic $\mathcal{K}$ and linear $F$, convergence is finite. This is a direct application of Tarski with $f = \mathcal{K}\cap\text{Pre}(\cdot)$.</div>
+
+  <div class="box app"><span class="box-label">Application: Quantum Reachability via Lattice</span>
+  Quantum Lie algebra controllability uses the lattice of Lie subalgebras of $\mathfrak{su}(n)$ (ordered by inclusion). The reachable Lie algebra generated by Hamiltonians $\{H_0, H_1,\ldots\}$ is the smallest subalgebra containing them — i.e., the infimum in the subalgebra lattice above them. Full controllability holds iff this infimum equals $\mathfrak{su}(n)$. This is Tarski applied to the lattice of Lie algebras. See §10.</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s3')">← Module 03</button>
+    <button class="mnbtn" onclick="go('s5')">Module 05 → Convex Sets</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 5: CONVEX SET METHODS
+══════════════════════════════ -->
+<section class="section" id="s5">
+  <div class="m-eyebrow">Module 05</div>
+  <div class="m-title">Convex Set Methods</div>
+  <div class="m-lead">Convexity turns set operations into computable problems. Ellipsoids, polytopes, and zonotopes are the computational workhorses of modern reachability analysis.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ctrl">Core</span><span class="badge b-nr">Neurorobotics</span></div>
+
+  <h2>5.1 — Convex Sets and Functions</h2>
+  <div class="box defn"><span class="box-label">Convex Set</span>
+  $\mathcal{C}\subseteq\mathbb{R}^n$ is <strong>convex</strong> if $\forall x,y\in\mathcal{C},\,\forall\lambda\in[0,1]:\,\lambda x+(1-\lambda)y\in\mathcal{C}$. The <strong>convex hull</strong> $\text{conv}(\mathcal{S})$ is the smallest convex set containing $\mathcal{S}$.
+  </div>
+  <p>Key convex sets in control: hyperplanes $\{x: a^\top x=b\}$, half-spaces $\{x: a^\top x\leq b\}$, polytopes (finite intersections of half-spaces), ellipsoids $\{x:(x-c)^\top P^{-1}(x-c)\leq 1\}$, zonotopes.</p>
+
+  <h2>5.2 — Support Function</h2>
+  <div class="box defn"><span class="box-label">Support Function</span>
+  The <strong>support function</strong> of a convex compact set $\mathcal{C}$ is:
+  $$h_\mathcal{C}(d) = \sup_{x\in\mathcal{C}}\, d^\top x,\quad d\in\mathbb{R}^n$$
+  $h_\mathcal{C}$ is convex, positively homogeneous, and <em>uniquely determines</em> $\mathcal{C}$ (among convex compact sets).
+  </div>
+  <p>Geometric meaning: $h_\mathcal{C}(d)$ is the signed distance from the origin to the supporting hyperplane of $\mathcal{C}$ with outward normal $d$.</p>
+
+  <h2>5.3 — Minkowski Sum &amp; Pontryagin Difference</h2>
+  <div class="box defn"><span class="box-label">Minkowski Operations</span>
+  $$\mathcal{A}\oplus\mathcal{B} = \{a+b \mid a\in\mathcal{A},\,b\in\mathcal{B}\}\quad\text{(Minkowski sum)}$$
+  $$\mathcal{A}\ominus\mathcal{B} = \{x \mid x+\mathcal{B}\subseteq\mathcal{A}\}\quad\text{(Pontryagin difference)}$$
+  Key relation: $(\mathcal{A}\ominus\mathcal{B})\oplus\mathcal{B}\subseteq\mathcal{A}$, with equality when $\mathcal{A},\mathcal{B}$ convex.
+  In terms of support functions: $h_{\mathcal{A}\oplus\mathcal{B}} = h_\mathcal{A} + h_\mathcal{B}$.
+  </div>
+  <p><strong>Application:</strong> Robust invariant set for $x^+=Ax+Bu+w$, $w\in\mathcal{W}$: the maximal robust invariant set satisfies $\mathcal{S}^* = (A\mathcal{S}^*\oplus B\mathcal{U}\oplus\mathcal{W})\cap\mathcal{K}$. The $\ominus$ removes the disturbance "shell."</p>
+
+  <h2>5.4 — Ellipsoidal Sets in Control</h2>
+  <p>An <strong>ellipsoid</strong> $\mathcal{E}(c,P) = \{x:(x-c)^\top P^{-1}(x-c)\leq 1\}$ is parameterized by center $c$ and shape matrix $P\succ 0$. Ellipsoids are closed under affine maps: $A\mathcal{E}(c,P) = \mathcal{E}(Ac, APA^\top)$.</p>
+
+  <div class="box thm"><span class="box-label">Ellipsoidal Reachability (Linear Systems)</span>
+  For $\dot{x}=Ax+Bu$, $u\in\mathcal{U}=\mathcal{E}(0,Q)$, the reachable set at time $T$ satisfies:
+  $$\mathcal{R}(x_0,T) = e^{AT}x_0 \oplus \int_0^T e^{A(T-s)}B\mathcal{E}(0,Q)\,ds$$
+  which is an ellipsoid. The shape matrix satisfies the ODE: $\dot{E}(t) = AE(t)+E(t)A^\top + BQB^\top$, $E(0)=0$.
+  </div>
+
+  <h2>5.5 — Zonotopes</h2>
+  <div class="box defn"><span class="box-label">Zonotope</span>
+  A <strong>zonotope</strong> $\mathcal{Z}(c,G) = \{c + Gv \mid v\in[-1,1]^m\}$ is the image of a hypercube under an affine map. It has $2^m$ vertices but is parameterized by only $n\times m$ generator matrix $G$. Zonotopes are computationally efficient: Minkowski sum = stack generators; affine map = multiply $G$.
+  </div>
+
+  <div class="box app"><span class="box-label">Application: Neurorobotics Force Workspace</span>
+  The achievable endpoint forces of a redundant robot arm with $m$ muscles are $F = J^\top f$ where $f\in[0,f_\text{max}]^m$ — exactly a zonotope $\mathcal{Z}(c, J^\top\text{diag}(f_\text{max}/2))$. Checking whether a desired force is achievable = checking membership in this zonotope (solvable as an LP). See §11.</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s4')">← Module 04</button>
+    <button class="mnbtn" onclick="go('s6')">Module 06 → Differential Inclusions</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 6: DIFFERENTIAL INCLUSIONS
+══════════════════════════════ -->
+<section class="section" id="s6">
+  <div class="m-eyebrow">Module 06</div>
+  <div class="m-title">Set-Valued Maps &amp; Differential Inclusions</div>
+  <div class="m-lead">When the right-hand side of an ODE is a set-valued map — due to discontinuous controllers, sliding modes, or hybrid transitions — differential inclusions are the natural framework.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ctrl">Core</span><span class="badge b-nr">Neurorobotics</span></div>
+
+  <h2>6.1 — Set-Valued Maps</h2>
+  <div class="box defn"><span class="box-label">Multifunction</span>
+  A <strong>set-valued map</strong> (multifunction) $F:\mathcal{X}\rightrightarrows\mathbb{R}^n$ assigns to each $x\in\mathcal{X}$ a subset $F(x)\subseteq\mathbb{R}^n$. The <em>graph</em> of $F$ is $\text{gr}(F)=\{(x,v): v\in F(x)\}\subseteq\mathcal{X}\times\mathbb{R}^n$.
+  $F$ is <strong>upper hemicontinuous (UHC)</strong> at $x$ if: $\forall\varepsilon>0,\,\exists\delta>0:\|x'-x\|<\delta\Rightarrow F(x')\subseteq F(x)^{\varepsilon}$ (the $\varepsilon$-neighborhood of $F(x)$).
+  </div>
+
+  <h2>6.2 — Differential Inclusions</h2>
+  <div class="box defn"><span class="box-label">Differential Inclusion</span>
+  A <strong>differential inclusion</strong> is: $\dot{x}(t)\in F(x(t)),\quad x(0)=x_0$. A solution is an absolutely continuous $x:[0,T]\to\mathcal{X}$ such that $\dot{x}(t)\in F(x(t))$ for a.e. $t$.
+  </div>
+
+  <div class="box thm"><span class="box-label">Existence Theorem (Filippov–Wazewski)</span>
+  If $F:\mathcal{X}\rightrightarrows\mathbb{R}^n$ is UHC with nonempty compact convex values, then for any $x_0\in\mathcal{X}$, a local solution exists. If additionally $\|F(x)\|\leq c(1+\|x\|)$ (linear growth), solutions are global.
+  </div>
+
+  <h2>6.3 — Filippov Regularization</h2>
+  <p>Sliding mode controllers have discontinuities: $u(x) = -K\,\text{sgn}(Cx)$. On the switching surface $\Sigma = \{Cx=0\}$, the control is undefined. Filippov regularization replaces the discontinuous RHS with its convex hull:</p>
+  <div class="fblock">$$F_\text{Fil}(x) = \overline{\text{conv}}\Big(\lim_{\delta\to 0}\, f(B_\delta(x)\setminus\Sigma)\Big)$$</div>
+  <p>On $\Sigma$, the sliding dynamics are: $\dot{x}\in\text{conv}(f^+(x), f^-(x))$ where $f^\pm$ are the vector fields on each side of $\Sigma$.</p>
+
+  <h2>6.4 — Hybrid Systems</h2>
+  <div class="box defn"><span class="box-label">Hybrid Dynamical System</span>
+  A <strong>hybrid system</strong> $\mathcal{H}=(C, f, D, g)$:
+  <ul style="margin-top:8px;list-style:disc;padding-left:18px">
+    <li><strong>Flow map</strong>: $\dot{x}\in F(x)$ when $x\in C$ (flow set, closed)</li>
+    <li><strong>Jump map</strong>: $x^+\in G(x)$ when $x\in D$ (jump set, closed)</li>
+  </ul>
+  Solutions are defined on <em>hybrid time domains</em>: sequences of intervals $[t_j, t_{j+1}]\times\{j\}$.
+  </div>
+
+  <div class="box app"><span class="box-label">Application: Legged Robot Locomotion</span>
+  A biped in stance phase: $\dot{x}=f_s(x,u)$, $x\in C_s$ (foot on ground, contact forces positive). Lift-off event: $x\in D_s$ (zero contact force) triggers $x^+= g(x)$ (velocity impactmap). Flight phase: $\dot{x}=f_f(x)$ until landing $x\in D_f$. The entire gait is a hybrid trajectory; stability = convergence of the Poincaré map (a set-theoretic fixed-point problem) on the hybrid limit cycle. See §11.</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s5')">← Module 05</button>
+    <button class="mnbtn" onclick="go('s7')">Module 07 → Measure Theory</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 7: MEASURE-THEORETIC
+══════════════════════════════ -->
+<section class="section" id="s7">
+  <div class="m-eyebrow">Module 07</div>
+  <div class="m-title">Measure-Theoretic Control</div>
+  <div class="m-lead">Probability as set theory. σ-algebras are the events we can reason about. Occupation measures convert trajectory optimization into convex optimization over sets of measures.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ctrl">Core</span><span class="badge b-ml">ML</span><span class="badge b-qc">Quantum</span></div>
+
+  <h2>7.1 — σ-Algebras and Probability</h2>
+  <div class="box defn"><span class="box-label">σ-Algebra and Probability Space</span>
+  A <strong>σ-algebra</strong> $\mathcal{F}\subseteq\mathcal{P}(\Omega)$ satisfies: $\Omega\in\mathcal{F}$; $A\in\mathcal{F}\Rightarrow A^c\in\mathcal{F}$; countable unions $\bigcup_i A_i\in\mathcal{F}$. A <strong>probability measure</strong> $P:\mathcal{F}\to[0,1]$ with $P(\Omega)=1$ and $\sigma$-additivity. The triple $(\Omega,\mathcal{F},P)$ is a <strong>probability space</strong>.
+  </div>
+
+  <p>The Borel σ-algebra $\mathcal{B}(\mathcal{X})$ on $\mathcal{X}=\mathbb{R}^n$ is generated by open sets. All reachability sets of interest are Borel measurable (under standard regularity).</p>
+
+  <h2>7.2 — Stochastic Reachability</h2>
+  <p>Stochastic system: $X(t+1) = f(X(t), u(t), W(t))$ with $W(t)\sim P_W$ i.i.d. noise. The stochastic reachability problem:</p>
+  <div class="fblock">$$p^*(x_0) = \sup_{u(\cdot)}\, \mathbb{P}\Big[X(t)\in\mathcal{K},\;\forall t\in\{0,\ldots,T\}\;\Big|\; X(0)=x_0\Big]$$</div>
+  <p>This is the <em>maximum probability of remaining safe</em>. The value function $p^*(x)$ satisfies a <strong>stochastic viability DP</strong>: $p^*(x) = \sup_{u\in\mathcal{U}}\, \mathbb{E}[p^*(X(t+1))\cdot \mathbf{1}_\mathcal{K}(X(t+1)) \mid X(t)=x]$.</p>
+
+  <h2>7.3 — Occupation Measures</h2>
+  <div class="box defn"><span class="box-label">Occupation Measure</span>
+  For a trajectory $(x(t), u(t))$, the <strong>occupation measure</strong> $\mu_T\in\mathcal{M}_+(\mathcal{X}\times\mathcal{U})$ is:
+  $$\mu_T(A\times B) = \frac{1}{T}\int_0^T \mathbf{1}_A(x(t))\,\mathbf{1}_B(u(t))\,dt$$
+  It records "how much time the trajectory spends in region $A$ with control in $B$."
+  </div>
+
+  <div class="box thm"><span class="box-label">Lasserre's Moment-SOS Relaxation</span>
+  The optimal control problem $\min\int_0^T c(x,u)\,dt$ subject to dynamics and state constraints can be reformulated as a linear program over the cone of positive measures $\mathcal{M}_+$:
+  $$\min_{\mu}\,\int c\,d\mu \quad\text{s.t.}\quad \mathcal{L}_f^*\mu = \mu_T - \mu_0 \text{ (Liouville)},\quad \mu\in\mathcal{M}_+(\mathcal{K}\times\mathcal{U})$$
+  This LP over measures is approximated by a hierarchy of SDP (semidefinite program) relaxations using truncated moment sequences — the SOS (sum-of-squares) hierarchy.
+  </div>
+
+  <h2>7.4 — Liouville Equation</h2>
+  <p>The <strong>Liouville equation</strong> is the set-theoretic dual of the ODE: instead of tracking a single state, it tracks the evolution of a probability density $\rho(x,t)$:</p>
+  <div class="fblock">$$\frac{\partial\rho}{\partial t} + \nabla\cdot(f(x,u)\rho) = 0$$</div>
+  <p>This is a PDE on the set of measures $\mathcal{M}(\mathcal{X})$. The Koopman dual view (§8) gives the adjoint perspective on the same evolution.</p>
+
+  <div class="box app"><span class="box-label">Application: Uncertainty Quantification in ML</span>
+  Bayesian neural networks output a posterior distribution over parameters $\theta$. The posterior is a probability measure on $\Theta$. Propagating this through the network to get output uncertainty is the Liouville equation applied to the parameter dynamics under gradient descent. The measure-theoretic framework handles this rigorously via pushforward measures.</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s6')">← Module 06</button>
+    <button class="mnbtn" onclick="go('s8')">Module 08 → Koopman Operator</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 8: OPERATOR THEORY / KOOPMAN
+══════════════════════════════ -->
+<section class="section" id="s8">
+  <div class="m-eyebrow">Module 08</div>
+  <div class="m-title">Operator Theory &amp; the Koopman Framework</div>
+  <div class="m-lead">The Koopman operator lifts finite-dimensional nonlinear dynamics to an infinite-dimensional linear operator on function spaces. This is the set-theoretic bridge between nonlinear control and spectral theory.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ctrl">Core</span><span class="badge b-ml">ML</span><span class="badge b-qc">Quantum</span></div>
+
+  <h2>8.1 — Function Spaces as Hilbert Spaces</h2>
+  <div class="box defn"><span class="box-label">L² Function Space</span>
+  Given an invariant measure $\mu$ on $\mathcal{X}$, the Hilbert space $L^2(\mathcal{X},\mu)$ is the set of measurable functions $g:\mathcal{X}\to\mathbb{R}$ with $\|g\|^2 = \int|g|^2\,d\mu < \infty$, with inner product $\langle g,h\rangle = \int g h\,d\mu$. This is an infinite-dimensional vector space — the natural setting for the Koopman operator.
+  </div>
+
+  <h2>8.2 — The Koopman Operator</h2>
+  <div class="box defn"><span class="box-label">Koopman Operator</span>
+  For the discrete-time map $x^+=F(x)$, the <strong>Koopman operator</strong> $\mathcal{K}:L^2\to L^2$ is defined by:
+  $$(\mathcal{K}g)(x) = g(F(x)),\quad g\in L^2$$
+  $\mathcal{K}$ is a <em>linear</em> operator, even when $F$ is nonlinear. The trade: finite-dim nonlinear $\leftrightarrow$ infinite-dim linear.
+  </div>
+
+  <p>A function $g$ satisfying $\mathcal{K}g = \lambda g$ is a <strong>Koopman eigenfunction</strong>: $g(F(x)) = \lambda\, g(x)$. In coordinates aligned with eigenfunctions, the dynamics become linear. The set of eigenfunctions spans the "observable" space.</p>
+
+  <!-- Koopman Lifting Diagram -->
+  <div class="viz">
+    <div class="viz-title">Koopman Lifting Diagram</div>
+    <svg id="koopman-svg" viewBox="0 0 580 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;background:#060A18;border-radius:4px"></svg>
+    <div class="viz-info">The Koopman operator $\mathcal{K}$ lifts nonlinear state-space dynamics $F$ to a linear evolution on the (infinite-dimensional) function space of observables $g$. DMD approximates this lift with a finite matrix.</div>
+  </div>
+
+  <h2>8.3 — Spectral Decomposition for Control</h2>
+  <div class="box thm"><span class="box-label">Koopman Spectral Expansion</span>
+  If $\mathcal{K}$ has a complete set of eigenfunctions $\{\phi_j\}$ with eigenvalues $\{\lambda_j\}$, any observable $g = \sum_j v_j \phi_j$ evolves as:
+  $$g(x(t)) = \sum_j v_j\,\lambda_j^t\,\phi_j(x_0)$$
+  The dynamics are diagonal in eigenfunction coordinates. Stable modes: $|\lambda_j|<1$. The stable manifold = the set where $|\phi_j|$ decreases exponentially — a set-theoretic characterization of stability.
+  </div>
+
+  <h2>8.4 — Transfer Operator (Perron–Frobenius)</h2>
+  <p>The <strong>transfer operator</strong> (Perron–Frobenius) $\mathcal{L}: L^1 \to L^1$ is the $L^2$-adjoint of $\mathcal{K}$. Where $\mathcal{K}$ acts on observables, $\mathcal{L}$ acts on densities:</p>
+  <div class="fblock">$$(\mathcal{L}\rho)(y) = \int \rho(x)\,\delta(y-F(x))\,d\mu(x) = \sum_{x: F(x)=y} \frac{\rho(x)}{|J_F(x)|}$$</div>
+  <p>This is the Liouville equation in discrete time. The invariant measure satisfies $\mathcal{L}\rho^* = \rho^*$ — a fixed point in the function space $L^1$.</p>
+
+  <div class="box app"><span class="box-label">Application: DMD and Machine Learning</span>
+  Dynamic Mode Decomposition (DMD) approximates $\mathcal{K}$ from data: given snapshot pairs $(x_j, x_j^+)$, fit $A\approx \Psi^+\Psi^\dagger$ in lifted coordinates $\Psi$. Extended DMD and SINDy learn the eigenfunction dictionary. In deep learning, encoder-decoder architectures that learn Koopman coordinates are directly learning the <em>lifting map</em> $\phi:\mathcal{X}\to L^2$ that linearizes dynamics — the set-theoretic content is the invariant manifold the encoder discovers.</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s7')">← Module 07</button>
+    <button class="mnbtn" onclick="go('s9')">Module 09 → ML Applications</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 9: ML APPLICATIONS
+══════════════════════════════ -->
+<section class="section" id="s9">
+  <div class="m-eyebrow">Module 09 — Applications</div>
+  <div class="m-title">Set Theory &amp; Machine Learning</div>
+  <div class="m-lead">The training of neural networks is a dynamical system on parameter space. Loss landscapes are topological objects. Generalization theory is set membership. Every modern deep learning concept has a set-theoretic translation.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-ml">ML</span><span class="badge b-ctrl">Control</span></div>
+
+  <h2>9.1 — Loss Landscape as Dynamical System</h2>
+  <p>A neural network $f_\theta:\mathbb{R}^n\to\mathbb{R}^m$ with parameters $\theta\in\Theta\cong\mathbb{R}^p$. Training loss $L:\Theta\to\mathbb{R}_{\geq 0}$. Gradient flow:</p>
+  <div class="fblock">$$\dot{\theta}(t) = -\nabla_\theta L(\theta(t))$$</div>
+  <p>This is an ODE on $\Theta$. The equilibria are critical points $\{\theta:\nabla L=0\}$ — a closed set. Local minima are asymptotically stable equilibria; saddle points are unstable. <em>The topology of sublevel sets $\mathcal{L}_c = \{\theta: L(\theta)\leq c\}$ determines convergence.</em></p>
+
+  <h2>9.2 — Neural Tangent Kernel as Operator</h2>
+  <p>At infinite width, the network $f_\theta$ evolves in function space under gradient flow as:</p>
+  <div class="fblock">$$\dot{f}(\cdot) = -\mathcal{K}_\text{NTK}[L'(f)], \quad \mathcal{K}_\text{NTK}(x,x') = \left\langle\frac{\partial f_\theta(x)}{\partial\theta}, \frac{\partial f_\theta(x')}{\partial\theta}\right\rangle$$</div>
+  <p>$\mathcal{K}_\text{NTK}$ is a <em>kernel operator</em> on $L^2(\mathcal{X})$ — exactly the Koopman-style lifting of finite-parameter dynamics to function space. The spectral decomposition of $\mathcal{K}_\text{NTK}$ controls which functions are learned first.</p>
+
+  <h2>9.3 — PAC Learning as Set Membership</h2>
+  <div class="box defn"><span class="box-label">PAC Feasibility Set</span>
+  The <strong>version space</strong> for a learning problem is the set of hypotheses consistent with training data: $\mathcal{V}_S = \{h\in\mathcal{H}: h(x_i)=y_i,\,\forall i\}$. PAC learning requires: with high probability over samples $S$, the version space $\mathcal{V}_S$ contains a hypothesis with low true risk. VC dimension measures the "size" of $\mathcal{H}$ — it is the supremum cardinality of sets shattered by $\mathcal{H}$.
+  </div>
+
+  <h2>9.4 — Safe RL as Constrained Reachability</h2>
+  <p>Safe reinforcement learning enforces: $\mathbb{P}[x(t)\in\mathcal{C},\,\forall t] \geq 1-\delta$ (stochastic viability from §7). The CBF-based approach (§2.5) is a deterministic set-theoretic certificate. Recent work combines them: learn a CBF from data, certify with formal verification (barrier certificate synthesis via SOS, §7).</p>
+
+  <div class="box app"><span class="box-label">Connection: Koopman RL</span>
+  The value function $V^\pi(x) = \mathbb{E}[\sum_t\gamma^t r(x_t,a_t)]$ is a Koopman eigenfunction of the policy-conditioned transition operator with eigenvalue $\gamma$. Learning $V^\pi$ in a Koopman-linear representation basis $\phi(x)$ means learning the lifted state $\phi:\mathcal{X}\to\mathbb{R}^k$ such that $V^\pi = w^\top\phi$ — the set-theoretic content is the invariant subspace of the Koopman operator at eigenvalue $\gamma$.</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s8')">← Module 08</button>
+    <button class="mnbtn" onclick="go('s10')">Module 10 → Quantum Control</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 10: QUANTUM CONTROL
+══════════════════════════════ -->
+<section class="section" id="s10">
+  <div class="m-eyebrow">Module 10 — Applications</div>
+  <div class="m-title">Quantum Control</div>
+  <div class="m-lead">Quantum state spaces are convex sets in Hilbert space. Quantum controllability is a Lie algebra rank condition. Open quantum systems evolve on the convex set of density matrices via the Lindblad equation.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-qc">Quantum</span><span class="badge b-ctrl">Control</span></div>
+
+  <h2>10.1 — Quantum State Space as a Convex Set</h2>
+  <div class="box defn"><span class="box-label">Density Matrix and State Space</span>
+  The <strong>quantum state space</strong> for an $n$-dimensional system is:
+  $$\mathcal{D}(\mathcal{H}) = \big\{\rho\in\mathcal{B}(\mathcal{H}) \;\big|\; \rho\geq 0,\;\text{Tr}(\rho)=1\big\}$$
+  $\mathcal{D}(\mathcal{H})$ is a <strong>compact convex set</strong> in the real vector space $\mathcal{B}_\text{sa}(\mathcal{H})$ of self-adjoint operators. Its extreme points are <em>pure states</em> $\rho=|\psi\rangle\langle\psi|$, which form the unit sphere in projective Hilbert space $\mathbb{P}\mathcal{H}$.
+  </div>
+
+  <p>The geometry: for a qubit ($n=2$), $\mathcal{D}$ is a unit ball in $\mathbb{R}^3$ (the Bloch ball). Pure states = surface of the Bloch sphere. Mixed states = interior. The set-theoretic content: a quantum channel maps the Bloch ball into itself (it is a <em>contraction</em> on the convex set $\mathcal{D}$).</p>
+
+  <h2>10.2 — Schrödinger Control</h2>
+  <p>A controlled quantum system evolves as:</p>
+  <div class="fblock">$$\dot{\rho} = -\frac{i}{\hbar}\big[H_0 + \sum_{k=1}^m u_k(t) H_k,\,\rho\big],\quad u_k\in\mathbb{R}$$</div>
+  <p>where $[A,B]=AB-BA$ is the commutator. This is a bilinear control system on $\mathcal{D}(\mathcal{H})$ (linear in $\rho$, linear in $u$, nonlinear in their product). The flow $\rho(t) = U(t)\rho(0)U(t)^\dagger$ where $U(t)\in SU(n)$ solves $\dot{U} = -\frac{i}{\hbar}(H_0+\sum u_k H_k)U$.</p>
+
+  <h2>10.3 — Quantum Controllability via Lie Algebra</h2>
+  <div class="box thm"><span class="box-label">Lie Algebra Rank Condition (LARC)</span>
+  The quantum control system is <strong>completely controllable</strong> (reachable set = $SU(n)$) if and only if:
+  $$\text{Lie}\big(\{-iH_0/\hbar,\, -iH_1/\hbar,\,\ldots,\, -iH_m/\hbar\}\big) = \mathfrak{su}(n)$$
+  where the Lie algebra is generated by repeated commutators $[A,[B,C]],\ldots$ The Lie algebra is a subspace of $\mathfrak{su}(n)$; LARC checks it equals the whole space.
+  </div>
+
+  <p>This is the Lattice-Theory result from §4 applied: the reachable Lie algebra is the infimum in the lattice of Lie subalgebras of $\mathfrak{su}(n)$ that contains $\{H_0,\ldots,H_m\}$.</p>
+
+  <h2>10.4 — Open Systems: Lindblad Equation</h2>
+  <div class="box defn"><span class="box-label">Lindblad Master Equation</span>
+  For an open quantum system coupled to an environment:
+  $$\dot{\rho} = -\frac{i}{\hbar}[H,\rho] + \sum_k\gamma_k\left(L_k\rho L_k^\dagger - \frac{1}{2}\{L_k^\dagger L_k,\rho\}\right)$$
+  where $L_k$ are jump operators. This is a differential inclusion on $\mathcal{D}(\mathcal{H})$: the RHS maps $\mathcal{D}$ into the tangent bundle of $\mathcal{D}$. The map $\rho\mapsto e^{\mathcal{L}t}\rho$ is a quantum channel (CPTP map) and a contraction on $\mathcal{D}$.
+  </div>
+
+  <h2>10.5 — Quantum Channels as Convex Maps</h2>
+  <p>A quantum channel $\Phi:\mathcal{D}\to\mathcal{D}$ is a completely positive trace-preserving (CPTP) map. The set of all quantum channels $\mathcal{C}_{CPTP}$ is itself a <em>compact convex set</em>. Extremal channels correspond to unitary evolutions (for pure states). The reachable set of density matrices under a family of channels is a convex subset of $\mathcal{D}$ — this is the <em>quantum viability kernel</em>.</p>
+
+  <div class="box app"><span class="box-label">Application: Quantum Computing Gate Synthesis</span>
+  Given a target unitary $U_\text{target}\in SU(2^n)$ (an $n$-qubit gate), can it be synthesized from a gate set $\{G_1,\ldots,G_m\}$? This is a reachability problem: does $U_\text{target}$ lie in the reachable set $\mathcal{R}\subseteq SU(2^n)$? The Solovay–Kitaev theorem guarantees $\varepsilon$-approximation with $O(\log^c(1/\varepsilon))$ gates when the gate set generates a dense subgroup — i.e., when the reachable set is dense (topologically).</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s9')">← Module 09</button>
+    <button class="mnbtn" onclick="go('s11')">Module 11 → Neurorobotics</button>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════
+     MODULE 11: NEUROROBOTICS
+══════════════════════════════ -->
+<section class="section" id="s11">
+  <div class="m-eyebrow">Module 11 — Applications</div>
+  <div class="m-title">Neurorobotics</div>
+  <div class="m-lead">Neural manifolds in motor cortex, reachability of musculoskeletal actuators, CBF-based collision avoidance, and hybrid bipedal locomotion. Set theory as the language of embodied intelligence.</div>
+  <div class="m-rule"></div>
+  <div class="badges"><span class="badge b-nr">Neurorobotics</span><span class="badge b-ctrl">Control</span><span class="badge b-ml">ML</span></div>
+
+  <h2>11.1 — Neural Manifolds</h2>
+  <p>Motor cortex activity lives in $\mathbb{R}^N$ (N neurons), but actual movement-related activity occupies a low-dimensional submanifold $\mathcal{M}\subset\mathbb{R}^N$ of dimension $d\ll N$. This <em>neural manifold</em> is an invariant set of the neural dynamical system:</p>
+  <div class="fblock">$$\dot{r}(t) = -r(t)/\tau + F\big(\sigma(r(t)), u(t)\big),\quad r\in\mathbb{R}^N$$</div>
+  <p>where $r$ is the firing rate vector. The manifold $\mathcal{M}$ is approximately invariant under the autonomous dynamics and is computed via PCA, GPFA, or manifold learning. From §3: $\mathcal{M}$ is related to the $\omega$-limit set of the neural dynamics.</p>
+
+  <h2>11.2 — Musculoskeletal Reachability as Zonotope</h2>
+  <p>A musculoskeletal system with $m$ muscles produces endpoint forces $\mathbf{F} = J^\top \mathbf{f}$ where $\mathbf{f}\in[0, \mathbf{f}_\text{max}]\subset\mathbb{R}^m$ and $J\in\mathbb{R}^{3\times m}$ is the Jacobian. The achievable force set:</p>
+  <div class="fblock">$$\mathcal{F} = \big\{J^\top \mathbf{f} \;\big|\; \mathbf{0}\leq\mathbf{f}\leq\mathbf{f}_\text{max}\big\} = J^\top[0,\mathbf{f}_\text{max}]$$</div>
+  <p>This is a <strong>zonotope</strong> in $\mathbb{R}^3$ (§5.5). The feasibility check — can a desired force $F^*$ be generated? — reduces to: $F^*\in\mathcal{F}$, solvable as an LP. The "strength" of a movement direction $d$ is $h_\mathcal{F}(d)$ (support function).</p>
+
+  <h2>11.3 — Control Barrier Functions for Collision Avoidance</h2>
+  <p>A robot arm with configuration $q\in\mathcal{Q}$ and obstacles $\{\mathcal{O}_i\}$. Define the signed distance to obstacle $i$: $h_i(q) = \text{dist}(q,\mathcal{O}_i) - d_\text{min}$. The CBF condition (§2.5):</p>
+  <div class="fblock">$$\dot{h}_i(q,\dot{q}) + \alpha_i h_i(q) \geq 0 \implies h_i(q)\geq 0\;\forall t$$</div>
+  <p>Multiple CBFs $\{h_i\}$ define a safe set $\mathcal{C} = \bigcap_i\{h_i\geq 0\}$. The CBF-QP controller finds the minimum-perturbation safe control:</p>
+  <div class="fblock">$$u^* = \arg\min_u \|u - u_\text{nom}\|^2 \quad\text{s.t.}\quad \dot{h}_i(q,u)\geq-\alpha_i h_i(q),\;\forall i$$</div>
+
+  <h2>11.4 — Hybrid Locomotion</h2>
+  <p>Bipedal locomotion is a hybrid system (§6.4) with two modes: stance (foot grounded) and flight (airborne). The Poincaré map $P:\Sigma\to\Sigma$ (impact-to-impact map on a cross-section $\Sigma$) determines gait stability. A periodic gait is a fixed point $q^*\in\Sigma$ with $P(q^*)=q^*$. Local orbital stability = eigenvalues of $DP(q^*)$ inside the unit disk — a set-theoretic fixed-point + spectral problem.</p>
+
+  <h2>11.5 — Set-Based Perception and State Estimation</h2>
+  <div class="box defn"><span class="box-label">Set-Based State Estimation</span>
+  Given model $\dot{x}=f(x)+Bu$, output $y=Cx+\nu$ with unknown but bounded noise $\nu\in\mathcal{N}$, the <strong>consistent set</strong> at time $t$ is:
+  $$\mathcal{X}(t) = \big\{x\in\mathcal{X} \;\big|\; y(s)-Cx(s)\in\mathcal{N},\;\forall s\leq t\big\}$$
+  Maintained as an ellipsoid or zonotope, this is the set-based analog of the Kalman filter (which gives the Gaussian set / covariance ellipsoid as the "most likely" consistent set).
+  </div>
+
+  <div class="box app"><span class="box-label">Full Integration: Neural Control of Robotics</span>
+  The complete set-theoretic neurorobotics pipeline:
+  <ol style="margin-top:8px;padding-left:18px">
+    <li>Decode intended movement from neural manifold $\mathcal{M}$ → desired force $F^*$</li>
+    <li>Check $F^*\in\mathcal{F}$ (zonotope membership) → feasible muscle activation</li>
+    <li>CBF-QP projects raw policy $\pi_\theta$ onto safe control → $u^*\in\mathcal{C}$</li>
+    <li>Set-based estimator tracks state $\mathcal{X}(t)$ under sensor noise</li>
+    <li>Hybrid controller switches between gait modes; Poincaré map verifies stability</li>
+  </ol>
+  Every step is a set-theoretic operation. This is why set theory <em>is</em> the language of neurorobotics.</div>
+
+  <div class="module-nav">
+    <button class="mnbtn" onclick="go('s10')">← Module 10</button>
+    <button class="mnbtn ghost">—</button>
+  </div>
+</section>
+
+</main><!-- #content -->
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════ -->
+<script>
+// ── NAVIGATION ──────────────────────────────
+const allSections = ['s0','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11'];
+const visited = new Set(['s0']);
+
+function go(id) {
+  allSections.forEach(s => {
+    document.getElementById(s).classList.remove('active');
+    document.getElementById('nav-' + s).classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  visited.add(id);
+  allSections.forEach(s => {
+    if (visited.has(s)) document.getElementById('nav-' + s).classList.add('visited');
+  });
+  document.getElementById('content').scrollTop = 0;
+  window.scrollTo(0, 0);
+  // Re-render KaTeX for visible section
+  setTimeout(() => {
+    if (window._katexReady) {
+      renderMathInElement(document.getElementById(id), {
+        delimiters: [
+          {left:'$$',right:'$$',display:true},
+          {left:'$',right:'$',display:false}
+        ],
+        throwOnError: false
+      });
+    }
+  }, 50);
+  // Run section-specific init
+  if (id === 's2') { setTimeout(drawReach, 100); }
+  if (id === 's3') { setTimeout(drawLyapunov, 100); }
+  if (id === 's4') { setTimeout(drawLattice, 100); }
+  if (id === 's8') { setTimeout(drawKoopman, 100); }
+}
+
+// ── KATEX INIT ──────────────────────────────
+function initKaTeX() {
+  window._katexReady = true;
+  window._initWaiting = false;
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left:'$$',right:'$$',display:true},
+      {left:'$',right:'$',display:false}
+    ],
+    throwOnError: false
+  });
+}
+if (!window._katexReady) window._initWaiting = true;
+
+// ── PROOF TOGGLES ───────────────────────────
+function togglePf(btn) {
+  const body = btn.nextElementSibling;
+  body.classList.toggle('open');
+  btn.textContent = body.classList.contains('open') ? '▼ Hide proof' : '▶ Proof sketch';
+}
+
+// ═══════════════════════════════════════════════
+//  PREREQUISITES GRAPH
+// ═══════════════════════════════════════════════
+const NODES = [
+  {id:'logic',   x:410, y:50,  label:'Logic & Proof', color:'#9B7FFA', level:'Bedrock'},
+  {id:'sets',    x:410, y:140, label:'Naive Set Theory', color:'#06DDD5', level:'Level 1'},
+  {id:'linalg',  x:150, y:245, label:'Linear Algebra', color:'#4A9EFF', level:'Level 2'},
+  {id:'analysis',x:410, y:245, label:'Real Analysis', color:'#4A9EFF', level:'Level 2'},
+  {id:'algebra', x:660, y:245, label:'Abstract Algebra', color:'#4A9EFF', level:'Level 2'},
+  {id:'topology',x:260, y:360, label:'Point-Set Topology', color:'#3DD68C', level:'Level 3'},
+  {id:'measure', x:555, y:360, label:'Measure Theory', color:'#3DD68C', level:'Level 3'},
+  {id:'funcanal',x:410, y:470, label:'Functional Analysis', color:'#FFAA33', level:'Level 4'},
+];
+
+const EDGES = [
+  ['logic','sets'],['sets','linalg'],['sets','analysis'],['sets','algebra'],
+  ['linalg','funcanal'],['analysis','topology'],['analysis','measure'],
+  ['algebra','funcanal'],['topology','funcanal'],['measure','funcanal'],
+];
+
+const PREREQ_INFO = {
+  logic: {
+    desc: 'Propositional and predicate logic, quantifiers (∀, ∃), and proof techniques (direct, contradiction, induction). You need this to read any formal mathematical statement without guessing. The ZFC axioms are just formal sentences in predicate logic — without logic, they are noise.',
+    keys: ['∀x ∈ X: P(x)', 'A → B', 'proof by contradiction', 'induction', 'well-formed formulas']
+  },
+  sets: {
+    desc: 'Cantor\'s original theory: sets as collections, ∪ ∩ \\ ×, power sets 𝒫(X), relations as subsets of X×Y, functions as special relations. This is the language of every definition in this course — state spaces, reachability sets, invariant sets are all sets.',
+    keys: ['∅', '𝒫(X)', 'X × Y', 'f ⊆ X×Y', 'f: X→Y', 'bijection']
+  },
+  linalg: {
+    desc: 'Vector spaces over ℝ/ℂ, linear maps, matrices, eigenvalues, inner products, norms. The state space of a linear control system is a vector space. Reachability in linear systems is a subspace membership problem. Lyapunov functions are quadratic forms x^T P x.',
+    keys: ['V = ℝⁿ', 'Ax = λx', '‖x‖₂', 'x^T P x', 'rank', 'null space']
+  },
+  analysis: {
+    desc: 'Sequences, limits, continuity, completeness, compactness in metric spaces. The ε-δ machinery. The Banach fixed-point theorem lives here. Compactness guarantees existence of optimal controls. Completeness (Cauchy sequences converge) underlies every convergence proof.',
+    keys: ['(X,d)', 'Cauchy', 'compact ↔ closed+bounded', 'Heine-Borel', 'Banach FPT', 'uniform continuity']
+  },
+  algebra: {
+    desc: 'Groups, rings, fields, and lattices. Lie groups (smooth groups like SO(3), SU(n)) are the state spaces of rotational systems and quantum gates. Lie algebras are the tangent spaces of Lie groups — where the Lie bracket algebra rank condition for quantum controllability lives.',
+    keys: ['group (G,·)', 'Lie algebra g', '[A,B]=AB−BA', 'lattice', 'homomorphism', 'su(n)']
+  },
+  topology: {
+    desc: 'Open and closed sets, compactness, connectedness, continuity as preimage preservation. The basin of attraction is an open set. Attractors are compact invariant sets. Topological degree theory classifies equilibria. This is where "stability" gets its precise meaning.',
+    keys: ['τ (topology)', 'compact', 'connected', 'ω-limit set', 'Hausdorff', 'Urysohn']
+  },
+  measure: {
+    desc: 'σ-algebras, Lebesgue measure, integration, probability as measure theory. Stochastic control, occupation measures, and the Liouville equation all live in measure theory. Without it, "probability of staying safe" cannot be defined rigorously.',
+    keys: ['σ-algebra ℱ', '(Ω,ℱ,P)', 'Lebesgue integral', 'Radon-Nikodym', 'pushforward μ']
+  },
+  funcanal: {
+    desc: 'Infinite-dimensional linear algebra. Banach and Hilbert spaces, bounded operators, spectral theory, dual spaces. The Koopman operator is a bounded linear operator on L². Quantum mechanics is operator theory on Hilbert space. Optimal control via HJB uses function spaces.',
+    keys: ['L²(μ)', 'B(H)', 'spectrum σ(A)', 'adjoint A*', 'Koopman K', 'Riesz repr.']
+  }
+};
+
+function buildPrereqGraph() {
+  const svg = document.getElementById('prereq-svg');
+  const edgesG = document.getElementById('edges');
+  const nodesG = document.getElementById('nodes');
+
+  // Edges
+  EDGES.forEach(([a, b]) => {
+    const na = NODES.find(n => n.id === a);
+    const nb = NODES.find(n => n.id === b);
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    el.setAttribute('id', `edge-${a}-${b}`);
+    el.setAttribute('x1', na.x); el.setAttribute('y1', na.y + 18);
+    el.setAttribute('x2', nb.x); el.setAttribute('y2', nb.y - 18);
+    el.setAttribute('stroke', '#1C2D4E'); el.setAttribute('stroke-width', '1.5');
+    el.setAttribute('marker-end', 'url(#arr)');
+    edgesG.appendChild(el);
+  });
+
+  // Nodes
+  NODES.forEach(nd => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'g-node');
+    g.setAttribute('id', `gnode-${nd.id}`);
+    g.style.color = nd.color;
+    g.addEventListener('click', () => showPrereq(nd.id));
+    g.addEventListener('mouseenter', () => hoverNode(nd.id, true));
+    g.addEventListener('mouseleave', () => hoverNode(nd.id, false));
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const tw = Math.max(nd.label.length * 7.8 + 28, 110);
+    rect.setAttribute('x', nd.x - tw/2); rect.setAttribute('y', nd.y - 17);
+    rect.setAttribute('width', tw); rect.setAttribute('height', 34);
+    rect.setAttribute('rx', '7');
+    rect.setAttribute('fill', '#0C1228'); rect.setAttribute('stroke', nd.color);
+    rect.setAttribute('stroke-width', '1.5');
+    rect.setAttribute('id', `rect-${nd.id}`);
+
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', nd.x); text.setAttribute('y', nd.y + 5);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('fill', nd.color);
+    text.setAttribute('font-family', 'Inter, system-ui, sans-serif');
+    text.setAttribute('font-size', '12.5');
+    text.setAttribute('font-weight', '600');
+    text.textContent = nd.label;
+
+    g.appendChild(rect); g.appendChild(text);
+    nodesG.appendChild(g);
+  });
+}
+
+function hoverNode(id, on) {
+  const nd = NODES.find(n => n.id === id);
+  const rect = document.getElementById(`rect-${id}`);
+  if (on) {
+    rect.setAttribute('fill', nd.color + '18');
+    rect.setAttribute('stroke-width', '2');
+    // highlight edges
+    EDGES.forEach(([a, b]) => {
+      if (a === id || b === id) {
+        const el = document.getElementById(`edge-${a}-${b}`);
+        if (el) { el.setAttribute('stroke', nd.color); el.setAttribute('stroke-width', '2'); }
+      }
+    });
+  } else {
+    rect.setAttribute('fill', '#0C1228');
+    rect.setAttribute('stroke-width', '1.5');
+    EDGES.forEach(([a, b]) => {
+      const el = document.getElementById(`edge-${a}-${b}`);
+      if (el) { el.setAttribute('stroke', '#1C2D4E'); el.setAttribute('stroke-width', '1.5'); }
+    });
+  }
+}
+
+function showPrereq(id) {
+  const nd = NODES.find(n => n.id === id);
+  const info = PREREQ_INFO[id];
+  const detail = document.getElementById('prereq-detail');
+  detail.style.borderColor = nd.color;
+  detail.style.borderLeftWidth = '3px';
+  detail.innerHTML = `
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div class="pd-level" style="color:${nd.color};font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px">${nd.level.toUpperCase()}</div>
+        <div class="pd-name" style="font-size:18px;font-weight:800;color:#E2EEFF;margin-bottom:8px">${nd.label}</div>
+        <div class="pd-desc" style="font-size:13.5px;color:var(--text);line-height:1.65;max-width:520px">${info.desc}</div>
+      </div>
+      <button onclick="scrollTo0('pdc-${id}')" style="background:rgba(6,221,213,.09);border:1px solid rgba(6,221,213,.22);color:var(--cyan);padding:7px 14px;border-radius:5px;cursor:pointer;font-size:12px;font-family:inherit;flex-shrink:0;margin-top:4px;white-space:nowrap">
+        Deep dive ↓
+      </button>
+    </div>
+    <div class="pd-keys" style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">${info.keys.map(k=>`<span style="font-size:11px;padding:3px 9px;border-radius:3px;background:var(--bg3);border:1px solid var(--border);color:var(--dim);font-family:monospace">${k}</span>`).join('')}</div>
+  `;
+}
+
+function scrollTo0(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ═══════════════════════════════════════════════
+//  REACHABILITY SET VISUALIZER (Canvas)
+// ═══════════════════════════════════════════════
+let reachAnim = null;
+let reachT = 30;
+
+function drawReach() {
+  const cv = document.getElementById('cvReach');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const cx = W/2, cy = H/2;
+  const t = parseInt(document.getElementById('sl-T').value) / 100;
+  const sys = document.getElementById('sel-sys').value;
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#1A2845'; ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x += 50) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y <= H; y += 50) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Axes
+  ctx.strokeStyle = '#243860'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(W,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,H); ctx.stroke();
+
+  // Draw reachable set approximation
+  const N = 400;
+  const pts = [];
+
+  if (sys === 'linear') {
+    // Linear: ẋ₁=−0.5x₁+u₁, ẋ₂=−0.3x₂+u₂, |u|≤1
+    const rT = t * 120;
+    const r1 = rT * (1 - Math.exp(-0.5 * t * 3));
+    const r2 = rT * (1 - Math.exp(-0.3 * t * 3));
+    for (let i = 0; i < N; i++) {
+      const a = (2 * Math.PI * i) / N;
+      pts.push([cx + Math.cos(a) * r1, cy + Math.sin(a) * r2 * 0.7]);
+    }
+  } else if (sys === 'nl') {
+    // Duffing-like: irregular shape
+    const r = t * 100;
+    for (let i = 0; i < N; i++) {
+      const a = (2 * Math.PI * i) / N;
+      const bump = 1 + 0.25 * Math.sin(3*a) * t + 0.15 * Math.cos(5*a) * t;
+      pts.push([cx + Math.cos(a) * r * bump, cy + Math.sin(a) * r * 0.8 * bump]);
+    }
+  } else {
+    // Double integrator: triangular reachable set
+    const rT = t * 110;
+    for (let i = 0; i < N; i++) {
+      const a = (2 * Math.PI * i) / N;
+      const r1 = rT * Math.abs(Math.cos(a/2));
+      const r2 = rT * Math.abs(Math.sin(a));
+      pts.push([cx + Math.cos(a) * r1, cy + Math.sin(a) * r2]);
+    }
+  }
+
+  // Fill
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  pts.forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(6,221,213,0.08)';
+  ctx.fill();
+  ctx.strokeStyle = '#06DDD5';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Initial condition
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI*2);
+  ctx.fillStyle = '#3DD68C';
+  ctx.fill();
+
+  // Label
+  ctx.fillStyle = '#6A83A8'; ctx.font = '12px Inter, sans-serif';
+  ctx.fillText(`T = ${(t*3).toFixed(2)}s`, 14, 22);
+}
+
+function animateReach() {
+  if (reachAnim) { clearInterval(reachAnim); reachAnim = null; return; }
+  const sl = document.getElementById('sl-T');
+  let v = 0;
+  reachAnim = setInterval(() => {
+    v = (v + 1) % 101;
+    sl.value = v;
+    drawReach();
+    if (v === 100) { clearInterval(reachAnim); reachAnim = null; }
+  }, 30);
+}
+
+// ═══════════════════════════════════════════════
+//  LYAPUNOV LEVEL SETS (Canvas)
+// ═══════════════════════════════════════════════
+let showFlow = false;
+
+function toggleFlowVec() {
+  showFlow = !showFlow;
+  document.getElementById('toggleFlow').classList.toggle('active', showFlow);
+  drawLyapunov();
+}
+
+function drawLyapunov() {
+  const cv = document.getElementById('cvLya');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const sys = document.getElementById('sel-lya').value;
+  const c_pct = parseInt(document.getElementById('sl-c').value) / 100;
+
+  const scale = 80; // pixels per unit
+  const ox = W/2, oy = H/2;
+
+  // Vector field functions
+  function fField(x, y) {
+    if (sys === 'lin') return [-0.8*x + 0.2*y, -0.3*x - 0.6*y];
+    if (sys === 'van') {
+      const mu = 1.5;
+      return [y, mu*(1 - x*x)*y - x];
+    }
+    if (sys === 'saddle') return [x + 0.5*y, -0.5*x + y];
+    return [0, 0];
+  }
+
+  function V(x, y) {
+    if (sys === 'lin') return x*x + y*y;
+    if (sys === 'van') return 0.5*(x*x + y*y);
+    if (sys === 'saddle') return Math.abs(x*x - y*y);
+    return 0;
+  }
+
+  // Find max V in domain
+  let maxV = 0;
+  for (let i = -3; i <= 3; i += 0.3) for (let j = -3; j <= 3; j += 0.3) maxV = Math.max(maxV, V(i,j));
+  const threshold = c_pct * maxV * 0.85;
+
+  // Color map for level sets
+  const colors = ['#9B7FFA22','#4A9EFF22','#06DDD522','#3DD68C22'];
+  const strokeColors = ['#9B7FFA','#4A9EFF','#06DDD5','#3DD68C'];
+  const levels = [0.2, 0.4, 0.6, 0.85].map(f => f * threshold);
+
+  // Draw filled regions
+  const idata = ctx.createImageData(W, H);
+  for (let px = 0; px < W; px++) for (let py = 0; py < H; py++) {
+    const x = (px - ox) / scale, y = (oy - py) / scale;
+    const v = V(x, y);
+    if (v <= threshold) {
+      const idx = (py * W + px) * 4;
+      const t = v / threshold;
+      idata.data[idx]   = Math.floor(6  + t * (6 - 6));
+      idata.data[idx+1] = Math.floor(221 * (1-t) * 0.25);
+      idata.data[idx+2] = Math.floor(213 * (1-t) * 0.35 + t * 50);
+      idata.data[idx+3] = 60 + Math.floor(60 * (1 - t));
+    }
+  }
+  ctx.putImageData(idata, 0, 0);
+
+  // Draw contour lines via marching squares approximation
+  levels.forEach((lv, li) => {
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 2; a += 0.02) {
+      let r = 0.01, x, y, vv;
+      for (r = 0.05; r < 3.5; r += 0.02) {
+        x = r * Math.cos(a); y = r * Math.sin(a); vv = V(x, y);
+        if (vv > lv) break;
+      }
+      const px = ox + x * scale, py = oy - y * scale;
+      a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = strokeColors[li]; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.7; ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  // Flow vectors
+  if (showFlow) {
+    ctx.strokeStyle = '#FFAA3399'; ctx.lineWidth = 1;
+    for (let i = -2.5; i <= 2.5; i += 0.6) {
+      for (let j = -2.5; j <= 2.5; j += 0.6) {
+        const [dx, dy] = fField(i, j);
+        const mag = Math.sqrt(dx*dx + dy*dy) + 1e-6;
+        const len = 18 * Math.min(1, 0.5/mag);
+        const x1 = ox + i*scale, y1 = oy - j*scale;
+        const x2 = x1 + dx/mag*len, y2 = y1 - dy/mag*len;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x2, y2, 2, 0, Math.PI*2); ctx.fillStyle='#FFAA33'; ctx.fill();
+      }
+    }
+  }
+
+  // Axes
+  ctx.strokeStyle = '#243860'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+
+  // Equilibrium
+  ctx.beginPath(); ctx.arc(ox, oy, 5, 0, Math.PI*2);
+  ctx.fillStyle = sys === 'saddle' ? '#FF5E5B' : '#3DD68C'; ctx.fill();
+
+  ctx.fillStyle = '#6A83A8'; ctx.font = '12px Inter, sans-serif';
+  const label = sys === 'lin' ? 'Stable node' : sys === 'van' ? 'Limit cycle' : 'Saddle point';
+  ctx.fillText(label + ` · c = ${(threshold).toFixed(2)}`, 14, 22);
+}
+
+// ═══════════════════════════════════════════════
+//  LATTICE DIAGRAM (SVG)
+// ═══════════════════════════════════════════════
+function drawLattice() {
+  const svg = document.getElementById('lattice-svg');
+  if (!svg) return;
+  svg.innerHTML = '';
+
+  const latticeNodes = [
+    {x:290, y:40,  label:'𝒳 (full state space)', color:'#FFAA33'},
+    {x:150, y:130, label:'𝒮₃', color:'#4A9EFF'},
+    {x:290, y:130, label:'𝒮₂', color:'#4A9EFF'},
+    {x:430, y:130, label:'𝒮₁', color:'#4A9EFF'},
+    {x:150, y:220, label:'𝒮₃∩𝒮₂', color:'#3DD68C'},
+    {x:290, y:220, label:'𝒮₁∩𝒮₂', color:'#3DD68C'},
+    {x:430, y:220, label:'𝒮₁∩𝒮₃', color:'#3DD68C'},
+    {x:290, y:300, label:'∅', color:'#FF5E5B'},
+  ];
+
+  const latticeEdges = [
+    [0,1],[0,2],[0,3],
+    [1,4],[1,6],[2,4],[2,5],[3,5],[3,6],
+    [4,7],[5,7],[6,7]
+  ];
+
+  latticeEdges.forEach(([a,b]) => {
+    const na = latticeNodes[a], nb = latticeNodes[b];
+    const el = document.createElementNS('http://www.w3.org/2000/svg','line');
+    el.setAttribute('x1',na.x); el.setAttribute('y1',na.y+14);
+    el.setAttribute('x2',nb.x); el.setAttribute('y2',nb.y-14);
+    el.setAttribute('stroke','#1C2D4E'); el.setAttribute('stroke-width','1.5');
+    svg.appendChild(el);
+  });
+
+  latticeNodes.forEach((nd, i) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.style.cursor = 'pointer';
+    g.addEventListener('mouseenter', () => {
+      rect.setAttribute('fill', nd.color + '22');
+      // highlight connected edges
+      latticeEdges.forEach(([a,b], j) => {
+        if (a === i || b === i) {
+          const el = svg.querySelectorAll('line')[j];
+          if (el) el.setAttribute('stroke', nd.color);
+        }
+      });
+    });
+    g.addEventListener('mouseleave', () => {
+      rect.setAttribute('fill', '#0C1228');
+      svg.querySelectorAll('line').forEach(el => el.setAttribute('stroke','#1C2D4E'));
+    });
+
+    const tw = nd.label.length * 7.5 + 20;
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x', nd.x - tw/2); rect.setAttribute('y', nd.y - 13);
+    rect.setAttribute('width', tw); rect.setAttribute('height', 26);
+    rect.setAttribute('rx', '5'); rect.setAttribute('fill','#0C1228');
+    rect.setAttribute('stroke', nd.color); rect.setAttribute('stroke-width','1.5');
+
+    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('x', nd.x); text.setAttribute('y', nd.y + 4);
+    text.setAttribute('text-anchor','middle');
+    text.setAttribute('fill', nd.color);
+    text.setAttribute('font-family','Inter, system-ui, sans-serif');
+    text.setAttribute('font-size','11.5');
+    text.textContent = nd.label;
+
+    g.appendChild(rect); g.appendChild(text);
+    svg.appendChild(g);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  KOOPMAN LIFTING DIAGRAM (SVG)
+// ═══════════════════════════════════════════════
+function drawKoopman() {
+  const svg = document.getElementById('koopman-svg');
+  if (!svg) return;
+  svg.innerHTML = '';
+
+  const boxes = [
+    {x:60,  y:80,  w:140, h:80, label:'𝒳 (state space)', sub:'ℝⁿ nonlinear', color:'#4A9EFF'},
+    {x:380, y:80,  w:140, h:80, label:'𝒳 (state space)', sub:'ℝⁿ nonlinear', color:'#4A9EFF'},
+    {x:60,  y:200, w:140, h:80, label:'ℱ (function space)', sub:'L²(𝒳, μ) linear ∞-dim', color:'#FFAA33'},
+    {x:380, y:200, w:140, h:80, label:'ℱ (function space)', sub:'L²(𝒳, μ) linear ∞-dim', color:'#FFAA33'},
+  ];
+
+  const arrows = [
+    {x1:200,y1:120,x2:380,y2:120,label:'F (nonlinear map)',color:'#9B7FFA',top:true},
+    {x1:200,y1:240,x2:380,y2:240,label:'𝒦 (linear operator)',color:'#FFAA33',top:true},
+    {x1:130,y1:160,x2:130,y2:200,label:'g',color:'#3DD68C',vert:true},
+    {x1:450,y1:160,x2:450,y2:200,label:'g',color:'#3DD68C',vert:true,right:true},
+  ];
+
+  boxes.forEach(b => {
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x',b.x); rect.setAttribute('y',b.y);
+    rect.setAttribute('width',b.w); rect.setAttribute('height',b.h);
+    rect.setAttribute('rx','8'); rect.setAttribute('fill','#0C1228');
+    rect.setAttribute('stroke',b.color); rect.setAttribute('stroke-width','1.5');
+    svg.appendChild(rect);
+
+    const t1 = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t1.setAttribute('x',b.x+b.w/2); t1.setAttribute('y',b.y+32);
+    t1.setAttribute('text-anchor','middle'); t1.setAttribute('fill',b.color);
+    t1.setAttribute('font-family','Inter,sans-serif'); t1.setAttribute('font-size','13');
+    t1.setAttribute('font-weight','600'); t1.textContent = b.label;
+    svg.appendChild(t1);
+
+    const t2 = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t2.setAttribute('x',b.x+b.w/2); t2.setAttribute('y',b.y+52);
+    t2.setAttribute('text-anchor','middle'); t2.setAttribute('fill','#6A83A8');
+    t2.setAttribute('font-family','Inter,sans-serif'); t2.setAttribute('font-size','11');
+    t2.textContent = b.sub;
+    svg.appendChild(t2);
+  });
+
+  // Horizontal arrows
+  const mkArrow = (x1,y1,x2,y2,label,color,top) => {
+    const defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS('http://www.w3.org/2000/svg','defs'), svg.firstChild);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x1); line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+    line.setAttribute('stroke',color); line.setAttribute('stroke-width','2');
+    line.setAttribute('marker-end','url(#arr-hi)');
+    svg.appendChild(line);
+    const text = document.createElementNS('http://www.w3.org/2000/svg','text');
+    text.setAttribute('x',(x1+x2)/2); text.setAttribute('y', top ? y1-8 : y1+16);
+    text.setAttribute('text-anchor','middle'); text.setAttribute('fill',color);
+    text.setAttribute('font-family','Inter,sans-serif'); text.setAttribute('font-size','12');
+    text.setAttribute('font-weight','600'); text.textContent = label;
+    svg.appendChild(text);
+  };
+
+  mkArrow(200,120,380,120,'F: x → F(x)  (nonlinear)','#9B7FFA', true);
+  mkArrow(200,240,380,240,'𝒦g = g ∘ F  (linear)','#FFAA33', true);
+
+  // Vertical arrows (lifting)
+  mkArrow(130,160,130,200,'lift','#3DD68C',false);
+  mkArrow(450,160,450,200,'lift','#3DD68C',false);
+
+  // Commutative label
+  const t = document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',290); t.setAttribute('y',180);
+  t.setAttribute('text-anchor','middle'); t.setAttribute('fill','#354E70');
+  t.setAttribute('font-family','Inter,sans-serif'); t.setAttribute('font-size','11');
+  t.textContent = '(diagram commutes)';
+  svg.appendChild(t);
+}
+
+// ── INIT ──────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildPrereqGraph();
+  // Set initial active nav
+  document.getElementById('nav-s0').classList.add('visited');
+});
+</script>
+</body>
+</html>

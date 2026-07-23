@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quantum Mechanics — Interactive Course</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  --bg:#070B16;--s1:#0C1222;--s2:#111830;--s3:#162040;
+  --bd:#1A2B46;--bdhi:#263D60;
+  --t1:#E2E8F5;--t2:#8A9BBF;--t3:#4A5878;
+  --cy:#00C4F0;--vi:#9B7FFA;--te:#2DD4BF;--am:#F59E0B;--ro:#F472B6;
+  --fw:268px;--hh:50px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:'Source Serif 4',Georgia,serif;font-size:16px;line-height:1.75;min-height:100vh}
+
+/* HEADER */
+.hdr{position:fixed;top:0;left:0;right:0;height:var(--hh);background:rgba(7,11,22,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 22px;z-index:200}
+.hdr-l{display:flex;align-items:center;gap:16px}
+.hdr-logo{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--cy)}
+.hdr-sv{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--t3)}
+.hdr-sv em{color:var(--cy);font-style:normal}
+.hdr-r{display:flex;align-items:center;gap:10px}
+.hdr-plbl{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--t3)}
+.hdr-trk{width:170px;height:3px;background:var(--bd);border-radius:2px;overflow:hidden}
+.hdr-fill{height:100%;background:linear-gradient(90deg,var(--cy),var(--vi));transition:width .5s ease;width:0}
+
+/* LAYOUT */
+.lay{display:flex;padding-top:var(--hh)}
+
+/* SIDEBAR */
+.sb{position:fixed;top:var(--hh);left:0;width:var(--fw);height:calc(100vh - var(--hh));overflow-y:auto;background:var(--s1);border-right:1px solid var(--bd);padding:14px 0;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+.sb::-webkit-scrollbar{width:3px}.sb::-webkit-scrollbar-thumb{background:var(--bd)}
+.sb-ttl{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--t3);padding:2px 18px 10px;border-bottom:1px solid var(--bd);margin-bottom:4px}
+.nb{display:flex;align-items:center;gap:9px;width:100%;padding:7px 18px;background:none;border:none;cursor:pointer;text-align:left;color:var(--t2);transition:background .12s,color .12s}
+.nb:hover{background:var(--s2);color:var(--t1)}.nb.act{color:var(--cy);background:rgba(0,196,240,.06)}
+.nm{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);min-width:20px}.nb.act .nm{color:var(--cy)}
+.nt{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:500;flex:1}
+.nd{width:6px;height:6px;border-radius:50%;background:var(--bd);flex-shrink:0}.nd.comp{background:var(--te)}.nd.curr{background:var(--cy);box-shadow:0 0 6px var(--cy)}
+.ns{padding:2px 0 4px 47px;display:none}.ns.open{display:block}
+.nsi{display:block;padding:3px 10px 3px 0;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--t3);cursor:pointer;transition:color .12s;border-radius:3px}
+.nsi:hover{color:var(--t2)}.nsi.act{color:var(--cy)}
+
+/* CONTENT */
+.cnt{margin-left:var(--fw);flex:1;padding:50px 66px 80px;max-width:calc(var(--fw) + 800px)}
+.mod{display:none;animation:fi .26s ease}.mod.act{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* MODULE HEADER */
+.mhdr{margin-bottom:38px;padding-bottom:22px;border-bottom:1px solid var(--bd)}
+.mey{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--cy);margin-bottom:9px}
+.mttl{font-family:'Space Grotesk',sans-serif;font-size:33px;font-weight:700;color:var(--t1);line-height:1.15;margin-bottom:13px}
+.mdsc{font-size:16px;color:var(--t2);max-width:580px;line-height:1.65}
+
+/* SECTIONS */
+.sec{margin-bottom:44px;scroll-margin-top:78px}
+.sttl{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;color:var(--t1);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.stag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--vi);background:rgba(155,127,250,.1);padding:2px 7px;border-radius:3px;border:1px solid rgba(155,127,250,.2)}
+p{margin-bottom:13px;color:var(--t2)}p:last-child{margin-bottom:0}
+strong{color:var(--t1);font-weight:600}
+
+/* MATH */
+.eq{background:var(--s2);border-left:3px solid var(--vi);border-radius:0 6px 6px 0;padding:15px 20px;margin:18px 0;overflow-x:auto}
+.eql{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);margin-bottom:7px;letter-spacing:.1em}
+.kq{background:linear-gradient(135deg,rgba(0,196,240,.04),rgba(155,127,250,.04));border:1px solid var(--bdhi);border-radius:8px;padding:18px 22px;margin:20px 0;position:relative}
+.kq::after{content:'KEY';position:absolute;top:9px;right:11px;font-family:'Space Grotesk',sans-serif;font-size:9px;font-weight:700;letter-spacing:.2em;color:var(--cy);opacity:.55}
+
+/* CALLOUT BOXES */
+.def{background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:16px 20px;margin:16px 0}
+.defl{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--te);margin-bottom:7px}
+.note{background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.18);border-radius:6px;padding:14px 18px;margin:16px 0}
+.notel{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--am);margin-bottom:6px}
+.note p{color:var(--t2)}
+.warn{background:rgba(244,114,182,.05);border-left:3px solid var(--ro);border-radius:0 6px 6px 0;padding:13px 17px;margin:16px 0}
+.post{background:rgba(0,196,240,.04);border:1px solid rgba(0,196,240,.17);border-radius:8px;padding:16px 20px;margin:12px 0}
+.postn{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cy);margin-bottom:5px}
+.postname{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--t1);margin-bottom:9px}
+
+/* INTERACTIVE */
+.ix{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:20px;margin:26px 0}
+.ixttl{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cy);margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.ixttl::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--cy);box-shadow:0 0 7px var(--cy);animation:blk 2s infinite}
+@keyframes blk{0%,100%{opacity:1}50%{opacity:.25}}
+.ixdsc{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--t3);margin-bottom:12px}
+canvas{display:block;border-radius:4px;max-width:100%}
+.ctrl{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.cll{font-family:'Space Grotesk',sans-serif;font-size:12px;color:var(--t2);min-width:34px}
+input[type=range]{-webkit-appearance:none;width:150px;height:3px;background:var(--bd);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;background:var(--cy);border-radius:50%;cursor:pointer;box-shadow:0 0 5px var(--cy)}
+.cv{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cy);min-width:30px}
+.btn{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;padding:5px 13px;border-radius:4px;border:1px solid rgba(0,196,240,.25);cursor:pointer;background:rgba(0,196,240,.1);color:var(--cy);transition:background .13s}
+.btn:hover{background:rgba(0,196,240,.2)}
+
+/* BELL */
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.bc{background:var(--s3);border:1px solid var(--bd);border-radius:7px;padding:13px 15px;cursor:pointer;transition:all .17s}
+.bc:hover,.bc.sel{border-color:var(--vi);background:rgba(155,127,250,.08)}
+.bcn{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--vi);margin-bottom:3px}
+.bce{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--t3)}
+.binfo{background:var(--s3);border-radius:6px;padding:14px;margin-top:10px;display:none}
+.binfo.show{display:block}
+
+/* PAULI */
+.paulirow{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}
+.paulic{background:var(--s3);border:1px solid var(--bd);border-radius:6px;padding:13px 17px;text-align:center}
+.paulin{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--vi);margin-bottom:7px}
+
+/* QUIZ */
+.qz{margin-top:34px;padding-top:26px;border-top:1px solid var(--bd)}
+.qzhdr{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:14px}
+.qq{background:var(--s2);border:1px solid var(--bd);border-radius:6px;margin-bottom:9px;overflow:hidden}
+.qqh{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;cursor:pointer;transition:background .12s}
+.qqh:hover{background:var(--s3)}
+.qqt{font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--t2);flex:1}
+.qqc{color:var(--t3);font-size:10px;transition:transform .17s}
+.qq.open .qqc{transform:rotate(180deg)}
+.qqa{display:none;padding:12px 15px;background:rgba(45,212,191,.04);border-top:1px solid var(--bd);font-size:14px;color:var(--t2)}
+.qq.open .qqa{display:block}.qqa p{margin-bottom:7px}
+
+/* NAV BUTTONS */
+.navbtns{display:flex;justify-content:space-between;align-items:center;margin-top:42px;padding-top:20px;border-top:1px solid var(--bd)}
+.narr{font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:500;padding:8px 17px;background:var(--s2);border:1px solid var(--bd);border-radius:6px;color:var(--t2);cursor:pointer;transition:all .13s;display:flex;align-items:center;gap:7px}
+.narr:hover{border-color:var(--bdhi);color:var(--t1)}
+.narr.fwd{background:rgba(0,196,240,.07);border-color:rgba(0,196,240,.25);color:var(--cy)}
+.narr.fwd:hover{background:rgba(0,196,240,.16)}
+
+/* ─── PREREQUISITES SCHEMA ─── */
+.prq-tier-lbl{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--t3);margin:22px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--bd)}
+.prq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px}
+.prq-card{background:var(--s2);border:1px solid var(--bd);border-radius:8px;padding:14px 15px 13px;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s;position:relative}
+.prq-card.t1:hover,.prq-card.t1.sel{border-color:var(--am);box-shadow:0 4px 14px rgba(245,158,11,.09);transform:translateY(-2px)}
+.prq-card.t2:hover,.prq-card.t2.sel{border-color:var(--te);box-shadow:0 4px 14px rgba(45,212,191,.09);transform:translateY(-2px)}
+.prq-card.t3:hover,.prq-card.t3.sel{border-color:var(--vi);box-shadow:0 4px 14px rgba(155,127,250,.09);transform:translateY(-2px)}
+.prq-cname{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;margin-bottom:9px}
+.prq-card.t1 .prq-cname{color:var(--am)}.prq-card.t2 .prq-cname{color:var(--te)}.prq-card.t3 .prq-cname{color:var(--vi)}
+.prq-pts{list-style:none;padding:0;margin:0}
+.prq-pts li{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--t3);padding:2px 0 2px 10px;position:relative}
+.prq-pts li::before{content:'·';position:absolute;left:0;color:var(--t3)}
+.prq-badge{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:3px;position:absolute;top:10px;right:10px}
+.prq-card.t1 .prq-badge{background:rgba(245,158,11,.1);color:var(--am)}
+.prq-card.t2 .prq-badge{background:rgba(45,212,191,.1);color:var(--te)}
+.prq-card.t3 .prq-badge{background:rgba(155,127,250,.1);color:var(--vi)}
+.prq-arr{text-align:center;color:var(--t3);font-size:18px;padding:8px 0;letter-spacing:4px}
+.prq-qm{text-align:center;border:1px solid var(--cy);border-radius:10px;padding:16px 24px;margin:8px 0 26px;background:rgba(0,196,240,.03)}
+.prq-qm-eq{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--cy);margin-bottom:4px}
+.prq-qm-lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--cy)}
+.prq-det{background:var(--s2);border:1px solid var(--bd);border-radius:8px;overflow:hidden;max-height:0;transition:max-height .42s ease,padding .3s ease;padding:0 22px;margin-top:6px}
+.prq-det.open{max-height:800px;padding:20px 22px}
+.prq-det-tier{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-bottom:4px}
+.prq-det-tier.t1{color:var(--am)}.prq-det-tier.t2{color:var(--te)}.prq-det-tier.t3{color:var(--vi)}
+.prq-det-name{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--t1);margin-bottom:14px}
+.prq-det-sub{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--t3);margin:13px 0 5px}
+.prq-det p,.prq-det-why{font-size:14px;color:var(--t2);line-height:1.65;margin-bottom:8px}
+.prq-concept-row{border-bottom:1px solid var(--bd);padding:5px 0;font-size:13px;color:var(--t2)}
+.prq-concept-row:last-child{border-bottom:none}
+@media(max-width:820px){.prq-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.sb{display:none}.cnt{margin-left:0;padding:30px 20px 60px}.hdr-r{display:none}.bgrid{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-l">
+    <span class="hdr-logo">QM COURSE</span>
+    <span class="hdr-sv">|ψ⟩ = <em id="sv">|M0, Mathematical Apparatus⟩</em></span>
+  </div>
+  <div class="hdr-r">
+    <span class="hdr-plbl" id="pgtxt">0 / 10</span>
+    <div class="hdr-trk"><div class="hdr-fill" id="pgfill"></div></div>
+  </div>
+</div>
+
+<div class="lay">
+  <nav class="sb">
+    <div class="sb-ttl">Quantum Mechanics</div>
+    <div id="qnav"></div>
+  </nav>
+
+  <main class="cnt">
+
+<!-- ══════════════════════════════════════════════
+     MODULE P — PREREQUISITES SCHEMA
+══════════════════════════════════════════════ -->
+<section id="mP" class="mod">
+  <div class="mhdr">
+    <div class="mey">Prerequisites · Schema</div>
+    <h1 class="mttl">What You Need Before Module 0</h1>
+    <p class="mdsc">Eight disciplines whose mastery is assumed throughout this course. They are not quantum mechanics — they are the substrate on which it is built. A gap in any of them surfaces as persistent confusion rather than conceptual difficulty. Click any card for the full breakdown.</p>
+  </div>
+
+  <div class="prq-tier-lbl">TIER 1 · FOUNDATION — Must be internalized, not merely recalled</div>
+  <div class="prq-grid">
+    <div class="prq-card t1" onclick="selPrq(0)">
+      <span class="prq-badge">Foundation</span>
+      <div class="prq-cname">Complex Numbers</div>
+      <ul class="prq-pts"><li>Polar form $re^{i\theta}$, Euler's formula</li><li>Conjugate $z^*$, modulus $|z|^2=zz^*$</li><li>Arithmetic in $\mathbb{C}$, phase manipulation</li></ul>
+    </div>
+    <div class="prq-card t1" onclick="selPrq(1)">
+      <span class="prq-badge">Foundation</span>
+      <div class="prq-cname">Calculus</div>
+      <ul class="prq-pts"><li>Partial derivatives, chain rule</li><li>Integrals, integration by parts</li><li>Taylor series, Laplacian $\nabla^2$</li></ul>
+    </div>
+    <div class="prq-card t1" onclick="selPrq(2)">
+      <span class="prq-badge">Foundation</span>
+      <div class="prq-cname">Probability Theory</div>
+      <ul class="prq-pts"><li>Distributions, random variables</li><li>Expectation $\langle X\rangle$, variance $\sigma^2$</li><li>Conditional probability</li></ul>
+    </div>
+  </div>
+
+  <div class="prq-arr">▼ &nbsp; ▼ &nbsp; ▼</div>
+
+  <div class="prq-tier-lbl">TIER 2 · STRUCTURAL MATHEMATICS — The direct language of QM</div>
+  <div class="prq-grid">
+    <div class="prq-card t2" onclick="selPrq(3)">
+      <span class="prq-badge">Deep</span>
+      <div class="prq-cname">Linear Algebra</div>
+      <ul class="prq-pts"><li>Vector spaces over $\mathbb{C}$, inner products</li><li>Eigenvalue equation $A\mathbf{v}=\lambda\mathbf{v}$</li><li>Hermitian &amp; unitary matrices</li></ul>
+    </div>
+    <div class="prq-card t2" onclick="selPrq(4)">
+      <span class="prq-badge">Solid</span>
+      <div class="prq-cname">ODEs &amp; PDEs</div>
+      <ul class="prq-pts"><li>Linear 2nd-order ODEs</li><li>Separation of variables</li><li>Boundary value problems, eigenfunctions</li></ul>
+    </div>
+    <div class="prq-card t2" onclick="selPrq(5)">
+      <span class="prq-badge">Conceptual</span>
+      <div class="prq-cname">Wave Physics</div>
+      <ul class="prq-pts"><li>Traveling &amp; standing waves</li><li>Superposition, interference</li><li>Simple harmonic oscillator</li></ul>
+    </div>
+  </div>
+
+  <div class="prq-arr">▼ &nbsp; ▼ &nbsp; ▼</div>
+
+  <div class="prq-tier-lbl">TIER 3 · ADVANCED PREREQUISITES — Crystallize the classical → quantum bridge</div>
+  <div class="prq-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div class="prq-card t3" onclick="selPrq(6)">
+      <span class="prq-badge">Deep</span>
+      <div class="prq-cname">Fourier Analysis</div>
+      <ul class="prq-pts"><li>Fourier transforms, Parseval theorem</li><li>Dirac delta $\delta(x)=\frac{1}{2\pi}\int e^{ikx}dk$</li><li>Frequency-domain duality, uncertainty</li></ul>
+    </div>
+    <div class="prq-card t3" onclick="selPrq(7)">
+      <span class="prq-badge">Solid</span>
+      <div class="prq-cname">Hamiltonian Mechanics</div>
+      <ul class="prq-pts"><li>$H=T+V$, Hamilton's canonical equations</li><li>Poisson brackets $\{q_i,p_j\}=\delta_{ij}$</li><li>Canonical transformations, phase space</li></ul>
+    </div>
+  </div>
+
+  <div class="prq-arr">▼ &nbsp; ▼ &nbsp; ▼</div>
+
+  <div class="prq-qm">
+    <div class="prq-qm-eq">iℏ ∂|ψ⟩/∂t = Ĥ|ψ⟩ &nbsp;·&nbsp; P(aₙ) = |⟨aₙ|ψ⟩|²</div>
+    <div class="prq-qm-lbl">Quantum Mechanics</div>
+  </div>
+
+  <div id="prq-det" class="prq-det"></div>
+
+  <div class="navbtns"><span></span><button class="narr fwd" onclick="go(0)">Begin: Module 0 — Mathematical Apparatus →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 0 — MATHEMATICAL APPARATUS
+══════════════════════════════════════════════ -->
+<section id="m0" class="mod act">
+  <div class="mhdr">
+    <div class="mey">Module 0 · Prerequisites</div>
+    <h1 class="mttl">Mathematical Apparatus</h1>
+    <p class="mdsc">The language of quantum mechanics is functional analysis over ℂ. Hilbert spaces, Dirac notation, operator algebras, spectral theory, and tensor products are not optional background — they are the syntax of the theory itself.</p>
+  </div>
+
+  <div class="sec" id="s0-1">
+    <h2 class="sttl">Hilbert Space <span class="stag">§0.1</span></h2>
+    <div class="def">
+      <div class="defl">Definition</div>
+      <p>A <strong>Hilbert space</strong> $\mathcal{H}$ is a complete inner product space over $\mathbb{C}$. The inner product $\langle\cdot,\cdot\rangle:\mathcal{H}\times\mathcal{H}\to\mathbb{C}$ satisfies: conjugate symmetry $\langle\phi,\psi\rangle=\overline{\langle\psi,\phi\rangle}$; linearity in the second argument; positive-definiteness $\langle\psi,\psi\rangle\geq0$ with equality iff $|\psi\rangle=0$. <strong>Completeness</strong>: every Cauchy sequence converges within $\mathcal{H}$ — no holes.</p>
+    </div>
+    <p>The induced norm is $\|\psi\|=\sqrt{\langle\psi,\psi\rangle}$. For a spinless particle in 1D the state space is $L^2(\mathbb{R})$ — square-integrable complex functions:</p>
+    <div class="eq"><div class="eql">L²(ℝ) INNER PRODUCT</div>$$\langle\phi|\psi\rangle = \int_{-\infty}^{\infty}\phi^*(x)\,\psi(x)\,dx$$</div>
+    <p>For finite-dimensional systems: $\mathcal{H}=\mathbb{C}^n$ with $\langle u,v\rangle=\sum_i\bar{u}_iv_i$. A qubit lives in $\mathbb{C}^2$; an $n$-qubit register in $(\mathbb{C}^2)^{\otimes n}\cong\mathbb{C}^{2^n}$. Physical states are rays: $|\psi\rangle$ and $e^{i\theta}|\psi\rangle$ represent the same state.</p>
+  </div>
+
+  <div class="sec" id="s0-2">
+    <h2 class="sttl">Dirac Notation <span class="stag">§0.2</span></h2>
+    <p>Dirac's bra-ket notation makes the dual-space structure explicit and implies correct algebraic operations automatically.</p>
+    <div class="def">
+      <div class="defl">Bra-Ket Dictionary</div>
+      <p><strong>Ket</strong> $|\psi\rangle\in\mathcal{H}$ — state vector (column vector in finite dim)</p>
+      <p><strong>Bra</strong> $\langle\psi|\in\mathcal{H}^*$ — dual vector; $\langle\psi|=(|\psi\rangle)^\dagger$ (conjugate transpose)</p>
+      <p><strong>Bracket</strong> $\langle\phi|\psi\rangle\in\mathbb{C}$ — inner product (overlap amplitude)</p>
+      <p><strong>Outer product</strong> $|\psi\rangle\langle\phi|:\mathcal{H}\to\mathcal{H}$ — rank-1 operator</p>
+    </div>
+    <p>An orthonormal basis $\{|n\rangle\}$ satisfies $\langle m|n\rangle=\delta_{mn}$ and the <strong>completeness relation</strong> (resolution of the identity):</p>
+    <div class="kq">$$\sum_n|n\rangle\langle n|=\hat{\mathbf{1}} \qquad \text{(discrete)}\qquad \int|x\rangle\langle x|\,dx=\hat{\mathbf{1}} \qquad \text{(continuous)}$$</div>
+    <p>Inserting $\hat{\mathbf{1}}$ anywhere yields basis expansions. Any state $|\psi\rangle=\sum_nc_n|n\rangle$ where $c_n=\langle n|\psi\rangle$ are probability amplitudes and $\sum_n|c_n|^2=1$ (normalization).</p>
+  </div>
+
+  <div class="sec" id="s0-3">
+    <h2 class="sttl">Operators <span class="stag">§0.3</span></h2>
+    <div class="def">
+      <div class="defl">Hermitian (Self-Adjoint) Operator</div>
+      <p>$\hat{A}^\dagger=\hat{A}$, where the adjoint is defined by $\langle\phi|\hat{A}^\dagger|\psi\rangle=\langle\psi|\hat{A}|\phi\rangle^*$. Consequences: <strong>real eigenvalues</strong> ($\hat{A}|a\rangle=a|a\rangle$, $a\in\mathbb{R}$) and <strong>orthogonal eigenstates</strong> ($\langle a|a'\rangle=\delta_{aa'}$). These represent physical observables.</p>
+    </div>
+    <div class="def">
+      <div class="defl">Unitary Operator</div>
+      <p>$\hat{U}^\dagger\hat{U}=\hat{U}\hat{U}^\dagger=\hat{\mathbf{1}}$, so $\hat{U}^{-1}=\hat{U}^\dagger$. Unitary operators preserve inner products $\langle\hat{U}\phi|\hat{U}\psi\rangle=\langle\phi|\psi\rangle$. They represent symmetries and time evolution. Every unitary is $\hat{U}=e^{i\hat{G}}$ for some Hermitian generator $\hat{G}$.</p>
+    </div>
+    <p>The <strong>commutator</strong> $[\hat{A},\hat{B}]=\hat{A}\hat{B}-\hat{B}\hat{A}$ measures failure of simultaneous diagonalization. Two observables are simultaneously measurable iff $[\hat{A},\hat{B}]=0$. The canonical commutation relation — the heart of QM:</p>
+    <div class="kq">$$[\hat{x},\hat{p}]=i\hbar\,\hat{\mathbf{1}}$$<p style="margin-top:8px;font-size:13px;color:var(--t3)">Position representation: $\hat{x}\to x\cdot$, $\hat{p}\to-i\hbar\partial_x$. The Robertson inequality follows: $\Delta A\cdot\Delta B\geq\frac{1}{2}|\langle[\hat{A},\hat{B}]\rangle|$. For $\hat{x},\hat{p}$: $\Delta x\cdot\Delta p\geq\hbar/2$.</p></div>
+  </div>
+
+  <div class="sec" id="s0-4">
+    <h2 class="sttl">Spectral Theorem <span class="stag">§0.4</span></h2>
+    <p>Every self-adjoint operator on a Hilbert space admits a spectral decomposition:</p>
+    <div class="kq">$$\hat{A}=\sum_n a_n|a_n\rangle\langle a_n|\quad\text{(discrete)}\qquad\hat{A}=\int a\,|a\rangle\langle a|\,da\quad\text{(continuous)}$$</div>
+    <p>Functions of operators are defined spectrally: $f(\hat{A})=\sum_nf(a_n)|a_n\rangle\langle a_n|$. The time evolution operator $e^{-i\hat{H}t/\hbar}$ is constructed exactly this way — exponentiate the energy eigenvalues.</p>
+    <div class="note"><div class="notel">Why It Matters</div><p>Measuring observable $\hat{A}$ always returns one of its eigenvalues $a_n$ with probability $|\langle a_n|\psi\rangle|^2$. The spectral theorem is the mathematical guarantee that makes the Born rule internally consistent: probabilities sum to 1 because the eigenprojectors resolve the identity.</p></div>
+  </div>
+
+  <div class="sec" id="s0-5">
+    <h2 class="sttl">Tensor Products <span class="stag">§0.5</span></h2>
+    <div class="kq">$$\mathcal{H}_{AB}=\mathcal{H}_A\otimes\mathcal{H}_B,\qquad\dim\mathcal{H}_{AB}=\dim\mathcal{H}_A\cdot\dim\mathcal{H}_B$$</div>
+    <p>General bipartite state: $|\Psi\rangle_{AB}=\sum_{i,j}c_{ij}|i\rangle_A\otimes|j\rangle_B$. <strong>Separable</strong> iff the coefficient matrix $C_{ij}=c_{ij}$ has rank 1 (i.e., $c_{ij}=\alpha_i\beta_j$): state is $|\alpha\rangle_A\otimes|\beta\rangle_B$. <strong>Entangled</strong> if rank $>1$. For $n$ qubits, $\dim\mathcal{H}=2^n$ — this exponential growth is simultaneously the source of quantum speedup and the reason classical simulation is hard.</p>
+
+    <div class="qz">
+      <div class="qzhdr">Self-Check — Module 0</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Prove that Hermitian operators have real eigenvalues.</span><span class="qqc">▼</span></div><div class="qqa"><p>Let $\hat{A}|\psi\rangle=\lambda|\psi\rangle$ with $\|\psi\|=1$. Then $\lambda=\langle\psi|\hat{A}|\psi\rangle$. Since $\hat{A}^\dagger=\hat{A}$: $\langle\psi|\hat{A}|\psi\rangle=\langle\hat{A}\psi|\psi\rangle=(\lambda^*\langle\psi|\psi\rangle)=\lambda^*$. Therefore $\lambda=\lambda^*\Rightarrow\lambda\in\mathbb{R}$. $\blacksquare$</p></div></div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Show that $[\hat{x},\hat{p}]=i\hbar$ implies $\Delta x\cdot\Delta p\geq\hbar/2$ via the Robertson inequality.</span><span class="qqc">▼</span></div><div class="qqa"><p>Robertson: $\Delta A\cdot\Delta B\geq\frac{1}{2}|\langle[\hat{A},\hat{B}]\rangle|$. For $\hat{A}=\hat{x}$, $\hat{B}=\hat{p}$: $\langle[\hat{x},\hat{p}]\rangle=\langle i\hbar\hat{\mathbf{1}}\rangle=i\hbar$. Hence $\Delta x\cdot\Delta p\geq\frac{1}{2}|i\hbar|=\frac{\hbar}{2}$. Robertson itself follows from Cauchy-Schwarz applied to vectors $\delta\hat{A}|\psi\rangle$ and $\delta\hat{B}|\psi\rangle$ where $\delta\hat{A}=\hat{A}-\langle\hat{A}\rangle$.</p></div></div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Is the state $|\psi\rangle=\frac{1}{\sqrt{2}}|00\rangle+\frac{1}{\sqrt{2}}|11\rangle$ separable?</span><span class="qqc">▼</span></div><div class="qqa"><p>No. The coefficient matrix is $C=\frac{1}{\sqrt{2}}\begin{pmatrix}1&0\\0&1\end{pmatrix}=\frac{1}{\sqrt{2}}I$, which has rank 2. Therefore entangled. (It is the Bell state $|\Phi^+\rangle$.)</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><span></span><button class="narr fwd" onclick="go(1)">Module 1: Postulates →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 1 — POSTULATES
+══════════════════════════════════════════════ -->
+<section id="m1" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 1</div>
+    <h1 class="mttl">The Postulates of Quantum Mechanics</h1>
+    <p class="mdsc">Five axioms that define the entire structure. They are not intuitive — they are empirically validated constraints on the mathematical description of nature. Everything derivable in QM derives from these.</p>
+  </div>
+
+  <div class="sec" id="s1-1">
+    <h2 class="sttl">The Five Postulates <span class="stag">§1.1</span></h2>
+    <div class="post"><div class="postn">Postulate I</div><div class="postname">State Space</div>
+      <p>Every isolated physical system is associated with a complex Hilbert space $\mathcal{H}$. At any instant, the complete state is a unit ray $|\psi\rangle\in\mathcal{H}$, $\langle\psi|\psi\rangle=1$, defined up to global phase $e^{i\theta}$.</p>
+    </div>
+    <div class="post"><div class="postn">Postulate II</div><div class="postname">Observables</div>
+      <p>Every physical observable $A$ corresponds to a self-adjoint operator $\hat{A}=\hat{A}^\dagger$ on $\mathcal{H}$. The only possible measurement outcomes are the eigenvalues $\{a_n\}\subset\mathbb{R}$.</p>
+    </div>
+    <div class="post"><div class="postn">Postulate III</div><div class="postname">Born Rule</div>
+      <div class="kq" style="margin-top:10px;margin-bottom:0">$$P(a_n)=|\langle a_n|\psi\rangle|^2\qquad(\text{discrete})\qquad dP=|\langle a|\psi\rangle|^2\,da\qquad(\text{continuous})$$</div>
+      <p style="margin-top:8px;">Probabilities are squares of amplitudes. Completeness ensures $\sum_nP(a_n)=\langle\psi|\hat{\mathbf{1}}|\psi\rangle=1$.</p>
+    </div>
+    <div class="post"><div class="postn">Postulate IV</div><div class="postname">Collapse / Projection</div>
+      <p>Immediately after measuring $\hat{A}$ and obtaining $a_n$, the state collapses to the normalized projection onto the eigenspace:</p>
+      <div class="eq" style="margin-top:10px;margin-bottom:0">$$|\psi\rangle\;\xrightarrow{\text{measure }a_n}\;\frac{\hat{P}_n|\psi\rangle}{\|\hat{P}_n|\psi\rangle\|},\qquad\hat{P}_n=|a_n\rangle\langle a_n|\quad\text{(non-degenerate)}$$</div>
+    </div>
+    <div class="post"><div class="postn">Postulate V</div><div class="postname">Time Evolution (Schrödinger Equation)</div>
+      <div class="kq" style="margin-top:10px;margin-bottom:0">$$i\hbar\frac{\partial}{\partial t}|\psi(t)\rangle=\hat{H}|\psi(t)\rangle$$
+      <p style="margin-top:8px;font-size:13px;color:var(--t3)">$\hat{H}$ is the Hamiltonian (total energy operator). Formal solution: $|\psi(t)\rangle=\hat{U}(t)|\psi(0)\rangle$, $\hat{U}(t)=e^{-i\hat{H}t/\hbar}$ (unitary). Evolution is deterministic and reversible between measurements.</p></div>
+    </div>
+  </div>
+
+  <div class="sec" id="s1-2">
+    <h2 class="sttl">Expectation Values &amp; the Measurement Problem <span class="stag">§1.2</span></h2>
+    <div class="eq"><div class="eql">EXPECTATION VALUE</div>$$\langle\hat{A}\rangle_\psi=\langle\psi|\hat{A}|\psi\rangle=\sum_n a_n|\langle a_n|\psi\rangle|^2$$</div>
+    <p>Canonical quantization connects QM to classical mechanics: Poisson brackets become commutators:</p>
+    <div class="eq"><div class="eql">CANONICAL QUANTIZATION</div>$$\{f,g\}_\text{PB}\;\longrightarrow\;\frac{1}{i\hbar}[\hat{f},\hat{g}]$$</div>
+    <div class="note"><div class="notel">The Measurement Problem</div><p>Postulate V says evolution is always unitary — reversible and linear. Postulate IV says measurement is non-unitary — irreversible and probabilistic. These two regimes are described by different mathematics but no criterion in the postulates specifies when one applies versus the other. This is the unsolved measurement problem. Decoherence (Module 7) explains <em>why</em> we observe classical outcomes without resolving <em>which</em> outcome occurs.</p></div>
+
+    <div class="qz">
+      <div class="qzhdr">Self-Check — Module 1</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">A qubit is in state $|\psi\rangle=\frac{1}{\sqrt{3}}|0\rangle+\sqrt{\frac{2}{3}}|1\rangle$. What is $P(\text{measure }|0\rangle)$? After measuring and getting $|0\rangle$, what is the state?</span><span class="qqc">▼</span></div><div class="qqa"><p>$P(0)=|\langle 0|\psi\rangle|^2=\left|\frac{1}{\sqrt{3}}\right|^2=\frac{1}{3}$. Check: $P(1)=\frac{2}{3}$, total $=1$. After collapse to $|0\rangle$: a subsequent measurement of the same observable yields $|0\rangle$ with certainty — the state is now eigenstate $|0\rangle$. Repeated measurements after collapse are deterministic.</p></div></div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Why must observables be self-adjoint rather than merely Hermitian? (Infinite-dimensional subtlety.)</span><span class="qqc">▼</span></div><div class="qqa"><p>In finite dimensions, Hermitian $\Leftrightarrow$ self-adjoint. In infinite dimensions, an operator can be Hermitian (symmetric) on its domain without being its own adjoint — the domains differ. The spectral theorem requires true self-adjointness to guarantee a complete orthonormal basis of eigenstates and real eigenvalues everywhere. Example: $\hat{p}=-i\hbar\partial_x$ on $[0,L]$ with different boundary conditions gives different self-adjoint extensions with different spectra — each corresponds to a physically distinct observable.</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(0)">← Module 0: Math</button><button class="narr fwd" onclick="go(2)">Module 2: Wave Mechanics →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 2 — WAVE MECHANICS
+══════════════════════════════════════════════ -->
+<section id="m2" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 2</div>
+    <h1 class="mttl">Wave Mechanics</h1>
+    <p class="mdsc">The position representation of abstract QM. Born's interpretation, the probability current, and the Heisenberg uncertainty principle derived rigorously — not as phenomenology but as theorems of the operator formalism.</p>
+  </div>
+
+  <div class="sec" id="s2-1">
+    <h2 class="sttl">Position &amp; Momentum Representations <span class="stag">§2.1</span></h2>
+    <p>The wavefunction is simply the state vector projected onto the position eigenbasis $\{|x\rangle\}$ where $\hat{x}|x\rangle=x|x\rangle$:</p>
+    <div class="kq">$$\psi(x)\equiv\langle x|\psi\rangle$$</div>
+    <p>The momentum operator in position representation: $\hat{p}=-i\hbar\partial_x$. This follows from imposing $[\hat{x},\hat{p}]=i\hbar$. The momentum eigenstates are plane waves:</p>
+    <div class="eq"><div class="eql">MOMENTUM EIGENSTATES IN POSITION REP</div>$$\langle x|p\rangle=\frac{1}{\sqrt{2\pi\hbar}}e^{ipx/\hbar}$$</div>
+    <p>The momentum-space wavefunction $\tilde{\psi}(p)=\langle p|\psi\rangle$ is the Fourier transform of $\psi(x)$ — inserting $\hat{\mathbf{1}}=\int|x\rangle\langle x|\,dx$ and using the above. The Fourier relationship between position and momentum space is the operational origin of the uncertainty principle.</p>
+  </div>
+
+  <div class="sec" id="s2-2">
+    <h2 class="sttl">Born Rule &amp; Probability Current <span class="stag">§2.2</span></h2>
+    <div class="kq">$$dP=|\psi(x,t)|^2\,dx\equiv\rho(x,t)\,dx$$</div>
+    <p>Normalization is preserved by unitary time evolution. Define the probability current density:</p>
+    <div class="eq"><div class="eql">PROBABILITY CURRENT</div>$$\mathbf{j}=\frac{\hbar}{2mi}\left(\psi^*\nabla\psi-\psi\nabla\psi^*\right)=\frac{1}{m}\operatorname{Re}[\psi^*\hat{\mathbf{p}}\psi]$$</div>
+    <p>The continuity equation $\partial_t\rho+\nabla\cdot\mathbf{j}=0$ encodes global probability conservation — exact analogue of charge conservation in electrodynamics. The <strong>Ehrenfest theorem</strong> connects expectation values to classical equations of motion:</p>
+    <div class="eq"><div class="eql">EHRENFEST THEOREM</div>$$\frac{d\langle\hat{x}\rangle}{dt}=\frac{\langle\hat{p}\rangle}{m},\qquad\frac{d\langle\hat{p}\rangle}{dt}=-\left\langle\frac{\partial V}{\partial x}\right\rangle$$</div>
+    <p>QM reduces to classical mechanics at the level of expectation values, up to replacing $\frac{\partial V}{\partial x}(\langle x\rangle)$ with $\langle\frac{\partial V}{\partial x}\rangle$ — they agree when the wavepacket is narrow relative to the scale over which $V$ varies.</p>
+  </div>
+
+  <div class="sec" id="s2-3">
+    <h2 class="sttl">Heisenberg Uncertainty Principle <span class="stag">§2.3</span></h2>
+    <p>This is not a statement about measurement disturbance. It is a statement about <em>state preparation</em> — no state can have simultaneously sharp position and momentum. From $[\hat{x},\hat{p}]=i\hbar$ and the Robertson inequality:</p>
+    <div class="kq">$$\Delta x\cdot\Delta p\geq\frac{\hbar}{2}$$<p style="margin-top:8px;font-size:13px;color:var(--t3)">where $\Delta x=\sqrt{\langle\hat{x}^2\rangle-\langle\hat{x}\rangle^2}$, $\Delta p=\sqrt{\langle\hat{p}^2\rangle-\langle\hat{p}\rangle^2}$. Equality holds for coherent states (Gaussian wavepackets): $\psi(x)\propto\exp\left(-\frac{(x-x_0)^2}{4\sigma^2}+\frac{ip_0x}{\hbar}\right)$ with $\Delta x=\sigma$, $\Delta p=\hbar/(2\sigma)$.</p></div>
+    <div class="note"><div class="notel">Physical Origin</div><p>In Fourier analysis, a function cannot be simultaneously sharply localized in both $x$ and $k$ domains: $\Delta x\cdot\Delta k\geq\frac{1}{2}$. Since $p=\hbar k$, this directly gives the UP. The uncertainty is a property of waves, not particles. The "particle disturbed by measurement" narrative (Heisenberg's microscope) is historically important but imprecise — the Robertson bound holds even for simultaneous measurements that don't disturb.</p></div>
+
+    <div class="qz">
+      <div class="qzhdr">Self-Check — Module 2</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">A particle is in a Gaussian state with $\Delta x=1\text{ nm}$. What is the minimum possible $\Delta p$?</span><span class="qqc">▼</span></div><div class="qqa"><p>$\Delta p\geq\frac{\hbar}{2\Delta x}=\frac{1.055\times10^{-34}}{2\times10^{-9}}\approx5.3\times10^{-26}\text{ kg·m/s}$. For an electron ($m=9.1\times10^{-31}$ kg): $\Delta v\geq\frac{\Delta p}{m}\approx58\text{ m/s}$. Confinement to 1 nm implies velocity uncertainty of ~58 m/s — the quantum pressure underlying atomic stability.</p></div></div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">What does the Ehrenfest theorem tell us about when classical mechanics is a valid approximation?</span><span class="qqc">▼</span></div><div class="qqa"><p>Classical mechanics is valid when $\langle\partial V/\partial x\rangle\approx(\partial V/\partial x)(\langle x\rangle)$, i.e., when $V$ is approximately linear over the spread $\Delta x$ of the wavepacket. This requires $\Delta x\ll$ the scale of variation of $V$. For macroscopic objects with $\Delta x\to0$ relative to the system size, classical behavior emerges. Quantum effects dominate when confinement forces $\Delta x$ to be comparable to the potential's characteristic length scale.</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(1)">← Module 1: Postulates</button><button class="narr fwd" onclick="go(3)">Module 3: Schrödinger Eq. →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 3 — SCHRÖDINGER EQUATION
+══════════════════════════════════════════════ -->
+<section id="m3" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 3</div>
+    <h1 class="mttl">The Schrödinger Equation</h1>
+    <p class="mdsc">The fundamental dynamical equation in position representation. Stationary states, the infinite square well, and the quantum harmonic oscillator — the canonical soluble systems whose algebraic structure underlies all of quantum field theory.</p>
+  </div>
+
+  <div class="sec" id="s3-1">
+    <h2 class="sttl">Time-Dependent Schrödinger Equation <span class="stag">§3.1</span></h2>
+    <p>For a particle of mass $m$ in potential $V(x,t)$, the Hamiltonian is $\hat{H}=\hat{T}+\hat{V}=-\frac{\hbar^2}{2m}\nabla^2+V$:</p>
+    <div class="kq">$$i\hbar\frac{\partial\psi}{\partial t}=\left[-\frac{\hbar^2}{2m}\frac{\partial^2}{\partial x^2}+V(x,t)\right]\psi$$</div>
+    <p>This is a linear PDE over $\mathbb{C}$ — superposition holds exactly. In 3D: $\hat{T}=-\frac{\hbar^2}{2m}\nabla^2$ with the Laplacian $\nabla^2=\partial_x^2+\partial_y^2+\partial_z^2$.</p>
+  </div>
+
+  <div class="sec" id="s3-2">
+    <h2 class="sttl">Time-Independent Schrödinger Equation &amp; Stationary States <span class="stag">§3.2</span></h2>
+    <p>For time-independent $V(x)$: separation of variables $\psi(x,t)=\phi(x)T(t)$ gives $T(t)=e^{-iEt/\hbar}$ and the eigenvalue problem:</p>
+    <div class="kq">$$\hat{H}\phi(x)=E\phi(x)\qquad\Longleftrightarrow\qquad\left[-\frac{\hbar^2}{2m}\frac{d^2}{dx^2}+V(x)\right]\phi(x)=E\phi(x)$$</div>
+    <p>Solutions $\phi_n(x)$ are the <strong>stationary states</strong>: $|\phi_n(x,t)|^2=|\phi_n(x)|^2$ is time-independent. The general solution is a superposition:</p>
+    <div class="eq"><div class="eql">GENERAL SOLUTION</div>$$\psi(x,t)=\sum_nc_n\phi_n(x)e^{-iE_nt/\hbar},\qquad c_n=\langle\phi_n|\psi(x,0)\rangle$$</div>
+  </div>
+
+  <div class="sec" id="s3-3">
+    <h2 class="sttl">Particle in an Infinite Square Well <span class="stag">§3.3</span></h2>
+    <p>$V=0$ for $0\leq x\leq L$, $V=\infty$ outside. Boundary conditions $\phi(0)=\phi(L)=0$ quantize energy:</p>
+    <div class="kq">$$E_n=\frac{n^2\pi^2\hbar^2}{2mL^2},\qquad\phi_n(x)=\sqrt{\frac{2}{L}}\sin\frac{n\pi x}{L},\qquad n=1,2,3,\ldots$$</div>
+    <p>Key features: (1) energy is quantized — only discrete values; (2) <strong>zero-point energy</strong> $E_1>0$ — the particle cannot be at rest (Heisenberg: confinement to $L$ forces $\Delta p\geq\hbar/2L$, hence kinetic energy $\geq\hbar^2/8mL^2$); (3) $E_n\propto n^2$ — quadratic spacing; (4) the $n$-th state has exactly $n-1$ nodes.</p>
+  </div>
+
+  <!-- Interactive: Particle in Box -->
+  <div class="ix">
+    <div class="ixttl">Particle in a Box — Interactive</div>
+    <div class="ixdsc">Adjust quantum number n. Toggle between wavefunction ψₙ(x) and probability density |ψₙ|².</div>
+    <canvas id="pib" width="640" height="210"></canvas>
+    <div class="ctrl">
+      <span class="cll">n =</span>
+      <input type="range" id="pibn" min="1" max="7" value="1" step="1" oninput="dpib()">
+      <span class="cv" id="pibnv">1</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-size:12px;color:var(--t3);margin-left:10px">E =</span>
+      <span class="cv" id="pibev">1·E₁</span>
+      <button class="btn" id="pibbtn" onclick="togglePIB()" style="margin-left:6px">Show |ψ|²</button>
+    </div>
+  </div>
+
+  <div class="sec" id="s3-4">
+    <h2 class="sttl">Quantum Harmonic Oscillator <span class="stag">§3.4</span></h2>
+    <p>$V=\frac{1}{2}m\omega^2x^2$. The energy spectrum and algebraic ladder operator method:</p>
+    <div class="kq">$$E_n=\hbar\omega\left(n+\frac{1}{2}\right),\qquad n=0,1,2,\ldots$$</div>
+    <div class="eq"><div class="eql">LADDER OPERATORS</div>$$\hat{a}=\sqrt{\frac{m\omega}{2\hbar}}\left(\hat{x}+\frac{i\hat{p}}{m\omega}\right),\quad\hat{a}^\dagger=\sqrt{\frac{m\omega}{2\hbar}}\left(\hat{x}-\frac{i\hat{p}}{m\omega}\right)$$$$[\hat{a},\hat{a}^\dagger]=1,\quad\hat{H}=\hbar\omega\!\left(\hat{a}^\dagger\hat{a}+\tfrac{1}{2}\right)$$$$\hat{a}|n\rangle=\sqrt{n}\,|n-1\rangle,\quad\hat{a}^\dagger|n\rangle=\sqrt{n+1}\,|n+1\rangle$$</div>
+    <p>Ground state: $\hat{a}|0\rangle=0$ gives the Gaussian $\phi_0(x)=\left(\frac{m\omega}{\pi\hbar}\right)^{1/4}e^{-m\omega x^2/2\hbar}$. Higher states: $|n\rangle=\frac{(\hat{a}^\dagger)^n}{\sqrt{n!}}|0\rangle$. The QHO is universal: every potential near its minimum is locally harmonic, and the ladder algebra reappears in quantum field theory as particle creation/annihilation operators.</p>
+
+    <div class="qz">
+      <div class="qzhdr">Self-Check — Module 3</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Halving the well length $L$ changes $E_1$ by what factor?</span><span class="qqc">▼</span></div><div class="qqa"><p>$E_n=n^2\pi^2\hbar^2/(2mL^2)$. Replacing $L\to L/2$: $E_1\to\pi^2\hbar^2/(2m(L/2)^2)=4\pi^2\hbar^2/(2mL^2)=4E_1$. Quadruples. Physical reason: tighter confinement forces larger momentum spread via $\Delta p\geq\pi\hbar/L$, more kinetic energy.</p></div></div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Verify $[\hat{a},\hat{a}^\dagger]=1$ from $[\hat{x},\hat{p}]=i\hbar$.</span><span class="qqc">▼</span></div><div class="qqa"><p>$[\hat{a},\hat{a}^\dagger]=\frac{m\omega}{2\hbar}\left[\hat{x}+\frac{i\hat{p}}{m\omega},\hat{x}-\frac{i\hat{p}}{m\omega}\right]=\frac{m\omega}{2\hbar}\left(-\frac{i}{m\omega}[\hat{x},\hat{p}]+\frac{i}{m\omega}[\hat{p},\hat{x}]\right)$. Since $[\hat{x},\hat{p}]=-[\hat{p},\hat{x}]=i\hbar$: $=\frac{m\omega}{2\hbar}\cdot\frac{2}{m\omega}\hbar=1$. $\blacksquare$</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(2)">← Module 2: Wave Mechanics</button><button class="narr fwd" onclick="go(4)">Module 4: Angular Momentum →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 4 — ANGULAR MOMENTUM & SPIN
+══════════════════════════════════════════════ -->
+<section id="m4" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 4</div>
+    <h1 class="mttl">Angular Momentum &amp; Spin</h1>
+    <p class="mdsc">The angular momentum algebra admits half-integer representations with no classical analogue — spin. A spin-½ system is the simplest non-trivial quantum system, the physical qubit, and the Bloch sphere is its complete geometric picture.</p>
+  </div>
+
+  <div class="sec" id="s4-1">
+    <h2 class="sttl">Angular Momentum Algebra <span class="stag">§4.1</span></h2>
+    <p>Canonical quantization of $\mathbf{L}=\mathbf{r}\times\mathbf{p}$ gives the algebra:</p>
+    <div class="kq">$$[L_x,L_y]=i\hbar L_z,\quad[L_y,L_z]=i\hbar L_x,\quad[L_z,L_x]=i\hbar L_y\qquad\text{(cyclic)}$$$$[\mathbf{L}^2,L_i]=0\quad\text{for }i=x,y,z$$</div>
+    <p>$\mathbf{L}^2$ and $L_z$ commute, so they have simultaneous eigenstates $|l,m\rangle$:</p>
+    <div class="eq"><div class="eql">EIGENVALUES</div>$$\mathbf{L}^2|l,m\rangle=\hbar^2l(l+1)|l,m\rangle,\quad l=0,1,2,\ldots$$$$L_z|l,m\rangle=\hbar m|l,m\rangle,\quad m=-l,-l+1,\ldots,+l$$</div>
+    <p>Ladder operators $L_\pm=L_x\pm iL_y$ raise/lower $m$ by 1. In position space, eigenfunctions are <strong>spherical harmonics</strong> $Y_l^m(\theta,\phi)=\langle\theta,\phi|l,m\rangle$ — complete orthonormal basis on $S^2$. Hydrogen atom wavefunctions $\psi_{nlm}$ factor as $R_{nl}(r)\cdot Y_l^m(\theta,\phi)$.</p>
+  </div>
+
+  <div class="sec" id="s4-2">
+    <h2 class="sttl">Spin &amp; Pauli Matrices <span class="stag">§4.2</span></h2>
+    <p>The general angular momentum algebra (replace $L_i\to J_i$) allows half-integer $j=0,\frac{1}{2},1,\frac{3}{2},\ldots$. <strong>Spin</strong> is intrinsic angular momentum with no classical analogue: the spin-½ particle has $j=\frac{1}{2}$, $m=\pm\frac{1}{2}$, and lives in $\mathcal{H}=\mathbb{C}^2$.</p>
+    <p>Spin operators: $\hat{S}_i=\frac{\hbar}{2}\sigma_i$ where the <strong>Pauli matrices</strong> are:</p>
+    <div class="kq">$$\sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad\sigma_y=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad\sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$$</div>
+    <p>Properties: $\sigma_i^2=\mathbb{1}$; $\sigma_i\sigma_j=\delta_{ij}\mathbb{1}+i\varepsilon_{ijk}\sigma_k$; $\operatorname{Tr}(\sigma_i)=0$; $\det(\sigma_i)=-1$. Any $2\times2$ Hermitian matrix: $H=a_0\mathbb{1}+\mathbf{a}\cdot\boldsymbol{\sigma}$. The spin-up/down eigenstates of $\sigma_z$: $|0\rangle=|\uparrow\rangle=\binom{1}{0}$, $|1\rangle=|\downarrow\rangle=\binom{0}{1}$.</p>
+  </div>
+
+  <div class="sec" id="s4-3">
+    <h2 class="sttl">Bloch Sphere <span class="stag">§4.3</span></h2>
+    <p>The most general single-qubit pure state (up to global phase):</p>
+    <div class="kq">$$|\psi\rangle=\cos\frac{\theta}{2}|0\rangle+e^{i\phi}\sin\frac{\theta}{2}|1\rangle,\qquad\theta\in[0,\pi],\;\phi\in[0,2\pi)$$</div>
+    <p>This maps states bijectively onto points of the unit sphere $S^2\subset\mathbb{R}^3$ — the <strong>Bloch sphere</strong>. The Bloch vector $\mathbf{n}=(\sin\theta\cos\phi,\sin\theta\sin\phi,\cos\theta)$ satisfies $|\mathbf{n}|=1$ for pure states; $|\mathbf{n}|<1$ for mixed states (density matrix $\rho=\frac{1}{2}(\mathbf{1}+\mathbf{n}\cdot\boldsymbol{\sigma})$). Single-qubit unitaries are rotations of the Bloch sphere.</p>
+  </div>
+
+  <!-- Interactive: Bloch Sphere -->
+  <div class="ix">
+    <div class="ixttl">Bloch Sphere — Interactive</div>
+    <div class="ixdsc">Adjust θ (polar) and φ (azimuthal) to explore the full single-qubit state space. North pole = |0⟩, south = |1⟩, equator = equal superpositions.</div>
+    <div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap">
+      <canvas id="bloch" width="260" height="260"></canvas>
+      <div style="flex:1;min-width:180px">
+        <div class="ctrl" style="margin-top:0;margin-bottom:13px">
+          <span class="cll">θ =</span>
+          <input type="range" id="bth" min="0" max="3.14159" value="0.8" step="0.01" oninput="dbloch()">
+          <span class="cv" id="bthv">0.80</span>
+        </div>
+        <div class="ctrl" style="margin-bottom:13px">
+          <span class="cll">φ =</span>
+          <input type="range" id="bph" min="0" max="6.28318" value="0.5" step="0.01" oninput="dbloch()">
+          <span class="cv" id="bphv">0.50</span>
+        </div>
+        <div style="background:var(--s3);border-radius:6px;padding:13px;margin-bottom:9px">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.14em;color:var(--t3);margin-bottom:7px">STATE VECTOR</div>
+          <div id="bstate" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cy);line-height:1.9"></div>
+        </div>
+        <div style="background:var(--s3);border-radius:6px;padding:13px">
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.14em;color:var(--t3);margin-bottom:7px">MEASUREMENT PROBS</div>
+          <div id="bprob" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--te);line-height:1.9"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qz">
+    <div class="qzhdr">Self-Check — Module 4</div>
+    <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">The eigenstates of σ_x are |±⟩. Express them in terms of |0⟩ and |1⟩ and locate them on the Bloch sphere.</span><span class="qqc">▼</span></div><div class="qqa"><p>Solving $\sigma_x|+\rangle=+|+\rangle$: from $\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}a\\b\end{pmatrix}=\begin{pmatrix}a\\b\end{pmatrix}$, get $a=b$. So $|+\rangle=\frac{1}{\sqrt{2}}(|0\rangle+|1\rangle)$. Similarly $|-\rangle=\frac{1}{\sqrt{2}}(|0\rangle-|1\rangle)$. On the Bloch sphere: $|+\rangle$ is $\theta=\pi/2, \phi=0$ (the $+x$ pole); $|-\rangle$ is $\theta=\pi/2, \phi=\pi$ (the $-x$ pole). They are antipodal, as all mutually unbiased eigenstates must be.</p></div></div>
+    <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Show that $e^{i\alpha\hat{n}\cdot\boldsymbol{\sigma}/2}=\cos(\alpha/2)\mathbb{1}+i\sin(\alpha/2)(\hat{n}\cdot\boldsymbol{\sigma})$, the rotation formula for a qubit.</span><span class="qqc">▼</span></div><div class="qqa"><p>Since $(\hat{n}\cdot\boldsymbol{\sigma})^2=\mathbb{1}$ (verify: $(\hat{n}\cdot\boldsymbol{\sigma})^2=n_in_j\sigma_i\sigma_j=n_in_j(\delta_{ij}\mathbb{1}+i\varepsilon_{ijk}\sigma_k)=\mathbb{1}$), we expand the exponential in Taylor series and separate even/odd powers: $e^{i\alpha(\hat{n}\cdot\boldsymbol{\sigma})/2}=\sum_{k\text{ even}}\frac{(i\alpha/2)^k}{k!}\mathbb{1}+\sum_{k\text{ odd}}\frac{(i\alpha/2)^k}{k!}(\hat{n}\cdot\boldsymbol{\sigma})=\cos(\alpha/2)\mathbb{1}+i\sin(\alpha/2)(\hat{n}\cdot\boldsymbol{\sigma})$. This is a rotation by angle $\alpha$ about axis $\hat{n}$ on the Bloch sphere. $\blacksquare$</p></div></div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(3)">← Module 3: Schrödinger Eq.</button><button class="narr fwd" onclick="go(5)">Module 5: Quantum Dynamics →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 5 — QUANTUM DYNAMICS
+══════════════════════════════════════════════ -->
+<section id="m5" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 5</div>
+    <h1 class="mttl">Quantum Dynamics</h1>
+    <p class="mdsc">Three equivalent pictures of quantum evolution — Schrödinger, Heisenberg, Interaction — and Feynman's path integral. The choice of picture is computational, not physical. All predictions are picture-independent.</p>
+  </div>
+
+  <div class="sec" id="s5-1">
+    <h2 class="sttl">Three Pictures of Quantum Mechanics <span class="stag">§5.1</span></h2>
+    <div class="def"><div class="defl">Schrödinger Picture</div><p>States $|\psi(t)\rangle_S=\hat{U}(t)|\psi(0)\rangle$ evolve; operators $\hat{A}_S$ are fixed. Time evolution operator: $\hat{U}(t)=e^{-i\hat{H}t/\hbar}$. The Schrödinger equation governs the kets.</p></div>
+    <div class="def"><div class="defl">Heisenberg Picture</div><p>States are fixed $|\psi\rangle_H=|\psi(0)\rangle$; operators evolve via:</p>
+      <div class="kq" style="margin-top:8px;margin-bottom:0">$$\frac{d\hat{A}_H}{dt}=\frac{i}{\hbar}[\hat{H},\hat{A}_H]+\left(\frac{\partial\hat{A}}{\partial t}\right)_H$$</div>
+      <p style="margin-top:8px;">This is the <strong>Heisenberg equation of motion</strong> — the direct quantum analogue of the classical Hamiltonian equation $\dot{A}=\{A,H\}_\text{PB}$. The canonical quantization $\{,\}_\text{PB}\to\frac{1}{i\hbar}[,]$ is most transparent in this picture. Conserved quantities: $[\hat{H},\hat{A}]=0\Rightarrow\frac{d\hat{A}_H}{dt}=0$.</p>
+    </div>
+    <div class="def"><div class="defl">Interaction Picture (Dirac Picture)</div><p>Split $\hat{H}=\hat{H}_0+\hat{V}(t)$. States evolve due to $\hat{V}$ only; operators evolve due to $\hat{H}_0$ only:</p>
+      <div class="eq" style="margin-top:8px;margin-bottom:0">$$|\psi(t)\rangle_I=e^{i\hat{H}_0t/\hbar}|\psi(t)\rangle_S,\qquad\hat{A}_I(t)=e^{i\hat{H}_0t/\hbar}\hat{A}_Se^{-i\hat{H}_0t/\hbar}$$</div>
+      <p style="margin-top:8px;">Used in perturbation theory and quantum field theory. The Dyson series expresses $\hat{U}_I(t)$ as a time-ordered exponential of $\hat{V}_I(t)$.</p>
+    </div>
+    <p>All three pictures give identical expectation values (physical predictions). The Schrödinger picture is natural for wavefunctions; the Heisenberg picture for the classical limit and conservation laws; the interaction picture for perturbation theory.</p>
+  </div>
+
+  <div class="sec" id="s5-2">
+    <h2 class="sttl">Feynman Path Integral <span class="stag">§5.2</span></h2>
+    <p>The propagator $K(x_f,t_f;x_i,t_i)=\langle x_f|e^{-i\hat{H}(t_f-t_i)/\hbar}|x_i\rangle$ can be written as a sum over all paths:</p>
+    <div class="kq">$$K(x_f,t_f;x_i,t_i)=\int\mathcal{D}[x(t)]\;e^{iS[x]/\hbar}$$<p style="margin-top:8px;font-size:13px;color:var(--t3)">$S[x]=\int_{t_i}^{t_f}L(x,\dot{x},t)\,dt$ is the classical action; $\int\mathcal{D}[x(t)]$ sums over all paths connecting $(x_i,t_i)$ to $(x_f,t_f)$.</p></div>
+    <p>Each path contributes equal amplitude $|e^{iS/\hbar}|=1$ with phase $S/\hbar$. In the semiclassical limit $\hbar\to0$: rapid phase oscillations cause destructive interference for all paths except near the stationary-phase path — the classical trajectory where $\delta S=0$ (principle of least action). The classical path is an <em>constructive interference phenomenon</em> of quantum paths.</p>
+    <p>Applications: tunneling rates (WKB as semiclassical limit), instantons (non-perturbative effects), quantum field theory (generating functionals), quantum gravity. The path integral is Lorentz covariant, making it the natural language for relativistic QFT.</p>
+
+    <div class="qz">
+      <div class="qzhdr">Self-Check — Module 5</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">In the Heisenberg picture, find $\frac{d\hat{x}_H}{dt}$ for the harmonic oscillator.</span><span class="qqc">▼</span></div><div class="qqa"><p>$\frac{d\hat{x}_H}{dt}=\frac{i}{\hbar}[\hat{H},\hat{x}_H]$. With $\hat{H}=\frac{\hat{p}^2}{2m}+\frac{1}{2}m\omega^2\hat{x}^2$: $[\hat{H},\hat{x}]=\left[\frac{\hat{p}^2}{2m},\hat{x}\right]=\frac{1}{2m}[\hat{p}^2,\hat{x}]=-\frac{i\hbar\hat{p}}{m}$. Therefore $\frac{d\hat{x}_H}{dt}=\frac{i}{\hbar}\cdot\left(-\frac{i\hbar\hat{p}}{m}\right)=\frac{\hat{p}_H}{m}$. Identical to Newton's law $\dot{x}=p/m$. The Heisenberg equations for the QHO are exactly classical Hamilton's equations — in operator form.</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(4)">← Module 4: Angular Momentum</button><button class="narr fwd" onclick="go(6)">Module 6: Entanglement →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 6 — ENTANGLEMENT & DENSITY MATRICES
+══════════════════════════════════════════════ -->
+<section id="m6" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 6</div>
+    <h1 class="mttl">Entanglement &amp; Density Matrices</h1>
+    <p class="mdsc">The non-local correlations that Einstein called "spooky" and that Bell proved are irreducibly quantum. The density matrix formalism handles mixed states, partial information, and open systems — essential for quantum computing noise analysis.</p>
+  </div>
+
+  <div class="sec" id="s6-1">
+    <h2 class="sttl">Entanglement &amp; Schmidt Decomposition <span class="stag">§6.1</span></h2>
+    <p>A 2-qubit state is <strong>separable</strong> iff the coefficient matrix $C_{ij}$ has rank 1. Otherwise it is <strong>entangled</strong>. The <strong>Schmidt decomposition</strong> quantifies entanglement precisely:</p>
+    <div class="kq">$$|\Psi\rangle_{AB}=\sum_{k=1}^r\lambda_k|u_k\rangle_A\otimes|v_k\rangle_B,\qquad\lambda_k>0,\quad\sum_k\lambda_k^2=1$$<p style="margin-top:8px;font-size:13px;color:var(--t3)">$r$ is the Schmidt rank; $\lambda_k$ are the singular values of $C_{ij}$. Separable: $r=1$. Entangled: $r\geq2$. Maximally entangled (2 qubits): $r=2$, $\lambda_1=\lambda_2=1/\sqrt{2}$.</p></div>
+    <p>The Schmidt rank cannot increase under local operations (operations on A and B separately). Entanglement is a non-local resource — it cannot be created without interaction between subsystems.</p>
+  </div>
+
+  <div class="sec" id="s6-2">
+    <h2 class="sttl">Bell States <span class="stag">§6.2</span></h2>
+    <div class="kq">$$|\Phi^\pm\rangle=\frac{1}{\sqrt{2}}(|00\rangle\pm|11\rangle),\qquad|\Psi^\pm\rangle=\frac{1}{\sqrt{2}}(|01\rangle\pm|10\rangle)$$</div>
+    <p>All four have Schmidt rank 2 (maximally entangled). They form an orthonormal basis for $\mathbb{C}^2\otimes\mathbb{C}^2$. The <strong>CHSH inequality</strong>: any local hidden variable theory satisfies $|S_\text{CHSH}|\leq2$. Quantum mechanics predicts $|S_\text{CHSH}|\leq2\sqrt{2}$ (Tsirelson bound), achieved by Bell states. Experiments (Aspect 1982; loophole-free tests 2015) confirm quantum violation.</p>
+  </div>
+
+  <!-- Interactive: Bell States -->
+  <div class="ix">
+    <div class="ixttl">Bell State Explorer — Interactive</div>
+    <div class="ixdsc">Select a Bell state to inspect its Schmidt decomposition, marginal states, entropy, and correlations.</div>
+    <div class="bgrid">
+      <div class="bc sel" id="b0" onclick="sb(0)"><div class="bcn">|Φ⁺⟩</div><div class="bce">(1/√2)(|00⟩ + |11⟩)</div></div>
+      <div class="bc" id="b1" onclick="sb(1)"><div class="bcn">|Φ⁻⟩</div><div class="bce">(1/√2)(|00⟩ − |11⟩)</div></div>
+      <div class="bc" id="b2" onclick="sb(2)"><div class="bcn">|Ψ⁺⟩</div><div class="bce">(1/√2)(|01⟩ + |10⟩)</div></div>
+      <div class="bc" id="b3" onclick="sb(3)"><div class="bcn">|Ψ⁻⟩</div><div class="bce">(1/√2)(|01⟩ − |10⟩)</div></div>
+    </div>
+    <div class="binfo show" id="binfo"></div>
+  </div>
+
+  <div class="sec" id="s6-3">
+    <h2 class="sttl">Density Matrices <span class="stag">§6.3</span></h2>
+    <p>The density operator $\rho$ generalizes pure states to statistical mixtures:</p>
+    <div class="kq">$$\rho=\rho^\dagger,\quad\operatorname{Tr}(\rho)=1,\quad\rho\geq0$$$$\text{Pure iff }\rho^2=\rho\text{ (idempotent), equivalently }\operatorname{Tr}(\rho^2)=1$$</div>
+    <p>Pure state: $\rho=|\psi\rangle\langle\psi|$. Mixed state: $\rho=\sum_ip_i|\psi_i\rangle\langle\psi_i|$ with $\sum p_i=1$. Expectation values: $\langle\hat{A}\rangle=\operatorname{Tr}(\rho\hat{A})$. Time evolution: <strong>von Neumann equation</strong>:</p>
+    <div class="eq"><div class="eql">VON NEUMANN EQUATION</div>$$i\hbar\dot{\rho}=[\hat{H},\rho]\qquad\text{(note: opposite sign from Heisenberg eq.!)}$$</div>
+    <p>For a composite system, the <strong>reduced density matrix</strong> of subsystem A is obtained by partial trace:</p>
+    <div class="eq"><div class="eql">PARTIAL TRACE</div>$$\rho_A=\operatorname{Tr}_B(\rho_{AB})=\sum_j\langle j|_B\rho_{AB}|j\rangle_B$$</div>
+    <p>If $\rho_{AB}$ is a Bell state (pure), then $\rho_A=\frac{1}{2}\mathbf{1}$ — maximally mixed. Entanglement causes purity loss in the marginal state. The <strong>von Neumann entropy</strong>:</p>
+    <div class="kq">$$S(\rho)=-\operatorname{Tr}(\rho\ln\rho)=-\sum_i\lambda_i\ln\lambda_i$$<p style="margin-top:8px;font-size:13px;color:var(--t3)">where $\lambda_i$ are eigenvalues of $\rho$. $S=0$ for pure states; $S=\ln d$ for maximally mixed states in dimension $d$. For bipartite systems, $S(\rho_A)=S(\rho_B)$ measures entanglement (entanglement entropy).</p></div>
+
+    <div class="qz">
+      <div class="qzhdr">Self-Check — Module 6</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Compute ρ_A for |Φ⁺⟩ and find its von Neumann entropy.</span><span class="qqc">▼</span></div><div class="qqa"><p>$\rho=|\Phi^+\rangle\langle\Phi^+|=\frac{1}{2}(|00\rangle+|11\rangle)(\langle00|+\langle11|)$. Partial trace: $\rho_A=\langle0|_B\rho|0\rangle_B+\langle1|_B\rho|1\rangle_B=\frac{1}{2}|0\rangle\langle0|+\frac{1}{2}|1\rangle\langle1|=\frac{1}{2}\mathbf{1}$. Eigenvalues: $\{1/2,1/2\}$. $S(\rho_A)=-2\cdot\frac{1}{2}\ln\frac{1}{2}=\ln2$ — maximum for a qubit, confirming maximal entanglement. $\blacksquare$</p></div></div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">What distinguishes the singlet state |Ψ⁻⟩ from the other Bell states geometrically?</span><span class="qqc">▼</span></div><div class="qqa"><p>$|\Psi^-\rangle=\frac{1}{\sqrt{2}}(|01\rangle-|10\rangle)$ is the only Bell state that is rotationally invariant under $\hat{U}\otimes\hat{U}$ for any single-qubit unitary $\hat{U}$ — it has total spin $j=0$. Consequently, its correlations are anti-correlated in <em>every</em> measurement basis: measuring along any axis $\hat{n}$, if A gets $+\hat{n}$, B gets $-\hat{n}$ with probability 1. This is the state used in Bohm's version of the EPR argument.</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(5)">← Module 5: Dynamics</button><button class="narr fwd" onclick="go(7)">Module 7: Measurement →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 7 — MEASUREMENT & DECOHERENCE
+══════════════════════════════════════════════ -->
+<section id="m7" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 7</div>
+    <h1 class="mttl">Measurement Theory &amp; Decoherence</h1>
+    <p class="mdsc">How quantum systems "classicalize" through unavoidable interaction with environments, and why we observe definite outcomes despite unitary evolution. The operational foundation for understanding noise in quantum computing.</p>
+  </div>
+
+  <div class="sec" id="s7-1">
+    <h2 class="sttl">Von Neumann Measurement Scheme <span class="stag">§7.1</span></h2>
+    <p>Model a measurement as unitary entanglement between system S and apparatus A, starting in $|\psi\rangle_S=\sum_nc_n|n\rangle$ and $|A_0\rangle_A$:</p>
+    <div class="eq"><div class="eql">PRE-MEASUREMENT ENTANGLEMENT</div>$$|\psi\rangle_S\otimes|A_0\rangle_A\;\xrightarrow{\hat{U}_{SA}}\;\sum_nc_n|n\rangle_S\otimes|A_n\rangle_A$$</div>
+    <p>If $\langle A_m|A_n\rangle=\delta_{mn}$ (pointer states orthogonal), the reduced density matrix of S is:</p>
+    <div class="eq">$$\rho_S=\operatorname{Tr}_A(\rho_{SA})=\sum_n|c_n|^2|n\rangle\langle n|$$</div>
+    <p>Off-diagonal coherences (interference terms) have vanished. This apparent collapse is correct statistically, but the global $SA$ state remains a superposition. The fundamental tension: why do we observe a single definite outcome?</p>
+  </div>
+
+  <div class="sec" id="s7-2">
+    <h2 class="sttl">Decoherence <span class="stag">§7.2</span></h2>
+    <p>The environment E (macroscopically many degrees of freedom) interacts with S:</p>
+    <div class="eq">$$(c_0|0\rangle+c_1|1\rangle)_S\otimes|E_0\rangle\;\to\;c_0|0\rangle_S|E_0\rangle+c_1|1\rangle_S|E_1\rangle$$</div>
+    <p>When $\langle E_0|E_1\rangle\to0$ (environment becomes entangled), tracing over E gives nearly diagonal $\rho_S$:</p>
+    <div class="kq">$$\rho_S(t)=\begin{pmatrix}|c_0|^2&c_0c_1^*\,e^{-\Gamma t}\\c_0^*c_1\,e^{-\Gamma t}&|c_1|^2\end{pmatrix}\;\to\;\begin{pmatrix}|c_0|^2&0\\0&|c_1|^2\end{pmatrix}\text{ as }t\to\infty$$<p style="margin-top:8px;font-size:13px;color:var(--t3)">$\Gamma$ is the decoherence rate set by the system-environment coupling. For macroscopic superpositions, $\Gamma$ is astronomically large — decoherence happens in femtoseconds.</p></div>
+    <p>For quantum computers: decoherence defines the coherence times $T_1$ (energy relaxation: $|1\rangle\to|0\rangle$) and $T_2$ (dephasing: loss of phase coherence). All quantum error correction strategies fight this exponential decay. Current superconducting qubits: $T_1\sim100\,\mu\text{s}$, $T_2\sim100\,\mu\text{s}$.</p>
+    <div class="note"><div class="notel">Does Decoherence Solve the Measurement Problem?</div><p>Decoherence explains <em>why</em> off-diagonal elements of $\rho_S$ vanish (the preferred basis problem) and <em>why</em> we never see macroscopic superpositions. It does not explain <em>which</em> outcome occurs in a given run. The probability distribution of outcomes is correctly given by Born's rule, but decoherence does not select the actual outcome without additional interpretation (many-worlds, hidden variables, etc.).</p></div>
+  </div>
+
+  <div class="sec" id="s7-3">
+    <h2 class="sttl">POVMs &amp; Generalized Measurements <span class="stag">§7.3</span></h2>
+    <p>Projective measurements (PVMs) are idealized. General quantum measurements are described by <strong>Positive Operator-Valued Measures (POVMs)</strong>:</p>
+    <div class="kq">$$\{E_m\}:\quad E_m\geq0,\quad\sum_mE_m=\hat{\mathbf{1}}\qquad P(m)=\operatorname{Tr}(\rho E_m)$$</div>
+    <p>The POVM elements $E_m$ need not be projectors ($E_m^2\neq E_m$ in general). Every POVM is realizable as a projective measurement on a larger space (Naimark's dilation theorem). POVMs can distinguish non-orthogonal states with optimal success probability — impossible with projective measurements on the same space. Applications: quantum state discrimination, quantum key distribution, quantum tomography.</p>
+
+    <div class="qz">
+      <div class="qzhdr">Self-Check — Module 7</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">What is the decoherence rate Γ physically? What determines it?</span><span class="qqc">▼</span></div><div class="qqa"><p>$\Gamma$ is the rate at which the off-diagonal elements of $\rho_S$ decay. It equals $|\langle E_0|E_1\rangle|$ to leading order, where $|E_0\rangle,|E_1\rangle$ are the environmental states correlated with $|0\rangle_S, |1\rangle_S$. $\Gamma$ grows with: (1) the system-environment coupling strength; (2) the number of environmental degrees of freedom (more coupling channels); (3) the "distance" between the states being superposed — larger Schrödinger cats decohere faster. For a particle in air at room temperature, superpositions over distances $>1\,\mu\text{m}$ decohere in $<10^{-20}\text{ s}$ — classicality is kinetically enforced.</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(6)">← Module 6: Entanglement</button><button class="narr fwd" onclick="go(8)">Module 8: Approximations →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 8 — APPROXIMATION METHODS
+══════════════════════════════════════════════ -->
+<section id="m8" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 8</div>
+    <h1 class="mttl">Approximation Methods</h1>
+    <p class="mdsc">Exact solutions exist for a handful of potentials. Perturbation theory, the variational principle, and the WKB approximation are the systematic tools for everything else — from atomic spectra to tunneling rates.</p>
+  </div>
+
+  <div class="sec" id="s8-1">
+    <h2 class="sttl">Time-Independent Perturbation Theory <span class="stag">§8.1</span></h2>
+    <p>$\hat{H}=\hat{H}_0+\lambda\hat{H}'$, where $\hat{H}_0$ is exactly solvable. Expand in $\lambda$:</p>
+    <div class="kq">$$E_n^{(1)}=\langle n^{(0)}|\hat{H}'|n^{(0)}\rangle\qquad\text{(first-order energy correction)}$$$$E_n^{(2)}=\sum_{m\neq n}\frac{|\langle m^{(0)}|\hat{H}'|n^{(0)}\rangle|^2}{E_n^{(0)}-E_m^{(0)}}\qquad\text{(second-order)}$$</div>
+    <p>Second-order correction to the ground state is always negative ($E_0^{(2)}\leq0$): the ground state energy decreases under any perturbation that allows mixing (the variational principle enforces this). This is why all atoms polarize in an electric field — energy decreases quadratically with field strength (Stark effect, DC polarizability $\alpha=2\sum_n\frac{|\langle n|\hat{z}|0\rangle|^2}{E_n-E_0}$). Validity: $|\langle m|\hat{H}'|n\rangle|\ll|E_n^{(0)}-E_m^{(0)}|$ — the perturbation must be small compared to the level spacing.</p>
+  </div>
+
+  <div class="sec" id="s8-2">
+    <h2 class="sttl">Variational Principle <span class="stag">§8.2</span></h2>
+    <div class="kq">$$E_0\leq\frac{\langle\tilde\psi|\hat{H}|\tilde\psi\rangle}{\langle\tilde\psi|\tilde\psi\rangle}\equiv E[\tilde\psi]$$<p style="margin-top:8px;font-size:13px;color:var(--t3)">For any trial state $|\tilde\psi\rangle$. Proof: expand in energy eigenbasis $|\tilde\psi\rangle=\sum_nc_n|n\rangle$; then $E[\tilde\psi]=\sum_n|c_n|^2E_n\geq E_0\sum_n|c_n|^2=E_0$.</p></div>
+    <p>Minimize $E[\tilde\psi]$ over variational parameters $\{\alpha_i\}$: $\partial E/\partial\alpha_i=0$. The best approximation within the trial family. Applications: Hartree-Fock for many-electron atoms and molecules; variational quantum eigensolver (VQE) for quantum chemistry on quantum computers — the variational principle is the algorithmic foundation of near-term quantum advantage.</p>
+  </div>
+
+  <div class="sec" id="s8-3">
+    <h2 class="sttl">WKB Approximation <span class="stag">§8.3</span></h2>
+    <p>Semiclassical approximation: write $\psi(x)=e^{iS(x)/\hbar}$ and expand $S$ in $\hbar$. In classically allowed regions ($E>V$), $p(x)=\sqrt{2m(E-V(x))}>0$:</p>
+    <div class="eq"><div class="eql">WKB WAVEFUNCTION (ALLOWED REGION)</div>$$\psi(x)\approx\frac{C}{\sqrt{p(x)}}\exp\!\left(\pm\frac{i}{\hbar}\int p(x')\,dx'\right)$$</div>
+    <p>In forbidden regions ($E<V$): $p\to i\kappa(x)$, giving exponential decay. Tunneling transmission amplitude through a barrier from $x_1$ to $x_2$:</p>
+    <div class="kq">$$T\approx\exp\!\left(-\frac{2}{\hbar}\int_{x_1}^{x_2}\sqrt{2m(V(x)-E)}\,dx\right)$$</div>
+    <p>Governs: alpha decay (Gamow 1928 — first quantum tunneling calculation), nuclear fusion in stars, Josephson junctions, field emission (Fowler-Nordheim), scanning tunneling microscopy. The WKB quantization condition: $\oint p\,dq=2\pi\hbar(n+\frac{1}{2})$ (Bohr-Sommerfeld with Maslov correction).
+
+    <div class="qz">
+      <div class="qzhdr">Self-Check — Module 8</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Why does the second-order perturbation correction $E_0^{(2)}$ to the ground state energy always decrease it?</span><span class="qqc">▼</span></div><div class="qqa"><p>$E_0^{(2)}=\sum_{n\neq0}\frac{|\langle n|\hat{H}'|0\rangle|^2}{E_0-E_n}$. Since $E_0<E_n$ for all $n\neq0$ (ground state has the lowest energy), each denominator $E_0-E_n<0$. Each numerator $|\langle n|\hat{H}'|0\rangle|^2\geq0$. Therefore every term in the sum is $\leq0$, so $E_0^{(2)}\leq0$. This is consistent with the variational principle: the exact ground state energy is always $\leq$ any variational estimate, so adding more mixing terms must lower the energy.</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(7)">← Module 7: Measurement</button><button class="narr fwd" onclick="go(9)">Module 9: Bridge to QC →</button></div>
+</section>
+
+<!-- ══════════════════════════════════════════════
+     MODULE 9 — BRIDGE TO QUANTUM COMPUTING
+══════════════════════════════════════════════ -->
+<section id="m9" class="mod">
+  <div class="mhdr">
+    <div class="mey">Module 9 · Synthesis</div>
+    <h1 class="mttl">Bridge to Quantum Computing</h1>
+    <p class="mdsc">Having mastered the physics, quantum computing is simply quantum mechanics restricted to finite-dimensional Hilbert spaces, with controlled unitaries as gates, projective measurements as readout, and entanglement as the non-local resource. The hard part was everything before this module.</p>
+  </div>
+
+  <div class="sec" id="s9-1">
+    <h2 class="sttl">Qubits as Physical Systems <span class="stag">§9.1</span></h2>
+    <p>A qubit is any quantum system whose relevant Hilbert space is $\mathbb{C}^2$. Physical implementations include: <strong>superconducting transmon circuits</strong> (two lowest energy levels of anharmonic oscillator, $E_{01}\sim5\text{ GHz}$, $T_1\sim T_2\sim100\,\mu\text{s}$); <strong>trapped ion internal states</strong> ($^{40}\text{Ca}^+$ optical qubit, $T_2>1\text{ min}$, gate fidelity $>99.9\%$); <strong>spin-½ defects</strong> (nitrogen-vacancy in diamond, $T_2\sim$ ms at room temp); <strong>photon polarization</strong> (H/V, natural for quantum communication). The DiVincenzo criteria (2000) formalize what any physical system needs: initializable, long $T_2$, universal gates, measurable, scalable.</p>
+  </div>
+
+  <div class="sec" id="s9-2">
+    <h2 class="sttl">Quantum Gates as Unitary Operators <span class="stag">§9.2</span></h2>
+    <p>A quantum gate is a unitary operator on $(\mathbb{C}^2)^{\otimes n}$ implemented by controlling the Hamiltonian: $\hat{U}=e^{-i\hat{H}t/\hbar}$. Standard single-qubit gates:</p>
+    <div class="kq">$$X=\sigma_x=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad Z=\sigma_z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\quad H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$$$$T=\begin{pmatrix}1&0\\0&e^{i\pi/4}\end{pmatrix},\quad R_z(\theta)=\begin{pmatrix}e^{-i\theta/2}&0\\0&e^{i\theta/2}\end{pmatrix}=e^{-i\theta Z/2}$$</div>
+    <p>The Hadamard $H$ maps $|0\rangle\to\frac{1}{\sqrt{2}}(|0\rangle+|1\rangle)$, $|1\rangle\to\frac{1}{\sqrt{2}}(|0\rangle-|1\rangle)$ — creating equal superpositions. The entangling two-qubit CNOT gate:</p>
+    <div class="eq">$$\text{CNOT}=\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}:\;|c,t\rangle\to|c,t\oplus c\rangle$$</div>
+    <p>Universality: $\{H,T,\text{CNOT}\}$ generate any unitary to arbitrary precision (Solovay-Kitaev theorem). For $n$ qubits, the unitary group is $U(2^n)$ — continuous. Discrete universal gate sets are dense in it.</p>
+  </div>
+
+  <div class="sec" id="s9-3">
+    <h2 class="sttl">No-Cloning Theorem <span class="stag">§9.3</span></h2>
+    <div class="warn"><p><strong>Theorem:</strong> It is impossible to construct a device that perfectly copies an arbitrary unknown quantum state.</p></div>
+    <p><strong>Proof:</strong> Suppose $\hat{U}$ satisfies $\hat{U}|\psi\rangle|0\rangle=|\psi\rangle|\psi\rangle$ for all $|\psi\rangle$. For $|\psi\rangle=|0\rangle$: $\hat{U}|00\rangle=|00\rangle$. For $|\psi\rangle=|1\rangle$: $\hat{U}|10\rangle=|11\rangle$. By linearity of $\hat{U}$:</p>
+    <div class="eq">$$\hat{U}\frac{|0\rangle+|1\rangle}{\sqrt{2}}|0\rangle=\frac{|00\rangle+|11\rangle}{\sqrt{2}}\neq\frac{(|0\rangle+|1\rangle)^{\otimes2}}{2}$$</div>
+    <p>The left side is the Bell state $|\Phi^+\rangle$ (entangled); the right would be a product state. Contradiction. $\blacksquare$</p>
+    <p>Consequences: eavesdropping on a quantum channel necessarily disturbs it (foundation of QKD); no-communication theorem (entanglement alone cannot signal FTL); quantum error correction must use encoding strategies rather than copying.</p>
+  </div>
+
+  <div class="sec" id="s9-4">
+    <h2 class="sttl">Quantum Computational Advantage <span class="stag">§9.4</span></h2>
+    <p>Quantum algorithms exploit three resources: <strong>superposition</strong> (evaluating $f$ on exponentially many inputs simultaneously), <strong>entanglement</strong> (non-local correlations enabling structured parallelism), and <strong>interference</strong> (amplifying correct answers, suppressing wrong ones). Engineering the interference is the hard algorithmic problem.</p>
+    <div class="def"><div class="defl">Key Algorithms</div>
+      <p><strong>Grover (1996):</strong> Unstructured search in $O(\sqrt{N})$ vs classical $O(N)$. Optimal quadratic speedup. Uses phase oracle inversion + Grover diffusion operator $2|\psi\rangle\langle\psi|-\hat{\mathbf{1}}$.</p>
+      <p><strong>Shor (1994):</strong> Integer factoring in polynomial $O((\log N)^3)$ time. Exponential speedup. Reduces to order-finding via quantum phase estimation (QPE) and the quantum Fourier transform (QFT). Breaks RSA.</p>
+      <p><strong>HHL (2009):</strong> Linear systems $A\mathbf{x}=\mathbf{b}$ in $O(\kappa^2\log N/\epsilon^2)$ under strict oracle assumptions ($\kappa$ = condition number). Exponential speedup for sparse well-conditioned systems. Used in quantum ML and optimization proposals.</p>
+      <p><strong>Quantum simulation:</strong> Simulate $n$-body quantum systems in polynomial time on a quantum computer. The original Feynman motivation (1982). Polynomial speedup for generic systems, potentially exponential for specific chemical/materials simulations.</p>
+    </div>
+  </div>
+
+  <div class="sec" id="s9-5">
+    <h2 class="sttl">Canonical References <span class="stag">§9.5</span></h2>
+    <div class="def"><div class="defl">Foundational QM</div>
+      <p><strong>Sakurai &amp; Napolitano</strong> — Modern Quantum Mechanics (Heisenberg picture emphasis; best for mathematical QM)</p>
+      <p><strong>Dirac</strong> — The Principles of Quantum Mechanics (original formalism; mandatory reading)</p>
+      <p><strong>Weinberg</strong> — Lectures on Quantum Mechanics (foundations; measurement problem; decoherence)</p>
+      <p><strong>Cohen-Tannoudji, Diu, Laloë</strong> — Quantum Mechanics (2 vols; encyclopedic; standard reference)</p>
+    </div>
+    <div class="def"><div class="defl">Quantum Information &amp; Computing</div>
+      <p><strong>Nielsen &amp; Chuang</strong> — Quantum Computation and Quantum Information (the canonical textbook)</p>
+      <p><strong>Preskill</strong> — Lecture Notes on Quantum Computation (free online; rigorous; continuously updated)</p>
+      <p><strong>Wilde</strong> — Quantum Information Theory (information-theoretic perspective; density matrices; channel capacity)</p>
+    </div>
+    <div class="def"><div class="defl">Rigorous Mathematical QM</div>
+      <p><strong>Galindo &amp; Pascual</strong> — Quantum Mechanics I &amp; II (functional analysis treatment)</p>
+      <p><strong>Reed &amp; Simon</strong> — Methods of Modern Mathematical Physics (4 vols; operator theory; spectral analysis)</p>
+      <p><strong>Haag</strong> — Local Quantum Physics (algebraic QFT; C*-algebras; the deep structure)</p>
+    </div>
+
+    <div class="qz">
+      <div class="qzhdr">Final Self-Check — Module 9</div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Show that the circuit (H⊗I) → CNOT creates the Bell state |Φ⁺⟩ from |00⟩.</span><span class="qqc">▼</span></div><div class="qqa"><p>Step 1: $(H\otimes\mathbf{1})|00\rangle=(H|0\rangle)\otimes|0\rangle=\frac{1}{\sqrt{2}}(|0\rangle+|1\rangle)\otimes|0\rangle=\frac{1}{\sqrt{2}}(|00\rangle+|10\rangle)$.</p><p>Step 2: $\text{CNOT}\frac{1}{\sqrt{2}}(|00\rangle+|10\rangle)=\frac{1}{\sqrt{2}}(|00\rangle+|11\rangle)=|\Phi^+\rangle$. $\blacksquare$</p><p>All four Bell states are reachable by this circuit with different input states: $|00\rangle\to|\Phi^+\rangle$, $|01\rangle\to|\Psi^+\rangle$, $|10\rangle\to|\Phi^-\rangle$, $|11\rangle\to|\Psi^-\rangle$.</p></div></div>
+      <div class="qq" onclick="tq(this)"><div class="qqh"><span class="qqt">Why can't entanglement be used to signal faster than light?</span><span class="qqc">▼</span></div><div class="qqa"><p>Because measurement outcomes on Alice's qubit are <em>random</em> — she cannot choose which outcome she gets, so she cannot encode information into it. Bob's reduced density matrix $\rho_B=\operatorname{Tr}_A(\rho_{AB})=\frac{1}{2}\mathbf{1}$ is the same regardless of any local operation Alice performs on her qubit — local operations on A do not change $\rho_B$. Formally: $\operatorname{Tr}_A((\hat{U}_A\otimes\hat{\mathbf{1}}_B)\rho_{AB}(\hat{U}_A^\dagger\otimes\hat{\mathbf{1}}_B))=\hat{U}_A\rho_A\hat{U}_A^\dagger\neq\rho_B$. Only a classical channel carries the measurement result — limited to $\leq c$.</p></div></div>
+    </div>
+  </div>
+  <div class="navbtns"><button class="narr" onclick="go(8)">← Module 8: Approximations</button><span style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--te)">✓ Course Complete</span></div>
+</section>
+
+  </main>
+</div><!-- /layout -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+// ─── PREREQUISITES DATA ──────────────────────────
+const PREREQS=[
+  {tier:1,name:"Complex Numbers",depth:"Foundation",
+   concepts:["Polar form: $z=re^{i\\theta}=r(\\cos\\theta+i\\sin\\theta)$","Euler's identity: $e^{i\\pi}+1=0$ — and the general formula $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$","Conjugate: $z^*=re^{-i\\theta}$. Modulus: $|z|^2=zz^*\\in\\mathbb{R}_{\\geq0}$","Unit-modulus: $|e^{i\\theta}|=1$ for all $\\theta$ — phases are norm-preserving"],
+   why:"Wavefunctions $\\psi:\\mathbb{R}\\to\\mathbb{C}$ are irreducibly complex-valued. Probability amplitudes are complex numbers; squaring their modulus gives real probabilities via the Born rule $P=|\\langle a|\\psi\\rangle|^2$. A global phase $e^{i\\theta}|\\psi\\rangle$ is physically identical to $|\\psi\\rangle$, but <em>relative</em> phases between components are physically real — they are the mechanism of all quantum interference. Without fluency in $\\mathbb{C}$, none of the wave-mechanical formalism is writable.",
+   hint:"Needham — Visual Complex Analysis (geometric intuition, highly recommended). Any introductory analysis text covers the algebra."},
+  {tier:1,name:"Calculus",depth:"Fluent",
+   concepts:["Partial derivatives: $\\hat{p}=-i\\hbar\\partial_x$ requires $\\frac{\\partial}{\\partial x}e^{ikx}=ike^{ikx}$","Taylor series: $f(x)=\\sum_{n=0}^\\infty\\frac{f^{(n)}(0)}{n!}x^n$ — defines operator functions $f(\\hat{A})$","Integration by parts: $\\int u\\,dv=uv-\\int v\\,du$ — needed to show $\\hat{p}$ is Hermitian","Laplacian: $\\nabla^2=\\partial_x^2+\\partial_y^2+\\partial_z^2$ — the kinetic energy operator in 3D"],
+   why:"The momentum operator $\\hat{p}=-i\\hbar\\partial_x$ requires differentiation of wavefunctions. The Schrödinger equation is a PDE. Normalization requires integration $\\int|\\psi|^2\\,dx=1$. Functions of operators $f(\\hat{A})=\\sum_n f(a_n)|a_n\\rangle\\langle a_n|$ are defined via Taylor expansion. The probability current $\\mathbf{j}=\\frac{\\hbar}{2mi}(\\psi^*\\nabla\\psi-\\psi\\nabla\\psi^*)$ requires multivariable calculus throughout.",
+   hint:"Stewart — Calculus (standard sequence). Apostol — Calculus (rigorous). For operator calculus: functional analysis (Reed & Simon, Vol. 1)."},
+  {tier:1,name:"Probability Theory",depth:"Solid",
+   concepts:["Probability space $(\\Omega,\\mathcal{F},P)$ and sample space structure","Expectation: $\\langle X\\rangle=\\int x\\,\\rho(x)\\,dx$ — weighted average over outcomes","Variance: $\\sigma_X^2=\\langle X^2\\rangle-\\langle X\\rangle^2$ — spread of outcomes","Bayes' theorem and conditional probability $P(A|B)=P(A\\cap B)/P(B)$"],
+   why:"Quantum measurement is irreducibly probabilistic — Born's rule $P(a_n)=|\\langle a_n|\\psi\\rangle|^2$ defines a genuine probability distribution over outcomes. Expectation values $\\langle\\hat{A}\\rangle=\\langle\\psi|\\hat{A}|\\psi\\rangle$ and uncertainty $\\Delta A=\\sqrt{\\langle\\hat{A}^2\\rangle-\\langle\\hat{A}\\rangle^2}$ are direct uses of probability theory. Density matrices $\\rho=\\sum_i p_i|\\psi_i\\rangle\\langle\\psi_i|$ encode a classical probability distribution over quantum states — understanding the distinction between classical and quantum uncertainty requires both layers.",
+   hint:"Jaynes — Probability Theory: The Logic of Science (Bayesian perspective, excellent). Feller — Introduction to Probability Theory, Vol. 1 (frequentist, rigorous)."},
+  {tier:2,name:"Linear Algebra",depth:"Deep — most critical",
+   concepts:["Vector spaces over $\\mathbb{C}$: closure, basis, dimension, span","Inner product $\\langle u,v\\rangle=\\sum_i\\bar{u}_iv_i$ — linearity in 2nd argument, conjugate symmetry","Eigenvalue equation $A\\mathbf{v}=\\lambda\\mathbf{v}$, characteristic polynomial $\\det(A-\\lambda I)=0$","Hermitian: $A^\\dagger=A$ (real eigenvalues, orthonormal eigenbasis). Unitary: $U^\\dagger U=\\mathbf{1}$ (norm-preserving)"],
+   why:"This IS quantum mechanics in finite dimensions. States are vectors in $\\mathbb{C}^n$; observables are Hermitian matrices; measurement is diagonalization; superposition is linear combination; the Schrödinger equation $i\\hbar|\\dot\\psi\\rangle=H|\\psi\\rangle$ is a matrix equation; time evolution $e^{-iHt/\\hbar}$ is a unitary matrix. The spectral theorem — every Hermitian matrix has a complete orthonormal eigenbasis with real eigenvalues — IS the mathematical statement of the Born rule. This prereq alone determines whether the entire course is accessible or opaque.",
+   hint:"Axler — Linear Algebra Done Right (abstract, basis-free approach: the right way). Strang — Linear Algebra and Its Applications (computational intuition). For infinite dimensions: Kreyszig — Introductory Functional Analysis."},
+  {tier:2,name:"ODEs & PDEs",depth:"Solid",
+   concepts:["2nd-order linear ODE: $y''+p(x)y'+q(x)y=0$ — separation, power series solutions","Sturm-Liouville theory: $-(p\\phi')'+q\\phi=\\lambda w\\phi$ — eigenfunctions orthogonal, spectrum real","Boundary conditions quantize the spectrum: $\\phi(0)=\\phi(L)=0\\Rightarrow k=n\\pi/L$","PDE: separation of variables $\\psi(x,t)=X(x)T(t)$ — decouples TDSE into TISE + phase factor"],
+   why:"The time-independent Schrödinger equation $\\hat{H}\\phi=E\\phi$ in position representation is a 2nd-order linear ODE of Sturm-Liouville type. Boundary conditions on the wavefunction are what quantize the energy spectrum — that discreteness is entirely a consequence of ODE boundary value theory. Every canonical QM system (infinite well, harmonic oscillator, hydrogen atom, Morse potential) is a specific ODE with specific boundary conditions whose eigenfunctions are known special functions (Hermite, Laguerre, Legendre polynomials).",
+   hint:"Boyce & DiPrima — Elementary Differential Equations (standard ODE text). Strauss — PDEs: An Introduction. Arfken & Weber — Mathematical Methods for Physicists (special functions chapter)."},
+  {tier:2,name:"Wave Physics",depth:"Conceptual + Mathematical",
+   concepts:["SHO: $\\ddot{x}+\\omega^2x=0$, general solution $x(t)=A\\cos(\\omega t)+B\\sin(\\omega t)$","Traveling wave: $u(x,t)=A\\sin(kx-\\omega t+\\phi)$, dispersion relation $\\omega=\\omega(k)$","Superposition: $u_{\\text{total}}=u_1+u_2$ — constructive/destructive interference from phase","Standing waves: $u_n(x,t)=A\\sin(n\\pi x/L)\\cos(\\omega_n t)$ — nodes, quantized normal modes"],
+   why:"The wavefunction $\\psi(x,t)$ is a wave: it superimposes, interferes, diffracts, and tunnels. Stationary states $\\phi_n(x)e^{-iE_nt/\\hbar}$ are standing waves in the potential well. The quantum harmonic oscillator is the classical SHO promoted to an operator. Quantum interference — the mechanism behind all quantum algorithms and the double-slit experiment — is wave interference in Hilbert space. Without physical intuition for how waves behave, wavefunction dynamics appear unmotivated.",
+   hint:"French — Vibrations and Waves (MIT series, clear). Crawford — Berkeley Physics Course Vol. 3: Waves. Pain — The Physics of Vibrations and Waves."},
+  {tier:3,name:"Fourier Analysis",depth:"Deep",
+   concepts:["Fourier transform: $\\tilde{\\psi}(p)=\\frac{1}{\\sqrt{2\\pi\\hbar}}\\int_{-\\infty}^\\infty\\psi(x)e^{-ipx/\\hbar}\\,dx$","Parseval/Plancherel: $\\int|\\psi(x)|^2\\,dx=\\int|\\tilde{\\psi}(p)|^2\\,dp$ — norm preserved under $\\mathcal{F}$","Dirac delta: $\\delta(x-a)=\\frac{1}{2\\pi}\\int e^{ik(x-a)}dk$, sifting $\\int f(x)\\delta(x-a)\\,dx=f(a)$","Fourier uncertainty: $\\Delta x\\cdot\\Delta k\\geq\\frac{1}{2}$ — direct origin of Heisenberg UP via $p=\\hbar k$"],
+   why:"The momentum representation $\\tilde\\psi(p)=\\langle p|\\psi\\rangle$ IS the Fourier transform of the position representation $\\psi(x)=\\langle x|\\psi\\rangle$ — switching bases is changing the Fourier domain. The Heisenberg uncertainty principle $\\Delta x\\cdot\\Delta p\\geq\\hbar/2$ IS the Fourier uncertainty principle with $p=\\hbar k$. The completeness relation $\\int|x\\rangle\\langle x|\\,dx=\\hat{\\mathbf{1}}$ is Fourier's theorem in Dirac notation. The quantum Fourier transform at the core of Shor's algorithm and quantum phase estimation uses exactly these structures.",
+   hint:"Stein & Shakarchi — Fourier Analysis: An Introduction (rigorous, excellent). Bracewell — The Fourier Transform and Its Applications (engineering perspective, intuitive). Folland — Real Analysis covers the $L^2$ theory."},
+  {tier:3,name:"Hamiltonian Mechanics",depth:"Solid",
+   concepts:["Lagrangian $L=T-V$, Euler-Lagrange: $\\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot{q}_i}-\\frac{\\partial L}{\\partial q_i}=0$","Hamiltonian $H(q,p)=\\sum_ip_i\\dot{q}_i-L=T+V$, canonical equations $\\dot{q}_i=\\partial H/\\partial p_i$, $\\dot{p}_i=-\\partial H/\\partial q_i$","Poisson bracket: $\\{f,g\\}=\\sum_i(\\frac{\\partial f}{\\partial q_i}\\frac{\\partial g}{\\partial p_i}-\\frac{\\partial f}{\\partial p_i}\\frac{\\partial g}{\\partial q_i})$, fundamental: $\\{q_i,p_j\\}=\\delta_{ij}$","Noether's theorem: every continuous symmetry has a conserved quantity (energy↔time, momentum↔space)"],
+   why:"Canonical quantization is the structural map $\\{f,g\\}_{\\text{PB}}\\to\\frac{1}{i\\hbar}[\\hat{f},\\hat{g}]$. The canonical commutation relation $[\\hat{x},\\hat{p}]=i\\hbar$ is the quantization of $\\{x,p\\}_{\\text{PB}}=1$. The Heisenberg equation $\\dot{\\hat{A}}=\\frac{i}{\\hbar}[\\hat{H},\\hat{A}]$ is the quantization of $\\dot{A}=\\{A,H\\}_{\\text{PB}}$. Without Hamiltonian mechanics, the transition from classical to quantum appears as unmotivated guesswork rather than the principled structural correspondence it actually is.",
+   hint:"Goldstein — Classical Mechanics, Chapters 7–9 (canonical transformations, Hamilton-Jacobi). Landau & Lifshitz — Mechanics, Chapters 1–7 (elegant, minimal). Arnold — Mathematical Methods of Classical Mechanics (symplectic geometry perspective, most rigorous)."}
+];
+
+let curPrq=-1;
+function selPrq(i){
+  const same=(curPrq===i);
+  curPrq=same?-1:i;
+  document.querySelectorAll('.prq-card').forEach((c,j)=>c.classList.toggle('sel',j===i&&!same));
+  const det=document.getElementById('prq-det');
+  if(same){det.classList.remove('open');return;}
+  const d=PREREQS[i];
+  const tc='t'+d.tier;
+  const tname=d.tier===1?'Tier 1 · Foundation':d.tier===2?'Tier 2 · Structural Mathematics':'Tier 3 · Advanced Prerequisites';
+  det.innerHTML=`
+    <div class="prq-det-tier ${tc}">${tname}</div>
+    <div class="prq-det-name">${d.name}</div>
+    <div class="prq-det-sub">Core Concepts &amp; Key Formulas</div>
+    <div style="background:var(--s3);border-radius:6px;padding:12px 16px;margin-bottom:12px">
+      ${d.concepts.map(c=>`<div class="prq-concept-row">${c}</div>`).join('')}
+    </div>
+    <div class="prq-det-sub">Why Quantum Mechanics Needs This</div>
+    <div class="prq-det-why">${d.why}</div>
+    <div class="prq-det-sub">Depth Required</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cy);margin-bottom:10px">${d.depth}</div>
+    <div class="prq-det-sub">Where to Build / Refresh</div>
+    <div style="font-size:13px;color:var(--t3);line-height:1.6">${d.hint}</div>`;
+  det.classList.add('open');
+  if(typeof renderMathInElement!=='undefined'){
+    renderMathInElement(det,{
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError:false
+    });
+  }
+}
+
+function goP(){
+  document.querySelectorAll('.mod').forEach(m=>m.classList.remove('act'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('act'));
+  document.querySelectorAll('.ns').forEach(n=>n.classList.remove('open'));
+  visited.add('P');
+  document.getElementById('mP').classList.add('act');
+  const btn=document.getElementById('nbP');
+  if(btn) btn.classList.add('act');
+  document.getElementById('sv').textContent='|P, Prerequisites Schema⟩';
+  const tot=MODS.length+1;
+  const p=Math.round(visited.size/tot*100);
+  document.getElementById('pgfill').style.width=p+'%';
+  document.getElementById('pgtxt').textContent=`${visited.size}/${tot}`;
+  // update module dots
+  for(let i=0;i<MODS.length;i++){
+    const d=document.getElementById(`nd${i}`);
+    if(d){d.className='nd';if(visited.has(i))d.classList.add('comp');}
+  }
+  const pd=document.getElementById('ndP');
+  if(pd){pd.className='nd curr';}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─── MODULE DEFINITIONS ──────────────────────────
+const MODS=[
+  {t:"Mathematical Apparatus",s:["Hilbert Space","Dirac Notation","Operators","Spectral Theorem","Tensor Products"]},
+  {t:"Postulates of QM",s:["The Five Postulates","Expectation Values"]},
+  {t:"Wave Mechanics",s:["Representations","Born Rule","Uncertainty Principle"]},
+  {t:"Schrödinger Equation",s:["TDSE","TISE","Infinite Well","Harmonic Oscillator"]},
+  {t:"Angular Momentum & Spin",s:["AM Algebra","Spin & Pauli","Bloch Sphere"]},
+  {t:"Quantum Dynamics",s:["Three Pictures","Path Integral"]},
+  {t:"Entanglement & Density Matrices",s:["Schmidt Decomp.","Bell States","Density Matrices"]},
+  {t:"Measurement & Decoherence",s:["Von Neumann Scheme","Decoherence","POVMs"]},
+  {t:"Approximation Methods",s:["Perturbation Theory","Variational Principle","WKB"]},
+  {t:"Bridge to QC",s:["Qubits","Gates","No-Cloning","Quantum Advantage","References"]}
+];
+
+let cur=0,visited=new Set([0]);
+
+// ─── NAVIGATION ──────────────────────────────────
+function buildNav(){
+  const nav=document.getElementById('qnav');
+  const prqBtn=`<div><button class="nb" id="nbP" onclick="goP()"><span class="nm" style="color:var(--vi)">P</span><span class="nt">Prerequisites Schema</span><span class="nd" id="ndP"></span></button></div>`;
+  nav.innerHTML=prqBtn+MODS.map((m,i)=>`
+    <div>
+      <button class="nb${i===0?' act':''}" onclick="go(${i})">
+        <span class="nm">M${i}</span>
+        <span class="nt">${m.t}</span>
+        <span class="nd${i===0?' curr':''}" id="nd${i}"></span>
+      </button>
+      <div class="ns${i===0?' open':''}" id="ns${i}">
+        ${m.s.map((s,j)=>`<span class="nsi${i===0&&j===0?' act':''}" id="nsi${i}-${j}" onclick="scrollSec(${i},${j})">${s}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function go(idx){
+  document.querySelectorAll('.mod').forEach(m=>m.classList.remove('act'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('act'));
+  document.querySelectorAll('.ns').forEach(n=>n.classList.remove('open'));
+
+  if(idx!==cur) visited.add(cur);
+  cur=idx; visited.add(idx);
+
+  document.getElementById(`m${idx}`).classList.add('act');
+  // find the correct nav button by its onclick attribute rather than DOM index
+  const allNb=document.querySelectorAll('.nb');
+  allNb.forEach(b=>{if(b.getAttribute('onclick')===`go(${idx})`) b.classList.add('act');});
+  document.getElementById(`ns${idx}`).classList.add('open');
+
+  // update dots by ID to avoid index-offset issues with the prepended prereq button
+  for(let i=0;i<MODS.length;i++){
+    const d=document.getElementById(`nd${i}`);
+    if(!d) continue;
+    d.className='nd';
+    if(i===idx) d.classList.add('curr');
+    else if(visited.has(i)) d.classList.add('comp');
+  }
+  const pd=document.getElementById('ndP');
+  if(pd){pd.className='nd'; if(visited.has('P')) pd.classList.add('comp');}
+
+  updateSV(); updatePg();
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(idx===3) setTimeout(dpib,80);
+  if(idx===4) setTimeout(dbloch,80);
+}
+
+function scrollSec(mi,si){
+  go(mi);
+  setTimeout(()=>{
+    const el=document.getElementById(`s${mi}-${si+1}`);
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  },200);
+}
+
+function updateSV(){
+  document.getElementById('sv').textContent=`|M${cur}, ${MODS[cur].t}⟩`;
+}
+function updatePg(){
+  const tot=MODS.length+1;
+  const p=Math.round(visited.size/tot*100);
+  document.getElementById('pgfill').style.width=p+'%';
+  document.getElementById('pgtxt').textContent=`${visited.size}/${tot}`;
+}
+
+// ─── QUIZ TOGGLE ─────────────────────────────────
+function tq(el){el.classList.toggle('open');}
+
+// ─── PARTICLE IN A BOX ───────────────────────────
+let pibMode='psi';
+function togglePIB(){
+  pibMode=pibMode==='psi'?'prob':'psi';
+  document.getElementById('pibbtn').textContent=pibMode==='psi'?'Show |ψ|²':'Show ψ';
+  dpib();
+}
+function dpib(){
+  const cv=document.getElementById('pib'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const n=parseInt(document.getElementById('pibn').value);
+  document.getElementById('pibnv').textContent=n;
+  document.getElementById('pibev').textContent=`${n}²·E₁`;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#040710'; ctx.fillRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle='rgba(26,43,70,.5)'; ctx.lineWidth=1;
+  for(let y=0;y<H;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const pad=44,pH=H-2*pad,pW=W-2*pad,my=H/2;
+  const cols=['#00C4F0','#9B7FFA','#2DD4BF','#F59E0B','#F472B6','#60A5FA','#A3E635'];
+  const col=cols[(n-1)%7];
+
+  // axes
+  ctx.strokeStyle='rgba(74,88,120,.7)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad,pad);ctx.lineTo(pad,H-pad);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+
+  // zero line
+  if(pibMode==='psi'){
+    ctx.strokeStyle='rgba(74,88,120,.4)'; ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(pad,my);ctx.lineTo(W-pad,my);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // wavefunction / probability
+  ctx.beginPath();
+  ctx.strokeStyle=col; ctx.lineWidth=2.2;
+  ctx.shadowBlur=10; ctx.shadowColor=col;
+  const amp=pH*0.38;
+  for(let i=0;i<=pW;i++){
+    const x=i/pW;
+    const psi=Math.sqrt(2)*Math.sin(n*Math.PI*x);
+    const y=pibMode==='psi'?my-psi*amp*0.88:(H-pad)-psi*psi*amp*1.5;
+    if(i===0)ctx.moveTo(pad+i,y);else ctx.lineTo(pad+i,y);
+  }
+  ctx.stroke(); ctx.shadowBlur=0;
+
+  // walls
+  ctx.strokeStyle='rgba(244,114,182,.55)'; ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(pad,pad);ctx.lineTo(pad,H-pad);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(W-pad,pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+
+  // labels
+  ctx.fillStyle=col;
+  ctx.font='12px JetBrains Mono,monospace';
+  ctx.fillText(pibMode==='psi'?`ψ${n}(x)`:`|ψ${n}(x)|²`,pad+10,pad+16);
+  ctx.fillStyle='rgba(74,88,120,.9)';
+  ctx.fillText(`n=${n} | E=${n}²E₁ | nodes=${n-1}`,W-pad-200,pad+16);
+  ctx.fillStyle='rgba(74,88,120,.7)'; ctx.font='11px JetBrains Mono,monospace';
+  ctx.fillText('0',pad-4,H-pad+14);ctx.fillText('L',W-pad-4,H-pad+14);
+}
+
+// ─── BLOCH SPHERE ────────────────────────────────
+function dbloch(){
+  const cv=document.getElementById('bloch'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=100;
+  const th=parseFloat(document.getElementById('bth').value);
+  const ph=parseFloat(document.getElementById('bph').value);
+  document.getElementById('bthv').textContent=th.toFixed(2);
+  document.getElementById('bphv').textContent=ph.toFixed(2);
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#040710'; ctx.fillRect(0,0,W,H);
+
+  // sphere
+  ctx.strokeStyle='rgba(26,43,70,.9)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(cx,cy,R,0,2*Math.PI);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,cy,R,R*.28,0,0,2*Math.PI);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,cy,R*.28,R,0,0,2*Math.PI);ctx.stroke();
+
+  // axes
+  ctx.strokeStyle='rgba(74,88,120,.7)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx,cy-R-14);ctx.lineTo(cx,cy+R+14);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-R-14,cy);ctx.lineTo(cx+R+14,cy);ctx.stroke();
+
+  // labels
+  ctx.fillStyle='rgba(74,88,120,.85)'; ctx.font='11px JetBrains Mono,monospace';
+  ctx.fillText('|0⟩',cx+4,cy-R-5);
+  ctx.fillText('|1⟩',cx+4,cy+R+14);
+  ctx.fillText('|+⟩',cx+R+6,cy+4);
+  ctx.fillText('|-⟩',cx-R-24,cy+4);
+
+  // Bloch vector 3D→2D projection
+  const bx=Math.sin(th)*Math.cos(ph);
+  const by=Math.sin(th)*Math.sin(ph);
+  const bz=Math.cos(th);
+  const px=cx+R*(bx-by*.38);
+  const py=cy-R*(bz-by*.09);
+
+  // shadow
+  ctx.strokeStyle='rgba(0,196,240,.18)'; ctx.setLineDash([3,3]); ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cx+R*(bx-by*.38),cy+R*.28);ctx.lineTo(px,py);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // vector
+  ctx.strokeStyle='#00C4F0'; ctx.lineWidth=2.5;
+  ctx.shadowBlur=12; ctx.shadowColor='#00C4F0';
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(px,py);ctx.stroke();
+  ctx.shadowBlur=0;
+
+  ctx.fillStyle='#00C4F0';
+  ctx.beginPath();ctx.arc(px,py,5.5,0,2*Math.PI);ctx.fill();
+
+  // state info
+  const c0=(Math.cos(th/2)).toFixed(3);
+  const c1=(Math.sin(th/2)).toFixed(3);
+  const p0=(Math.cos(th/2)**2).toFixed(4);
+  const p1=(Math.sin(th/2)**2).toFixed(4);
+  document.getElementById('bstate').innerHTML=
+    `|ψ⟩ = ${c0}|0⟩<br>+ e<sup>i${ph.toFixed(2)}</sup>·${c1}|1⟩`;
+  document.getElementById('bprob').innerHTML=
+    `P(|0⟩) = cos²(θ/2) = ${p0}<br>P(|1⟩) = sin²(θ/2) = ${p1}`;
+}
+
+// ─── BELL STATE EXPLORER ─────────────────────────
+const BELL=[
+  {n:'|Φ⁺⟩',f:'(1/√2)(|00⟩ + |11⟩)',sch:'λ₁=λ₂=1/√2 · Schmidt rank 2 · Maximally entangled',ent:'S(ρ_A) = ln 2 (maximum for 1 qubit)',corr:'Z-basis: perfect correlation. A=0 ↔ B=0 | A=1 ↔ B=1.',app:'Quantum teleportation, superdense coding, QKD BBM92'},
+  {n:'|Φ⁻⟩',f:'(1/√2)(|00⟩ − |11⟩)',sch:'λ₁=λ₂=1/√2 · Schmidt rank 2 · Maximally entangled',ent:'S(ρ_A) = ln 2',corr:'Z-basis: perfect correlation (same as |Φ⁺⟩). Relative phase observable in X/Y basis measurements.',app:'CHSH inequality violation. E91 QKD protocol.'},
+  {n:'|Ψ⁺⟩',f:'(1/√2)(|01⟩ + |10⟩)',sch:'λ₁=λ₂=1/√2 · Schmidt rank 2 · Maximally entangled',ent:'S(ρ_A) = ln 2',corr:'Z-basis: perfect anti-correlation. A=0 ↔ B=1 | A=1 ↔ B=0.',app:'Bell inequality tests, quantum repeaters, bit-flip code basis.'},
+  {n:'|Ψ⁻⟩',f:'(1/√2)(|01⟩ − |10⟩)',sch:'λ₁=λ₂=1/√2 · Schmidt rank 2 · Maximally entangled',ent:'S(ρ_A) = ln 2',corr:'Singlet state: anti-correlated in ALL measurement bases. Rotationally invariant: (U⊗U)|Ψ⁻⟩=|Ψ⁻⟩. Total spin = 0.',app:'EPR paradox (original). E91 protocol. Quantum metrology.'},
+];
+function sb(i){
+  document.querySelectorAll('.bc').forEach((c,j)=>c.classList.toggle('sel',j===i));
+  const d=BELL[i];
+  document.getElementById('binfo').innerHTML=`
+    <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--vi);font-size:14px;margin-bottom:11px">${d.n} = ${d.f}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.15em;color:var(--t3);margin-bottom:4px">SCHMIDT DECOMPOSITION</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--te)">${d.sch}</div></div>
+      <div><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.15em;color:var(--t3);margin-bottom:4px">ENTANGLEMENT ENTROPY</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--te)">${d.ent}</div></div>
+      <div style="grid-column:1/-1"><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.15em;color:var(--t3);margin-bottom:4px">MEASUREMENT CORRELATIONS</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:12px;color:var(--t2)">${d.corr}</div></div>
+      <div style="grid-column:1/-1"><div style="font-family:'Space Grotesk',sans-serif;font-size:10px;letter-spacing:.15em;color:var(--t3);margin-bottom:4px">APPLICATIONS</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:12px;color:var(--cy)">${d.app}</div></div>
+    </div>`;
+}
+
+// ─── INIT ─────────────────────────────────────────
+window.addEventListener('load',()=>{
+  buildNav();
+  updateSV(); updatePg();
+  if(typeof renderMathInElement!=='undefined'){
+    renderMathInElement(document.body,{
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError:false,trust:true
+    });
+  }
+  sb(0);
+  dpib();
+  dbloch();
+});
+</script>
+</body>
+</html>

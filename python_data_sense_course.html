@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso Pro — Python & Data Sense · Turing</title>
+<script>
+  window.MathJax = { tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+<style>
+:root{
+  --paper:#0F0F17; --panel:#171722; --panel2:#1D1D2A; --ink:#ECECF4; --ink-soft:#9B9BB4;
+  --line:#2A2A3C; --accent:#5B8DEF; --accent2:#8B5CF6; --accent-soft:#182238;
+  --good:#4ADE80; --warn:#FCD34D; --bad:#F87171; --code-bg:#0A0A12; --code-text:#DCDCEC;
+  --svg-bg:#12121C; --svg-stroke:#3A3A52; --svg-node:#5B8DEF; --svg-node2:#8B5CF6;
+  --svg-good:#4ADE80; --svg-bad:#F87171; --svg-text:#C8C8DE; --svg-warn:#FCD34D;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.7}
+.layout{display:flex;max-width:1280px;margin:0 auto}
+
+nav.sidebar{
+  width:280px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:26px 14px;border-right:1px solid var(--line);background:var(--panel);
+}
+nav.sidebar .brand{font-size:15px;font-weight:700;padding:0 10px 14px;color:var(--ink)}
+nav.sidebar .brand span{color:var(--accent)}
+nav.sidebar h3{font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-soft);margin:20px 10px 8px;}
+nav.sidebar a{display:block;padding:6px 10px;border-radius:6px;color:var(--ink-soft);text-decoration:none;font-size:12.5px;transition:.12s}
+nav.sidebar a:hover{background:var(--accent-soft);color:var(--ink)}
+nav.sidebar a.done{color:var(--good)}
+.progress-wrap{padding:10px;margin-top:16px}
+.progress-bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .3s}
+.progress-label{font-size:11px;color:var(--ink-soft);margin-top:6px;text-align:center}
+
+main{flex:1;padding:38px 52px;min-width:0}
+header.top{margin-bottom:40px;padding-bottom:26px;border-bottom:2px solid var(--ink)}
+header.top .badge{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0A0A12;font-size:11px;padding:4px 11px;border-radius:20px;margin-bottom:14px;letter-spacing:0.04em;font-weight:700}
+header.top h1{font-size:2.1rem;margin-bottom:10px;letter-spacing:-0.02em}
+header.top p{color:var(--ink-soft);max-width:780px}
+
+section.topic{margin-bottom:64px;scroll-margin-top:16px}
+section.topic > h2{font-size:1.6rem;margin-bottom:8px;display:flex;align-items:center;gap:12px;letter-spacing:-0.01em;padding-bottom:12px;border-bottom:1px solid var(--line)}
+section.topic > h2 .num{font-size:.85rem;color:var(--accent);font-weight:700;background:var(--accent-soft);padding:3px 9px;border-radius:6px}
+section.topic .check{cursor:pointer;font-size:1.15rem;user-select:none;margin-left:auto}
+section.topic > p.lead{color:var(--ink-soft);margin:14px 0 20px;max-width:820px;font-size:1.02rem}
+h3.sub{font-size:1.18rem;margin:30px 0 12px;color:var(--ink);display:flex;align-items:center;gap:8px}
+h3.sub::before{content:'';width:4px;height:18px;background:var(--accent);border-radius:2px}
+h4.subsub{font-size:1rem;margin:20px 0 8px;color:var(--accent)}
+p{margin-bottom:12px}
+ul,ol{margin:10px 0 14px 22px}
+li{margin-bottom:6px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin-bottom:18px}
+.card h4{font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);margin-bottom:12px}
+
+pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6;margin:12px 0;border:1px solid var(--line)}
+code{font-family:'SF Mono',Consolas,Monaco,monospace}
+p code,li code,td code{background:var(--panel2);color:#B8C4E8;padding:1px 6px;border-radius:4px;font-size:0.88em}
+.cmt{color:#6B7280}
+.kw{color:#C792EA}
+.str{color:#C3E88D}
+.num2{color:#F78C6C}
+.fn{color:#82AAFF}
+
+.math-box{background:var(--accent-soft);border-left:3px solid var(--accent);padding:14px 20px;border-radius:0 8px 8px 0;margin:14px 0}
+.math-box strong{color:#9DBBF9}
+
+.svg-wrap{background:var(--svg-bg);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0;text-align:center}
+.svg-wrap svg{max-width:100%;height:auto}
+.svg-cap{font-size:12.5px;color:var(--ink-soft);margin-top:10px;font-style:italic}
+
+details.exercise{background:#211C10;border:1px solid #5C4B1E;border-radius:8px;padding:14px 20px;margin:12px 0}
+details.exercise summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--warn)}
+details.exercise summary::marker{color:#D97706}
+details.exercise .answer{margin-top:14px;padding-top:14px;border-top:1px solid #5C4B1E}
+details.exercise .answer strong{color:var(--good)}
+
+.trap{background:#251313;border-left:3px solid var(--bad);padding:14px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14.5px}
+.trap strong{color:var(--bad)}
+.tip{background:#0F2318;border-left:3px solid var(--good);padding:14px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14.5px}
+.tip strong{color:var(--good)}
+.key{background:#1A1633;border-left:3px solid var(--accent2);padding:14px 20px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14.5px}
+.key strong{color:#B79DF9}
+
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top}
+th{background:var(--panel2);color:var(--accent);font-weight:600}
+tr:nth-child(even) td{background:rgba(255,255,255,0.015)}
+
+.exam-note{display:inline-block;background:var(--accent2);color:#0A0A12;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;letter-spacing:.03em;vertical-align:middle}
+
+@media (max-width:920px){ nav.sidebar{display:none} main{padding:24px} }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+  <div class="brand">Curso <span>Pro</span> · Turing</div>
+  <h3>Bloque 1 · Python</h3>
+  <a href="#py-1" data-id="py-1">1 · Modelo de memoria y objetos</a>
+  <a href="#py-2" data-id="py-2">2 · Estructuras de datos</a>
+  <a href="#py-3" data-id="py-3">3 · Comprehensions</a>
+  <a href="#py-4" data-id="py-4">4 · Funciones y scope (LEGB)</a>
+  <a href="#py-5" data-id="py-5">5 · Decoradores</a>
+  <a href="#py-6" data-id="py-6">6 · Excepciones</a>
+  <a href="#py-7" data-id="py-7">7 · Iteradores y generadores</a>
+  <a href="#py-8" data-id="py-8">8 · OOP a fondo</a>
+  <a href="#py-9" data-id="py-9">9 · Built-ins y functional</a>
+  <a href="#py-10" data-id="py-10">10 · Strings y regex</a>
+  <a href="#py-11" data-id="py-11">11 · Complejidad (Big-O)</a>
+  <a href="#py-12" data-id="py-12">12 · Pandas / NumPy</a>
+  <h3>Bloque 2 · Data Sense</h3>
+  <a href="#ds-1" data-id="ds-1">1 · Estadística descriptiva</a>
+  <a href="#ds-2" data-id="ds-2">2 · Distribuciones</a>
+  <a href="#ds-3" data-id="ds-3">3 · Correlación y confusión</a>
+  <a href="#ds-4" data-id="ds-4">4 · Sesgos de muestreo</a>
+  <a href="#ds-5" data-id="ds-5">5 · Probabilidad y Bayes</a>
+  <a href="#ds-6" data-id="ds-6">6 · Métricas y clasificación</a>
+  <a href="#ds-7" data-id="ds-7">7 · A/B testing e inferencia</a>
+  <a href="#ds-8" data-id="ds-8">8 · SQL analítico</a>
+  <a href="#ds-9" data-id="ds-9">9 · Regresión y modelado</a>
+  <h3>Bloque 3 · El trabajo</h3>
+  <a href="#job-1" data-id="job-1">1 · SFT, RLHF y evals</a>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+    <div class="progress-label" id="plabel">0 / 22 temas</div>
+  </div>
+</nav>
+<main>
+<header class="top">
+  <span class="badge">CURSO PRO · NIVEL EXHAUSTIVO</span>
+  <h1>Python MCQ + Data Sense APT</h1>
+  <p>Cada tema está desarrollado a profundidad, con teoría, código anotado, diagramas y ejercicios resueltos. Marca ✓ cada tema cuando lo domines (clic en el círculo a la derecha del título) para ver tu avance en la barra lateral. El Bloque 3 te prepara específicamente para el contenido de la vacante de RLHF/SFT.</p>
+</header>
+
+<!-- ================= SECCIONES ================= -->
+<section class="topic" id="py-1">
+  <h2><span class="num">PY 1</span> Modelo de memoria y objetos <span class="check" onclick="toggleDone('py-1', this)">○</span></h2>
+  <p class="lead">Todo en Python es un objeto, y las variables son <em>etiquetas</em> que apuntan a objetos, no cajas que contienen valores. Entender esto de raíz resuelve el 40% de las preguntas trampa del MCQ: mutabilidad, <code>is</code> vs <code>==</code>, copias, y argumentos por defecto.</p>
+
+  <h3 class="sub">Variables = etiquetas, no cajas</h3>
+  <div class="card">
+    <p>Cuando escribes <code>x = [1, 2, 3]</code>, Python crea un objeto lista en memoria y hace que la etiqueta <code>x</code> apunte a él. Si luego escribes <code>y = x</code>, <strong>no copias la lista</strong>: creas una segunda etiqueta que apunta al <em>mismo</em> objeto.</p>
+    <pre><code><span class="kw">x</span> = [<span class="num2">1</span>, <span class="num2">2</span>, <span class="num2">3</span>]
+<span class="kw">y</span> = x           <span class="cmt"># y apunta al MISMO objeto que x</span>
+y.append(<span class="num2">4</span>)
+<span class="fn">print</span>(x)         <span class="cmt"># [1, 2, 3, 4]  ← x también cambió!</span>
+<span class="fn">print</span>(x <span class="kw">is</span> y)    <span class="cmt"># True  ← misma identidad en memoria</span></code></pre>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 620 250" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <!-- variables -->
+      <rect x="30" y="60" width="90" height="42" rx="6" fill="#182238" stroke="#5B8DEF"/>
+      <text x="75" y="86" fill="#ECECF4" font-size="18" text-anchor="middle">x</text>
+      <rect x="30" y="150" width="90" height="42" rx="6" fill="#182238" stroke="#8B5CF6"/>
+      <text x="75" y="176" fill="#ECECF4" font-size="18" text-anchor="middle">y</text>
+      <text x="75" y="35" fill="#9B9BB4" font-size="12" text-anchor="middle">etiquetas</text>
+
+      <!-- object -->
+      <rect x="360" y="90" width="230" height="70" rx="8" fill="#1D1D2A" stroke="#4ADE80" stroke-width="2"/>
+      <text x="475" y="70" fill="#9B9BB4" font-size="12" text-anchor="middle">objeto lista en memoria (id: 0x7f3a)</text>
+      <rect x="380" y="108" width="36" height="34" rx="4" fill="#0A0A12" stroke="#3A3A52"/><text x="398" y="130" fill="#F78C6C" font-size="15" text-anchor="middle">1</text>
+      <rect x="424" y="108" width="36" height="34" rx="4" fill="#0A0A12" stroke="#3A3A52"/><text x="442" y="130" fill="#F78C6C" font-size="15" text-anchor="middle">2</text>
+      <rect x="468" y="108" width="36" height="34" rx="4" fill="#0A0A12" stroke="#3A3A52"/><text x="486" y="130" fill="#F78C6C" font-size="15" text-anchor="middle">3</text>
+      <rect x="512" y="108" width="36" height="34" rx="4" fill="#0A0A12" stroke="#3A3A52"/><text x="530" y="130" fill="#F78C6C" font-size="15" text-anchor="middle">4</text>
+
+      <!-- arrows -->
+      <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#5B8DEF"/></marker>
+      <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8B5CF6"/></marker></defs>
+      <line x1="120" y1="81" x2="358" y2="115" stroke="#5B8DEF" stroke-width="2" marker-end="url(#ar)"/>
+      <line x1="120" y1="171" x2="358" y2="140" stroke="#8B5CF6" stroke-width="2" marker-end="url(#ar2)"/>
+    </svg>
+    <div class="svg-cap">Dos etiquetas, un solo objeto. Modificar por <code>y</code> se ve reflejado en <code>x</code> porque comparten identidad.</div>
+  </div>
+
+  <h3 class="sub">Mutable vs inmutable</h3>
+  <div class="card">
+    <table>
+      <tr><th>Inmutables (no cambian in-place)</th><th>Mutables (cambian in-place)</th></tr>
+      <tr><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>tuple</code>, <code>frozenset</code>, <code>bytes</code></td><td><code>list</code>, <code>dict</code>, <code>set</code>, <code>bytearray</code>, objetos de clases propias</td></tr>
+    </table>
+    <p>Con inmutables, "modificar" en realidad crea un objeto nuevo:</p>
+    <pre><code><span class="kw">s</span> = <span class="str">"hola"</span>
+<span class="fn">print</span>(<span class="fn">id</span>(s))       <span class="cmt"># 0x...A</span>
+s = s + <span class="str">"!"</span>       <span class="cmt"># NO modifica; crea un string nuevo</span>
+<span class="fn">print</span>(<span class="fn">id</span>(s))       <span class="cmt"># 0x...B  ← dirección distinta</span></code></pre>
+  </div>
+
+  <h3 class="sub"><code>is</code> vs <code>==</code><span class="exam-note">MUY PREGUNTADO</span></h3>
+  <div class="card">
+    <p><code>==</code> pregunta <em>"¿tienen el mismo valor?"</em>. <code>is</code> pregunta <em>"¿son literalmente el mismo objeto en memoria?"</em> (compara <code>id()</code>).</p>
+    <pre><code><span class="kw">a</span> = [<span class="num2">1</span>, <span class="num2">2</span>, <span class="num2">3</span>]
+<span class="kw">b</span> = [<span class="num2">1</span>, <span class="num2">2</span>, <span class="num2">3</span>]
+a == b    <span class="cmt"># True  — mismo contenido</span>
+a <span class="kw">is</span> b    <span class="cmt"># False — objetos distintos</span></code></pre>
+  </div>
+  <div class="trap">
+    <strong>Caché de enteros pequeños:</strong> Python pre-crea los enteros de <code>-5</code> a <code>256</code>, así que comparten identidad. Fuera de ese rango, no.
+    <pre><code><span class="num2">256</span> <span class="kw">is</span> <span class="num2">256</span>    <span class="cmt"># True  (cacheado)</span>
+<span class="num2">257</span> <span class="kw">is</span> <span class="num2">257</span>    <span class="cmt"># puede ser False fuera del rango cacheado</span></code></pre>
+    Por eso la regla de oro: usa <code>==</code> para valores y reserva <code>is</code> solo para <code>None</code> (<code>if x is None:</code>).
+  </div>
+
+  <h3 class="sub">Copia superficial vs profunda</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <text x="160" y="24" fill="#FCD34D" font-size="13" text-anchor="middle" font-weight="bold">SHALLOW copy</text>
+      <text x="480" y="24" fill="#4ADE80" font-size="13" text-anchor="middle" font-weight="bold">DEEP copy</text>
+      <!-- shallow -->
+      <rect x="40" y="45" width="80" height="34" rx="5" fill="#182238" stroke="#5B8DEF"/><text x="80" y="68" fill="#ECECF4" font-size="13" text-anchor="middle">original</text>
+      <rect x="40" y="130" width="80" height="34" rx="5" fill="#182238" stroke="#8B5CF6"/><text x="80" y="153" fill="#ECECF4" font-size="13" text-anchor="middle">copia</text>
+      <rect x="200" y="88" width="90" height="34" rx="5" fill="#251313" stroke="#F87171"/><text x="245" y="111" fill="#F87171" font-size="12" text-anchor="middle">[3, 4]</text>
+      <line x1="120" y1="62" x2="198" y2="98" stroke="#5B8DEF" stroke-width="2"/>
+      <line x1="120" y1="147" x2="198" y2="112" stroke="#8B5CF6" stroke-width="2"/>
+      <text x="160" y="200" fill="#9B9BB4" font-size="11" text-anchor="middle">la sublista se COMPARTE →</text>
+      <text x="160" y="215" fill="#F87171" font-size="11" text-anchor="middle">tocar una afecta a la otra</text>
+      <!-- deep -->
+      <rect x="360" y="45" width="80" height="34" rx="5" fill="#182238" stroke="#5B8DEF"/><text x="400" y="68" fill="#ECECF4" font-size="13" text-anchor="middle">original</text>
+      <rect x="360" y="130" width="80" height="34" rx="5" fill="#182238" stroke="#8B5CF6"/><text x="400" y="153" fill="#ECECF4" font-size="13" text-anchor="middle">copia</text>
+      <rect x="520" y="45" width="90" height="34" rx="5" fill="#0F2318" stroke="#4ADE80"/><text x="565" y="68" fill="#4ADE80" font-size="12" text-anchor="middle">[3, 4]</text>
+      <rect x="520" y="130" width="90" height="34" rx="5" fill="#0F2318" stroke="#4ADE80"/><text x="565" y="153" fill="#4ADE80" font-size="12" text-anchor="middle">[3, 4]</text>
+      <line x1="440" y1="62" x2="518" y2="62" stroke="#5B8DEF" stroke-width="2"/>
+      <line x1="440" y1="147" x2="518" y2="147" stroke="#8B5CF6" stroke-width="2"/>
+      <text x="485" y="205" fill="#4ADE80" font-size="11" text-anchor="middle">sublistas independientes</text>
+    </svg>
+    <div class="svg-cap">Shallow copia solo el contenedor externo; los objetos anidados siguen compartidos. Deep copia todo recursivamente.</div>
+  </div>
+  <div class="card">
+    <pre><code><span class="kw">import</span> copy
+original = [[<span class="num2">1</span>, <span class="num2">2</span>], [<span class="num2">3</span>, <span class="num2">4</span>]]
+shallow = original.copy()        <span class="cmt"># o original[:] o list(original)</span>
+deep    = copy.deepcopy(original)
+
+shallow[<span class="num2">0</span>].append(<span class="num2">99</span>)   <span class="cmt"># TAMBIÉN modifica original[0]</span>
+deep[<span class="num2">0</span>].append(<span class="num2">99</span>)      <span class="cmt"># NO toca original</span></code></pre>
+  </div>
+
+  <div class="trap">
+    <strong>La trampa #1 de todo examen — argumento por defecto mutable:</strong>
+    <pre><code><span class="kw">def</span> <span class="fn">f</span>(x, lst=[]):     <span class="cmt"># la lista se crea UNA vez, al definir la función</span>
+    lst.append(x)
+    <span class="kw">return</span> lst
+
+<span class="fn">f</span>(<span class="num2">1</span>)   <span class="cmt"># [1]</span>
+<span class="fn">f</span>(<span class="num2">2</span>)   <span class="cmt"># [1, 2]  ← NO [2]! la misma lista persiste entre llamadas</span></code></pre>
+    <strong>Solución correcta:</strong> usa <code>None</code> como centinela.
+    <pre><code><span class="kw">def</span> <span class="fn">f</span>(x, lst=<span class="kw">None</span>):
+    <span class="kw">if</span> lst <span class="kw">is</span> <span class="kw">None</span>:
+        lst = []
+    lst.append(x)
+    <span class="kw">return</span> lst</code></pre>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — ¿Qué imprime?</summary>
+    <pre><code><span class="kw">def</span> <span class="fn">add</span>(item, lst=[]):
+    lst.append(item)
+    <span class="kw">return</span> lst
+<span class="fn">print</span>(<span class="fn">add</span>(<span class="str">'a'</span>))
+<span class="fn">print</span>(<span class="fn">add</span>(<span class="str">'b'</span>))</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>['a']</code> y luego <code>['a', 'b']</code>. La lista por defecto se crea una sola vez y persiste entre llamadas.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — identidad</summary>
+    <pre><code><span class="kw">a</span> = <span class="num2">1000</span>
+<span class="kw">b</span> = <span class="num2">1000</span>
+<span class="fn">print</span>(a == b, a <span class="kw">is</span> b)</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>True</code> y (típicamente) <code>False</code>. Mismo valor, pero 1000 está fuera del rango cacheado (-5 a 256), así que son objetos distintos. Nota: en algunos entornos el intérprete optimiza literales en la misma línea, por eso <code>is</code> con enteros es impredecible y no se debe usar.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 3 — copia superficial</summary>
+    <pre><code><span class="kw">a</span> = [[<span class="num2">1</span>], [<span class="num2">2</span>]]
+<span class="kw">b</span> = a[:]
+b[<span class="num2">0</span>].append(<span class="num2">9</span>)
+b.append([<span class="num2">3</span>])
+<span class="fn">print</span>(a)</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>[[1, 9], [2]]</code>. El <code>append(9)</code> sobre <code>b[0]</code> afecta a <code>a</code> porque la sublista se comparte (shallow). Pero <code>b.append([3])</code> solo agrega al contenedor externo de <code>b</code>, que sí es independiente.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-2">
+  <h2><span class="num">PY 2</span> Estructuras de datos <span class="check" onclick="toggleDone('py-2', this)">○</span></h2>
+  <p class="lead">Listas, tuplas, diccionarios y sets: sus propiedades, sus métodos, y cuándo elegir cada uno. Las preguntas de examen suelen pedir el output exacto de una secuencia de operaciones, o cuál estructura es óptima para un caso.</p>
+
+  <h3 class="sub">Tabla de decisión</h3>
+  <div class="card">
+    <table>
+      <tr><th>Tipo</th><th>Mutable</th><th>Ordenado</th><th>Duplicados</th><th>Búsqueda <code>x in</code></th><th>Uso típico</th></tr>
+      <tr><td><code>list</code></td><td>Sí</td><td>Sí</td><td>Sí</td><td>O(n)</td><td>secuencia ordenada que cambia</td></tr>
+      <tr><td><code>tuple</code></td><td>No</td><td>Sí</td><td>Sí</td><td>O(n)</td><td>registro fijo, llave de dict</td></tr>
+      <tr><td><code>dict</code></td><td>Sí</td><td>Sí*</td><td>llaves únicas</td><td>O(1)</td><td>mapeo llave→valor</td></tr>
+      <tr><td><code>set</code></td><td>Sí</td><td>No</td><td>No</td><td>O(1)</td><td>pertenencia, quitar duplicados</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:var(--ink-soft)">*Los <code>dict</code> preservan el orden de inserción desde Python 3.7.</p>
+  </div>
+  <div class="tip"><strong>Regla de oro de rendimiento:</strong> si haces muchas búsquedas <code>x in coleccion</code>, usa <code>set</code> o <code>dict</code> (O(1)) en vez de <code>list</code> (O(n)). Esto convierte algoritmos O(n²) en O(n) — es la pregunta de optimización más común.</div>
+
+  <h3 class="sub">Métodos de listas</h3>
+  <div class="card">
+    <pre><code>lst.append(x)        <span class="cmt"># agrega UN elemento al final</span>
+lst.extend([a, b])   <span class="cmt"># agrega VARIOS (aplana un nivel)</span>
+lst.insert(<span class="num2">0</span>, x)     <span class="cmt"># inserta en posición i — O(n), desplaza el resto</span>
+lst.pop()            <span class="cmt"># quita y regresa el último; pop(i) para un índice</span>
+lst.remove(x)        <span class="cmt"># quita la PRIMERA ocurrencia de x por valor</span>
+lst.sort()           <span class="cmt"># ordena IN-PLACE (modifica lst, regresa None)</span>
+sorted(lst)          <span class="cmt"># regresa una NUEVA lista ordenada</span>
+lst.reverse()        <span class="cmt"># invierte in-place</span>
+lst.count(x)         <span class="cmt"># cuántas veces aparece x</span>
+lst.index(x)         <span class="cmt"># posición de la primera x (ValueError si no está)</span></code></pre>
+  </div>
+  <div class="trap"><strong>Trampa <code>append</code> vs <code>extend</code>:</strong> <code>[1,2].append([3,4])</code> da <code>[1, 2, [3, 4]]</code> (anida), mientras que <code>[1,2].extend([3,4])</code> da <code>[1, 2, 3, 4]</code> (aplana). Y ojo: <code>lst.sort()</code> regresa <code>None</code>, así que <code>x = lst.sort()</code> deja <code>x = None</code> — error clásico de MCQ.</div>
+
+  <h3 class="sub">Diccionarios</h3>
+  <div class="card">
+    <pre><code>d.get(<span class="str">'k'</span>, <span class="str">'default'</span>)     <span class="cmt"># no lanza KeyError si falta la llave</span>
+d.setdefault(<span class="str">'k'</span>, [])      <span class="cmt"># crea la llave con [] si no existe, y la regresa</span>
+d.keys() / d.values() / d.items()
+d.pop(<span class="str">'k'</span>)                <span class="cmt"># quita y regresa el valor</span>
+{**d1, **d2}              <span class="cmt"># combinar (3.5+); gana d2 en llaves repetidas</span>
+d1 | d2                   <span class="cmt"># combinar (3.9+)</span>
+
+<span class="cmt"># Patrón de conteo idiomático</span>
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+Counter(<span class="str">"banana"</span>)         <span class="cmt"># {'a': 3, 'n': 2, 'b': 1}</span></code></pre>
+  </div>
+
+  <h3 class="sub">Operaciones de conjuntos (sets)</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <g>
+        <circle cx="90" cy="90" r="42" fill="#5B8DEF" fill-opacity="0.28" stroke="#5B8DEF"/>
+        <circle cx="130" cy="90" r="42" fill="#8B5CF6" fill-opacity="0.28" stroke="#8B5CF6"/>
+        <text x="110" y="165" fill="#C8C8DE" font-size="12" text-anchor="middle">a | b (unión)</text>
+      </g>
+      <g transform="translate(170,0)">
+        <circle cx="90" cy="90" r="42" fill="none" stroke="#5B8DEF"/>
+        <circle cx="130" cy="90" r="42" fill="none" stroke="#8B5CF6"/>
+        <path d="M 110 55 A 42 42 0 0 1 110 125 A 42 42 0 0 1 110 55" fill="#4ADE80" fill-opacity="0.45"/>
+        <text x="110" y="165" fill="#C8C8DE" font-size="12" text-anchor="middle">a &amp; b (intersección)</text>
+      </g>
+      <g transform="translate(340,0)">
+        <circle cx="90" cy="90" r="42" fill="#5B8DEF" fill-opacity="0.28" stroke="#5B8DEF"/>
+        <circle cx="130" cy="90" r="42" fill="#171722" stroke="#8B5CF6"/>
+        <text x="110" y="165" fill="#C8C8DE" font-size="12" text-anchor="middle">a - b (diferencia)</text>
+      </g>
+      <g transform="translate(500,0)">
+        <circle cx="90" cy="90" r="42" fill="#5B8DEF" fill-opacity="0.28" stroke="#5B8DEF"/>
+        <circle cx="130" cy="90" r="42" fill="#8B5CF6" fill-opacity="0.28" stroke="#8B5CF6"/>
+        <path d="M 110 55 A 42 42 0 0 1 110 125 A 42 42 0 0 1 110 55" fill="#171722"/>
+        <text x="110" y="165" fill="#C8C8DE" font-size="12" text-anchor="middle">a ^ b (simétrica)</text>
+      </g>
+    </svg>
+    <div class="svg-cap">Los cuatro operadores de conjuntos. <code>^</code> = elementos que están en uno u otro pero no en ambos.</div>
+  </div>
+  <div class="card">
+    <pre><code>a = {<span class="num2">1</span>, <span class="num2">2</span>, <span class="num2">3</span>};  b = {<span class="num2">2</span>, <span class="num2">3</span>, <span class="num2">4</span>}
+a | b   <span class="cmt"># {1, 2, 3, 4}   unión</span>
+a & b   <span class="cmt"># {2, 3}         intersección</span>
+a - b   <span class="cmt"># {1}            en a pero no en b</span>
+a ^ b   <span class="cmt"># {1, 4}         en uno pero no en ambos</span>
+a.issubset(b)      <span class="cmt"># ¿a está contenido en b?</span></code></pre>
+  </div>
+
+  <h3 class="sub">Slicing y desempaquetado</h3>
+  <div class="card">
+    <pre><code>lst[start:stop:step]
+lst[::-<span class="num2">1</span>]      <span class="cmt"># invierte</span>
+lst[:-<span class="num2">1</span>]      <span class="cmt"># todo menos el último</span>
+lst[::<span class="num2">2</span>]       <span class="cmt"># uno de cada dos</span>
+
+a, b, *resto = [<span class="num2">1</span>,<span class="num2">2</span>,<span class="num2">3</span>,<span class="num2">4</span>,<span class="num2">5</span>]   <span class="cmt"># a=1, b=2, resto=[3,4,5]</span>
+a, *medio, z  = [<span class="num2">1</span>,<span class="num2">2</span>,<span class="num2">3</span>,<span class="num2">4</span>,<span class="num2">5</span>]   <span class="cmt"># a=1, medio=[2,3,4], z=5</span>
+(a, b) = (b, a)                    <span class="cmt"># swap sin variable temporal</span></code></pre>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — sort regresa None</summary>
+    <pre><code>nums = [<span class="num2">3</span>, <span class="num2">1</span>, <span class="num2">2</span>]
+x = nums.sort()
+<span class="fn">print</span>(x, nums)</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>None [1, 2, 3]</code>. <code>.sort()</code> ordena in-place y regresa <code>None</code>; para obtener la lista usa <code>sorted(nums)</code>.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — desempaquetado</summary>
+    <pre><code>a, *b, c = [<span class="num2">10</span>, <span class="num2">20</span>, <span class="num2">30</span>, <span class="num2">40</span>]
+<span class="fn">print</span>(a, b, c)</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>10 [20, 30] 40</code>. El <code>*b</code> absorbe todo lo del medio como lista.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 3 — quitar duplicados preservando orden</summary>
+    <p>¿Cómo quitas duplicados de <code>[3, 1, 3, 2, 1]</code> conservando el primer orden de aparición?</p>
+    <div class="answer"><strong>Respuesta:</strong> <code>list(dict.fromkeys([3,1,3,2,1]))</code> → <code>[3, 1, 2]</code>. Un <code>set</code> quitaría duplicados pero perdería el orden; <code>dict.fromkeys</code> aprovecha que los dicts preservan orden de inserción.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-3">
+  <h2><span class="num">PY 3</span> Comprehensions <span class="check" onclick="toggleDone('py-3', this)">○</span></h2>
+  <p class="lead">La forma idiomática de construir listas, dicts, sets y generadores en una línea. En el MCQ te dan una comprehension y piden el output exacto — la clave es leerla en el orden correcto.</p>
+
+  <h3 class="sub">Cómo leer una comprehension</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 600 150" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="20" y="55" width="560" height="44" rx="8" fill="#0A0A12" stroke="#3A3A52"/>
+      <text x="45" y="83" font-size="16" fill="#C3E88D">x**2</text>
+      <text x="140" y="83" font-size="16" fill="#C792EA">for x in range(6)</text>
+      <text x="360" y="83" font-size="16" fill="#F78C6C">if x % 2 == 0</text>
+      <text x="80" y="35" font-size="11" fill="#4ADE80" text-anchor="middle">③ transforma</text>
+      <line x1="80" y1="40" x2="80" y2="55" stroke="#4ADE80"/>
+      <text x="220" y="128" font-size="11" fill="#8B5CF6" text-anchor="middle">① itera</text>
+      <line x1="220" y1="100" x2="220" y2="115" stroke="#8B5CF6"/>
+      <text x="415" y="128" font-size="11" fill="#F78C6C" text-anchor="middle">② filtra</text>
+      <line x1="415" y1="100" x2="415" y2="115" stroke="#F78C6C"/>
+    </svg>
+    <div class="svg-cap">Orden mental: primero itera, luego filtra con <code>if</code>, y lo que sobrevive se transforma. Resultado: <code>[0, 4, 16]</code>.</div>
+  </div>
+  <div class="card">
+    <pre><code>[x**<span class="num2">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">6</span>) <span class="kw">if</span> x % <span class="num2">2</span> == <span class="num2">0</span>]   <span class="cmt"># [0, 4, 16]  lista</span>
+{x: x**<span class="num2">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">4</span>)}                 <span class="cmt"># {0:0,1:1,2:4,3:9}  dict</span>
+{x <span class="kw">for</span> x <span class="kw">in</span> [<span class="num2">1</span>,<span class="num2">1</span>,<span class="num2">2</span>,<span class="num2">3</span>]}                    <span class="cmt"># {1, 2, 3}  set (sin duplicados)</span>
+(x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">5</span>))                       <span class="cmt"># generador lazy — NO una lista</span></code></pre>
+  </div>
+
+  <div class="trap"><strong>Filtrar vs transformar — no confundir la posición del <code>if</code>:</strong>
+    <pre><code>[x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">5</span>) <span class="kw">if</span> x%<span class="num2">2</span>==<span class="num2">0</span>]        <span class="cmt"># [0,2,4]  — if al final FILTRA</span>
+[x <span class="kw">if</span> x%<span class="num2">2</span>==<span class="num2">0</span> <span class="kw">else</span> -<span class="num2">1</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">5</span>)] <span class="cmt"># [0,-1,2,-1,4] — if/else antes TRANSFORMA</span></code></pre>
+  </div>
+
+  <h3 class="sub">Comprehension anidada</h3>
+  <div class="card">
+    <p>El orden de los <code>for</code> es el mismo que tendrían anidados como loops normales: el primero es el externo.</p>
+    <pre><code>matrix = [[<span class="num2">1</span>,<span class="num2">2</span>], [<span class="num2">3</span>,<span class="num2">4</span>]]
+[n <span class="kw">for</span> row <span class="kw">in</span> matrix <span class="kw">for</span> n <span class="kw">in</span> row]   <span class="cmt"># [1, 2, 3, 4] — aplana</span>
+
+<span class="cmt"># equivale a:</span>
+result = []
+<span class="kw">for</span> row <span class="kw">in</span> matrix:      <span class="cmt"># primer for = externo</span>
+    <span class="kw">for</span> n <span class="kw">in</span> row:      <span class="cmt"># segundo for = interno</span>
+        result.append(n)</code></pre>
+  </div>
+
+  <div class="tip"><strong>Walrus <code>:=</code> (3.8+):</strong> asigna y usa en la misma expresión, útil para no recalcular. <code>[y for x in data if (y := f(x)) > 10]</code> calcula <code>f(x)</code> una vez, lo guarda en <code>y</code>, filtra, y lo reutiliza.</div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — output exacto</summary>
+    <pre><code><span class="fn">print</span>([x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">10</span>) <span class="kw">if</span> x % <span class="num2">3</span> == <span class="num2">0</span>])</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>[0, 3, 6, 9]</code></div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — dict comprehension con filtro</summary>
+    <pre><code><span class="fn">print</span>({n: n**<span class="num2">2</span> <span class="kw">for</span> n <span class="kw">in</span> [<span class="num2">1</span>,<span class="num2">2</span>,<span class="num2">3</span>,<span class="num2">4</span>,<span class="num2">5</span>] <span class="kw">if</span> n % <span class="num2">2</span>})</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>{1: 1, 3: 9, 5: 25}</code>. <code>n % 2</code> es verdadero (1) para impares, así que solo esos pasan el filtro.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 3 — anidada con condición</summary>
+    <pre><code>pairs = [(x, y) <span class="kw">for</span> x <span class="kw">in</span> [<span class="num2">1</span>,<span class="num2">2</span>] <span class="kw">for</span> y <span class="kw">in</span> [<span class="num2">3</span>,<span class="num2">4</span>] <span class="kw">if</span> x + y == <span class="num2">5</span>]
+<span class="fn">print</span>(pairs)</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>[(1, 4), (2, 3)]</code> — las combinaciones cuya suma es 5.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-4">
+  <h2><span class="num">PY 4</span> Funciones y scope (LEGB) <span class="check" onclick="toggleDone('py-4', this)">○</span></h2>
+  <p class="lead">Cómo resuelve Python el nombre de una variable, y cómo <code>global</code>/<code>nonlocal</code> cambian las reglas. Fuente inagotable de preguntas trampa sobre <code>UnboundLocalError</code> y closures.</p>
+
+  <h3 class="sub">La regla LEGB</h3>
+  <p>Cuando usas una variable, Python la busca en este orden, deteniéndose en el primer nivel donde la encuentra:</p>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="20" y="20" width="520" height="220" rx="10" fill="none" stroke="#F87171" stroke-width="1.5"/>
+      <text x="40" y="42" fill="#F87171" font-size="13" font-weight="bold">B — Built-in</text>
+      <text x="360" y="42" fill="#9B9BB4" font-size="11">print, len, range...</text>
+      <rect x="55" y="55" width="450" height="165" rx="10" fill="none" stroke="#FCD34D" stroke-width="1.5"/>
+      <text x="75" y="77" fill="#FCD34D" font-size="13" font-weight="bold">G — Global</text>
+      <text x="360" y="77" fill="#9B9BB4" font-size="11">nivel del módulo</text>
+      <rect x="90" y="90" width="380" height="115" rx="10" fill="none" stroke="#8B5CF6" stroke-width="1.5"/>
+      <text x="110" y="112" fill="#8B5CF6" font-size="13" font-weight="bold">E — Enclosing</text>
+      <text x="360" y="112" fill="#9B9BB4" font-size="11">función externa</text>
+      <rect x="125" y="125" width="310" height="62" rx="10" fill="#182238" stroke="#5B8DEF" stroke-width="1.5"/>
+      <text x="145" y="147" fill="#5B8DEF" font-size="13" font-weight="bold">L — Local</text>
+      <text x="145" y="172" fill="#C8C8DE" font-size="12">dentro de la función actual ← busca aquí PRIMERO</text>
+    </svg>
+    <div class="svg-cap">Local → Enclosing → Global → Built-in. La búsqueda va de adentro hacia afuera.</div>
+  </div>
+
+  <div class="trap"><strong>El <code>UnboundLocalError</code> clásico:</strong>
+    <pre><code>x = <span class="num2">5</span>
+<span class="kw">def</span> <span class="fn">f</span>():
+    x += <span class="num2">1</span>       <span class="cmt"># UnboundLocalError!</span>
+    <span class="kw">return</span> x</code></pre>
+    Como <em>asignas</em> a <code>x</code> dentro de <code>f</code>, Python la marca como local para toda la función. Pero <code>x += 1</code> necesita <em>leer</em> <code>x</code> antes de escribirla, y localmente aún no existe. Solución: <code>global x</code> (para la global) o pasa <code>x</code> como argumento.</div>
+
+  <h3 class="sub">Closures: funciones que recuerdan</h3>
+  <div class="card">
+    <p>Una función interna que "captura" variables de su función externa forma un <strong>closure</strong>: recuerda esas variables incluso después de que la externa terminó.</p>
+    <pre><code><span class="kw">def</span> <span class="fn">contador</span>():
+    count = <span class="num2">0</span>
+    <span class="kw">def</span> <span class="fn">inner</span>():
+        <span class="kw">nonlocal</span> count   <span class="cmt"># sin esto, count += 1 crearía una local nueva</span>
+        count += <span class="num2">1</span>
+        <span class="kw">return</span> count
+    <span class="kw">return</span> inner
+
+c = <span class="fn">contador</span>()
+<span class="fn">print</span>(c(), c(), c())   <span class="cmt"># 1 2 3 — recuerda el estado</span></code></pre>
+  </div>
+  <div class="key"><strong>global vs nonlocal:</strong> <code>global</code> apunta al nivel del módulo (más externo). <code>nonlocal</code> apunta a la función <em>enclosing</em> más cercana (no al global). Sin ninguno, cualquier asignación crea una variable local nueva.</div>
+
+  <h3 class="sub">*args y **kwargs</h3>
+  <div class="card">
+    <pre><code><span class="kw">def</span> <span class="fn">f</span>(*args, **kwargs):
+    <span class="fn">print</span>(args)     <span class="cmt"># tupla de posicionales, ej. (1, 2, 3)</span>
+    <span class="fn">print</span>(kwargs)   <span class="cmt"># dict de nombrados, ej. {'a': 1}</span>
+<span class="fn">f</span>(<span class="num2">1</span>, <span class="num2">2</span>, a=<span class="num2">1</span>)
+
+<span class="cmt"># Desempaquetar AL LLAMAR</span>
+nums = [<span class="num2">1</span>, <span class="num2">2</span>, <span class="num2">3</span>]
+<span class="fn">suma</span>(*nums)          <span class="cmt"># suma(1, 2, 3)</span>
+d = {<span class="str">'a'</span>:<span class="num2">1</span>, <span class="str">'b'</span>:<span class="num2">2</span>}
+<span class="fn">g</span>(**d)               <span class="cmt"># g(a=1, b=2)</span></code></pre>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — ¿por qué falla?</summary>
+    <pre><code>total = <span class="num2">0</span>
+<span class="kw">def</span> <span class="fn">acumula</span>(x):
+    total += x
+    <span class="kw">return</span> total
+<span class="fn">acumula</span>(<span class="num2">5</span>)</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>UnboundLocalError</code>. <code>total += x</code> hace que <code>total</code> sea local, pero se lee antes de asignarse. Se arregla con <code>global total</code> al inicio de la función.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — closure con estado</summary>
+    <pre><code><span class="kw">def</span> <span class="fn">multiplicador</span>(n):
+    <span class="kw">return</span> <span class="kw">lambda</span> x: x * n
+por3 = <span class="fn">multiplicador</span>(<span class="num2">3</span>)
+<span class="fn">print</span>(por3(<span class="num2">10</span>))</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>30</code>. El lambda captura <code>n=3</code> del closure y lo recuerda.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 3 — trampa de closures en loop <span class="exam-note">AVANZADO</span></summary>
+    <pre><code>funcs = [<span class="kw">lambda</span>: i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">3</span>)]
+<span class="fn">print</span>([f() <span class="kw">for</span> f <span class="kw">in</span> funcs])</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>[2, 2, 2]</code> — todos los lambdas capturan la <em>misma</em> variable <code>i</code>, que al final del loop vale 2. Para capturar el valor de cada iteración se usa un default: <code>lambda i=i: i</code>, que daría <code>[0, 1, 2]</code>.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-5">
+  <h2><span class="num">PY 5</span> Decoradores <span class="check" onclick="toggleDone('py-5', this)">○</span></h2>
+  <p class="lead">Un decorador es una función que <em>envuelve</em> a otra para agregarle comportamiento (logging, timing, validación, caché) sin tocar su código. El <code>@sintaxis</code> es azúcar sintáctico.</p>
+
+  <h3 class="sub">Qué hace <code>@decorador</code> realmente</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 600 210" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="30" y="30" width="150" height="50" rx="8" fill="#182238" stroke="#5B8DEF"/>
+      <text x="105" y="52" fill="#82AAFF" font-size="13" text-anchor="middle">saluda(nombre)</text>
+      <text x="105" y="70" fill="#9B9BB4" font-size="11" text-anchor="middle">función original</text>
+
+      <path d="M 190 55 L 250 55" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arw)"/>
+      <defs><marker id="arw" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8B5CF6"/></marker></defs>
+      <text x="220" y="45" fill="#8B5CF6" font-size="10" text-anchor="middle">@deco</text>
+
+      <rect x="255" y="15" width="310" height="90" rx="8" fill="#1A1633" stroke="#8B5CF6"/>
+      <text x="410" y="35" fill="#B79DF9" font-size="12" text-anchor="middle">wrapper (envoltura)</text>
+      <rect x="275" y="45" width="270" height="22" rx="4" fill="#0A0A12"/><text x="285" y="61" fill="#C3E88D" font-size="11">print("antes")  ← código extra</text>
+      <rect x="275" y="72" width="270" height="22" rx="4" fill="#0A0A12"/><text x="285" y="88" fill="#82AAFF" font-size="11">return saluda(nombre)  ← llama original</text>
+
+      <rect x="255" y="140" width="310" height="45" rx="8" fill="#0F2318" stroke="#4ADE80"/>
+      <text x="410" y="167" fill="#4ADE80" font-size="12" text-anchor="middle">saluda = deco(saluda)  ← ahora "saluda" es el wrapper</text>
+      <path d="M 410 105 L 410 138" stroke="#4ADE80" stroke-width="2" marker-end="url(#arw2)"/>
+      <defs><marker id="arw2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4ADE80"/></marker></defs>
+    </svg>
+    <div class="svg-cap"><code>@deco</code> encima de <code>def saluda</code> equivale exactamente a <code>saluda = deco(saluda)</code>.</div>
+  </div>
+  <div class="card">
+    <pre><code><span class="kw">def</span> <span class="fn">mi_deco</span>(func):
+    <span class="kw">def</span> <span class="fn">wrapper</span>(*args, **kwargs):
+        <span class="fn">print</span>(<span class="str">f"Llamando a {func.__name__}"</span>)
+        resultado = func(*args, **kwargs)   <span class="cmt"># llama la original</span>
+        <span class="fn">print</span>(<span class="str">"Terminó"</span>)
+        <span class="kw">return</span> resultado
+    <span class="kw">return</span> wrapper
+
+<span class="kw">@mi_deco</span>
+<span class="kw">def</span> <span class="fn">saluda</span>(nombre):
+    <span class="fn">print</span>(<span class="str">f"Hola {nombre}"</span>)
+
+<span class="fn">saluda</span>(<span class="str">"Ana"</span>)
+<span class="cmt"># Llamando a saluda / Hola Ana / Terminó</span></code></pre>
+  </div>
+  <div class="tip"><strong>Decoradores útiles de la librería estándar:</strong> <code>@functools.lru_cache</code> (memoiza resultados — clave para recursión como Fibonacci), <code>@property</code> (convierte un método en atributo de solo lectura), <code>@staticmethod</code> / <code>@classmethod</code> (ver OOP).</div>
+
+  <details class="exercise">
+    <summary>Ejercicio — orden de ejecución</summary>
+    <pre><code><span class="kw">def</span> <span class="fn">deco</span>(f):
+    <span class="kw">def</span> <span class="fn">w</span>():
+        <span class="fn">print</span>(<span class="str">"A"</span>); f(); <span class="fn">print</span>(<span class="str">"C"</span>)
+    <span class="kw">return</span> w
+<span class="kw">@deco</span>
+<span class="kw">def</span> <span class="fn">g</span>():
+    <span class="fn">print</span>(<span class="str">"B"</span>)
+<span class="fn">g</span>()</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> imprime <code>A</code>, <code>B</code>, <code>C</code>. El wrapper corre "A", luego la función original ("B"), luego "C".</div>
+  </details>
+</section>
+
+<section class="topic" id="py-6">
+  <h2><span class="num">PY 6</span> Excepciones <span class="check" onclick="toggleDone('py-6', this)">○</span></h2>
+  <p class="lead">El flujo <code>try / except / else / finally</code> y cuándo corre cada bloque. La pregunta típica pide el orden de impresión, sobre todo el comportamiento de <code>finally</code>.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="200" y="15" width="150" height="38" rx="6" fill="#182238" stroke="#5B8DEF"/><text x="275" y="39" fill="#ECECF4" font-size="13" text-anchor="middle">try</text>
+      <path d="M 275 53 L 275 80" stroke="#9B9BB4" stroke-width="1.5"/>
+      <text x="360" y="72" fill="#9B9BB4" font-size="11">¿hubo excepción?</text>
+      <rect x="60" y="80" width="150" height="38" rx="6" fill="#251313" stroke="#F87171"/><text x="135" y="104" fill="#F87171" font-size="13" text-anchor="middle">except (sí)</text>
+      <rect x="340" y="80" width="150" height="38" rx="6" fill="#0F2318" stroke="#4ADE80"/><text x="415" y="104" fill="#4ADE80" font-size="13" text-anchor="middle">else (no)</text>
+      <path d="M 240 60 L 135 80" stroke="#F87171" stroke-width="1.5"/>
+      <path d="M 310 60 L 415 80" stroke="#4ADE80" stroke-width="1.5"/>
+      <rect x="200" y="160" width="150" height="42" rx="6" fill="#1A1633" stroke="#8B5CF6" stroke-width="2"/><text x="275" y="180" fill="#B79DF9" font-size="13" text-anchor="middle">finally</text><text x="275" y="196" fill="#9B9BB4" font-size="10" text-anchor="middle">SIEMPRE corre</text>
+      <path d="M 135 118 L 260 158" stroke="#8B5CF6" stroke-width="1.5"/>
+      <path d="M 415 118 L 290 158" stroke="#8B5CF6" stroke-width="1.5"/>
+    </svg>
+    <div class="svg-cap"><code>else</code> corre solo si NO hubo excepción. <code>finally</code> corre siempre, incluso con <code>return</code> o excepción sin capturar.</div>
+  </div>
+  <div class="card">
+    <pre><code><span class="kw">try</span>:
+    r = <span class="num2">10</span> / <span class="num2">2</span>
+<span class="kw">except</span> ZeroDivisionError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="str">"error:"</span>, e)
+<span class="kw">except</span> (TypeError, ValueError):   <span class="cmt"># varias excepciones juntas</span>
+    <span class="fn">print</span>(<span class="str">"otro error"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"sin excepción"</span>)   <span class="cmt"># solo si try tuvo éxito</span>
+<span class="kw">finally</span>:
+    <span class="fn">print</span>(<span class="str">"limpieza"</span>)       <span class="cmt"># siempre</span></code></pre>
+  </div>
+
+  <h3 class="sub">Jerarquía de excepciones comunes</h3>
+  <div class="card">
+    <table>
+      <tr><th>Excepción</th><th>Cuándo ocurre</th></tr>
+      <tr><td><code>ValueError</code></td><td>tipo correcto, valor inválido: <code>int("abc")</code></td></tr>
+      <tr><td><code>TypeError</code></td><td>operación entre tipos incompatibles: <code>"a" + 5</code></td></tr>
+      <tr><td><code>KeyError</code></td><td>llave inexistente en un dict</td></tr>
+      <tr><td><code>IndexError</code></td><td>índice fuera de rango en una lista</td></tr>
+      <tr><td><code>AttributeError</code></td><td>método/atributo que no existe en el objeto</td></tr>
+      <tr><td><code>StopIteration</code></td><td>un iterador se agotó</td></tr>
+    </table>
+  </div>
+  <div class="key"><strong>Excepciones propias:</strong> <code>class SaldoError(Exception): pass</code> y luego <code>raise SaldoError("mensaje")</code>. Heredar de <code>Exception</code> es la práctica estándar.</div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — finally con return</summary>
+    <pre><code><span class="kw">def</span> <span class="fn">f</span>():
+    <span class="kw">try</span>:
+        <span class="kw">return</span> <span class="num2">1</span>
+    <span class="kw">finally</span>:
+        <span class="fn">print</span>(<span class="str">"finally"</span>)
+<span class="fn">print</span>(<span class="fn">f</span>())</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> imprime <code>finally</code> y luego <code>1</code>. El <code>finally</code> corre antes de que la función realmente entregue el valor del <code>return</code>.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — ¿qué excepción?</summary>
+    <pre><code>d = {<span class="str">"a"</span>: <span class="num2">1</span>}
+<span class="fn">print</span>(d[<span class="str">"b"</span>])</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>KeyError: 'b'</code>. Para evitarlo: <code>d.get("b")</code> regresa <code>None</code> en vez de lanzar error.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-7">
+  <h2><span class="num">PY 7</span> Iteradores y generadores <span class="check" onclick="toggleDone('py-7', this)">○</span></h2>
+  <p class="lead">Los generadores producen valores <em>uno a la vez</em> (lazy) en vez de construir toda la colección en memoria. La pregunta clásica es sobre eficiencia de memoria y sobre <code>StopIteration</code>.</p>
+
+  <h3 class="sub">Lista (eager) vs generador (lazy)</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 600 190" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <text x="150" y="22" fill="#F87171" font-size="13" text-anchor="middle" font-weight="bold">Lista [x for x in ...]</text>
+      <text x="450" y="22" fill="#4ADE80" font-size="13" text-anchor="middle" font-weight="bold">Generador (x for x in ...)</text>
+      <g>
+        <rect x="45" y="45" width="30" height="30" fill="#251313" stroke="#F87171"/><rect x="80" y="45" width="30" height="30" fill="#251313" stroke="#F87171"/><rect x="115" y="45" width="30" height="30" fill="#251313" stroke="#F87171"/><rect x="150" y="45" width="30" height="30" fill="#251313" stroke="#F87171"/><rect x="185" y="45" width="30" height="30" fill="#251313" stroke="#F87171"/>
+        <text x="150" y="105" fill="#C8C8DE" font-size="11" text-anchor="middle">TODO en memoria a la vez</text>
+        <text x="150" y="122" fill="#F87171" font-size="11" text-anchor="middle">memoria O(n)</text>
+      </g>
+      <g>
+        <rect x="360" y="45" width="30" height="30" fill="#0F2318" stroke="#4ADE80"/>
+        <rect x="395" y="45" width="30" height="30" fill="#12121C" stroke="#3A3A52" stroke-dasharray="3"/><rect x="430" y="45" width="30" height="30" fill="#12121C" stroke="#3A3A52" stroke-dasharray="3"/><rect x="465" y="45" width="30" height="30" fill="#12121C" stroke="#3A3A52" stroke-dasharray="3"/><rect x="500" y="45" width="30" height="30" fill="#12121C" stroke="#3A3A52" stroke-dasharray="3"/>
+        <text x="375" y="92" fill="#4ADE80" font-size="10" text-anchor="middle">actual</text>
+        <text x="445" y="105" fill="#C8C8DE" font-size="11" text-anchor="middle">uno a la vez, bajo demanda</text>
+        <text x="445" y="122" fill="#4ADE80" font-size="11" text-anchor="middle">memoria O(1)</text>
+      </g>
+    </svg>
+    <div class="svg-cap">Para procesar 10 millones de elementos, el generador no revienta la RAM porque nunca los tiene todos juntos.</div>
+  </div>
+  <div class="card">
+    <pre><code><span class="kw">def</span> <span class="fn">contador</span>(n):
+    i = <span class="num2">0</span>
+    <span class="kw">while</span> i < n:
+        <span class="kw">yield</span> i        <span class="cmt"># pausa aquí y entrega i; recuerda el estado</span>
+        i += <span class="num2">1</span>
+
+g = <span class="fn">contador</span>(<span class="num2">3</span>)
+<span class="fn">next</span>(g)   <span class="cmt"># 0</span>
+<span class="fn">next</span>(g)   <span class="cmt"># 1</span>
+<span class="fn">next</span>(g)   <span class="cmt"># 2</span>
+<span class="fn">next</span>(g)   <span class="cmt"># StopIteration</span></code></pre>
+  </div>
+  <div class="tip"><strong>itertools imprescindibles:</strong> <code>chain(a, b)</code> concatena iterables, <code>combinations(lst, 2)</code> / <code>permutations(lst, 2)</code> generan combinaciones/permutaciones, <code>groupby(data, key)</code> agrupa (requiere datos ya ordenados por la llave).</div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — consumir un generador</summary>
+    <pre><code><span class="kw">def</span> <span class="fn">gen</span>():
+    <span class="kw">yield</span> <span class="num2">1</span>; <span class="kw">yield</span> <span class="num2">2</span>; <span class="kw">yield</span> <span class="num2">3</span>
+g = <span class="fn">gen</span>()
+<span class="fn">print</span>(<span class="fn">next</span>(g))
+<span class="fn">print</span>(<span class="fn">list</span>(g))</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>1</code> y luego <code>[2, 3]</code>. El <code>next</code> consume el 1; <code>list(g)</code> agota lo que queda. Un generador no se puede "rebobinar".</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — memoria</summary>
+    <p>¿Cuál usa menos memoria para sumar los primeros 10 millones de cuadrados?</p>
+    <pre><code><span class="fn">sum</span>([x**<span class="num2">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">10_000_000</span>)])   <span class="cmt"># A</span>
+<span class="fn">sum</span>(x**<span class="num2">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num2">10_000_000</span>))     <span class="cmt"># B</span></code></pre>
+    <div class="answer"><strong>Respuesta:</strong> B (sin corchetes = generador). No construye la lista de 10M elementos; calcula y suma uno a la vez.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-8">
+  <h2><span class="num">PY 8</span> OOP a fondo <span class="check" onclick="toggleDone('py-8', this)">○</span></h2>
+  <p class="lead">Clases, herencia, los tres tipos de métodos, y los métodos "mágicos" (<code>__init__</code>, <code>__str__</code>, <code>__eq__</code>). El tema estrella avanzado es el MRO en herencia múltiple.</p>
+
+  <h3 class="sub">Atributos de clase vs de instancia</h3>
+  <div class="card">
+    <pre><code><span class="kw">class</span> <span class="fn">Animal</span>:
+    reino = <span class="str">"Animalia"</span>          <span class="cmt"># de CLASE: compartido por todas las instancias</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, nombre):
+        self.nombre = nombre       <span class="cmt"># de INSTANCIA: propio de cada objeto</span>
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):
+        <span class="kw">return</span> <span class="str">f"Animal({self.nombre})"</span>  <span class="cmt"># controla print(obj)</span>
+    <span class="kw">def</span> <span class="fn">__eq__</span>(self, otro):
+        <span class="kw">return</span> self.nombre == otro.nombre  <span class="cmt"># controla ==</span></code></pre>
+  </div>
+  <div class="trap"><strong>Sin <code>__eq__</code>, <code>==</code> compara identidad:</strong> dos objetos con los mismos datos dan <code>False</code> a menos que definas <code>__eq__</code>. Es una pregunta muy común.</div>
+
+  <h3 class="sub">Los tres tipos de método</h3>
+  <div class="card">
+    <table>
+      <tr><th>Tipo</th><th>Primer parámetro</th><th>Para qué</th></tr>
+      <tr><td>normal</td><td><code>self</code> (la instancia)</td><td>opera sobre los datos del objeto</td></tr>
+      <tr><td><code>@classmethod</code></td><td><code>cls</code> (la clase)</td><td>constructores alternativos</td></tr>
+      <tr><td><code>@staticmethod</code></td><td>ninguno especial</td><td>utilidad relacionada, sin tocar estado</td></tr>
+    </table>
+    <pre><code><span class="kw">class</span> <span class="fn">Fecha</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, d, m, a): self.d, self.m, self.a = d, m, a
+    <span class="kw">@classmethod</span>
+    <span class="kw">def</span> <span class="fn">desde_str</span>(cls, s):        <span class="cmt"># constructor alternativo</span>
+        d, m, a = <span class="fn">map</span>(<span class="fn">int</span>, s.split(<span class="str">'/'</span>))
+        <span class="kw">return</span> cls(d, m, a)
+    <span class="kw">@staticmethod</span>
+    <span class="kw">def</span> <span class="fn">es_bisiesto</span>(a):           <span class="cmt"># no usa self ni cls</span>
+        <span class="kw">return</span> a % <span class="num2">4</span> == <span class="num2">0</span></code></pre>
+  </div>
+
+  <h3 class="sub">Herencia múltiple y MRO<span class="exam-note">AVANZADO</span></h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="160" y="15" width="80" height="40" rx="6" fill="#182238" stroke="#5B8DEF"/><text x="200" y="40" fill="#ECECF4" font-size="15" text-anchor="middle">A</text>
+      <rect x="60" y="100" width="80" height="40" rx="6" fill="#1A1633" stroke="#8B5CF6"/><text x="100" y="125" fill="#ECECF4" font-size="15" text-anchor="middle">B</text>
+      <rect x="260" y="100" width="80" height="40" rx="6" fill="#1A1633" stroke="#8B5CF6"/><text x="300" y="125" fill="#ECECF4" font-size="15" text-anchor="middle">C</text>
+      <rect x="160" y="185" width="80" height="40" rx="6" fill="#0F2318" stroke="#4ADE80"/><text x="200" y="210" fill="#ECECF4" font-size="15" text-anchor="middle">D</text>
+      <line x1="180" y1="100" x2="185" y2="55" stroke="#9B9BB4"/><line x1="320" y1="100" x2="215" y2="55" stroke="#9B9BB4"/>
+      <line x1="180" y1="185" x2="115" y2="140" stroke="#9B9BB4"/><line x1="220" y1="185" x2="285" y2="140" stroke="#9B9BB4"/>
+      <text x="380" y="150" fill="#4ADE80" font-size="12" text-anchor="middle" transform="rotate(0 380 150)">MRO:</text>
+      <text x="378" y="170" fill="#C8C8DE" font-size="11" text-anchor="middle">D→B→C→A</text>
+    </svg>
+    <div class="svg-cap">Con <code>class D(B, C)</code>, Python resuelve métodos en el orden D→B→C→A (linealización C3). <code>super()</code> sigue ese orden, no solo "el padre".</div>
+  </div>
+  <div class="card">
+    <pre><code><span class="kw">class</span> <span class="fn">A</span>:
+    <span class="kw">def</span> <span class="fn">saluda</span>(self): <span class="kw">return</span> <span class="str">"A"</span>
+<span class="kw">class</span> <span class="fn">B</span>(A):
+    <span class="kw">def</span> <span class="fn">saluda</span>(self): <span class="kw">return</span> <span class="str">"B"</span> + <span class="fn">super</span>().saluda()
+<span class="kw">class</span> <span class="fn">C</span>(A):
+    <span class="kw">def</span> <span class="fn">saluda</span>(self): <span class="kw">return</span> <span class="str">"C"</span> + <span class="fn">super</span>().saluda()
+<span class="kw">class</span> <span class="fn">D</span>(B, C): <span class="kw">pass</span>
+
+<span class="fn">print</span>(D().saluda())   <span class="cmt"># "BCA" — sigue el MRO, no solo B→A</span></code></pre>
+  </div>
+  <div class="key"><strong>Clases abstractas:</strong> heredar de <code>ABC</code> y marcar métodos con <code>@abstractmethod</code> impide instanciar la clase hasta que se implementen esos métodos. Sirve para forzar un contrato.</div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — igualdad sin __eq__</summary>
+    <pre><code><span class="kw">class</span> <span class="fn">P</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, x): self.x = x
+<span class="fn">print</span>(P(<span class="num2">1</span>) == P(<span class="num2">1</span>))</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>False</code>. Sin <code>__eq__</code>, Python compara identidad (son objetos distintos), no los valores de <code>x</code>.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — classmethod vs staticmethod</summary>
+    <p>Quieres un método <code>validar_email(s)</code> que no necesita datos de ninguna instancia. ¿Cuál usas?</p>
+    <div class="answer"><strong>Respuesta:</strong> <code>@staticmethod</code> — es una utilidad que no toca <code>self</code> ni <code>cls</code>.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-9">
+  <h2><span class="num">PY 9</span> Built-ins y programación funcional <span class="check" onclick="toggleDone('py-9', this)">○</span></h2>
+  <p class="lead"><code>map</code>, <code>filter</code>, <code>zip</code>, <code>enumerate</code>, <code>sorted</code> con <code>key</code>, <code>any</code>/<code>all</code>, <code>reduce</code>. Aparecen tanto en preguntas de output como en las de "cuál es la forma idiomática".</p>
+
+  <h3 class="sub">zip y enumerate</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 560 170" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="40" y="30" width="40" height="30" fill="#182238" stroke="#5B8DEF"/><text x="60" y="51" fill="#ECECF4" font-size="13" text-anchor="middle">1</text>
+      <rect x="90" y="30" width="40" height="30" fill="#182238" stroke="#5B8DEF"/><text x="110" y="51" fill="#ECECF4" font-size="13" text-anchor="middle">2</text>
+      <rect x="140" y="30" width="40" height="30" fill="#182238" stroke="#5B8DEF"/><text x="160" y="51" fill="#ECECF4" font-size="13" text-anchor="middle">3</text>
+      <rect x="40" y="70" width="40" height="30" fill="#1A1633" stroke="#8B5CF6"/><text x="60" y="91" fill="#ECECF4" font-size="13" text-anchor="middle">a</text>
+      <rect x="90" y="70" width="40" height="30" fill="#1A1633" stroke="#8B5CF6"/><text x="110" y="91" fill="#ECECF4" font-size="13" text-anchor="middle">b</text>
+      <rect x="140" y="70" width="40" height="30" fill="#1A1633" stroke="#8B5CF6"/><text x="160" y="91" fill="#ECECF4" font-size="13" text-anchor="middle">c</text>
+      <text x="230" y="70" fill="#4ADE80" font-size="20">→</text>
+      <rect x="270" y="50" width="70" height="30" fill="#0F2318" stroke="#4ADE80"/><text x="305" y="71" fill="#4ADE80" font-size="12" text-anchor="middle">(1,'a')</text>
+      <rect x="350" y="50" width="70" height="30" fill="#0F2318" stroke="#4ADE80"/><text x="385" y="71" fill="#4ADE80" font-size="12" text-anchor="middle">(2,'b')</text>
+      <rect x="430" y="50" width="70" height="30" fill="#0F2318" stroke="#4ADE80"/><text x="465" y="71" fill="#4ADE80" font-size="12" text-anchor="middle">(3,'c')</text>
+      <text x="270" y="130" fill="#9B9BB4" font-size="12">zip empareja por posición y se detiene en el más corto</text>
+    </svg>
+    <div class="svg-cap"><code>zip</code> combina iterables en tuplas. <code>enumerate</code> hace lo mismo pero con índices automáticos.</div>
+  </div>
+  <div class="card">
+    <pre><code><span class="fn">list</span>(<span class="fn">map</span>(<span class="kw">lambda</span> x: x*<span class="num2">2</span>, [<span class="num2">1</span>,<span class="num2">2</span>,<span class="num2">3</span>]))       <span class="cmt"># [2, 4, 6]</span>
+<span class="fn">list</span>(<span class="fn">filter</span>(<span class="kw">lambda</span> x: x><span class="num2">1</span>, [<span class="num2">0</span>,<span class="num2">1</span>,<span class="num2">2</span>]))     <span class="cmt"># [2]</span>
+<span class="fn">list</span>(<span class="fn">zip</span>([<span class="num2">1</span>,<span class="num2">2</span>,<span class="num2">3</span>], [<span class="str">'a'</span>,<span class="str">'b'</span>]))          <span class="cmt"># [(1,'a'), (2,'b')] — corta en el corto</span>
+<span class="fn">list</span>(<span class="fn">enumerate</span>([<span class="str">'a'</span>,<span class="str">'b'</span>], start=<span class="num2">1</span>))   <span class="cmt"># [(1,'a'), (2,'b')]</span>
+
+<span class="fn">sorted</span>(datos, key=<span class="kw">lambda</span> d: (d[<span class="str">'edad'</span>], d[<span class="str">'nombre'</span>]))  <span class="cmt"># ordena por edad, luego nombre</span>
+<span class="fn">any</span>([<span class="kw">False</span>, <span class="kw">True</span>])    <span class="cmt"># True  (¿alguno verdadero?)</span>
+<span class="fn">all</span>([<span class="kw">True</span>, <span class="kw">False</span>])    <span class="cmt"># False (¿todos verdaderos?)</span>
+
+<span class="kw">from</span> functools <span class="kw">import</span> reduce
+reduce(<span class="kw">lambda</span> acc, x: acc+x, [<span class="num2">1</span>,<span class="num2">2</span>,<span class="num2">3</span>,<span class="num2">4</span>])   <span class="cmt"># 10 (acumula)</span></code></pre>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio — sorted con key múltiple</summary>
+    <pre><code>d = [{<span class="str">'n'</span>:<span class="str">'Ana'</span>,<span class="str">'e'</span>:<span class="num2">30</span>}, {<span class="str">'n'</span>:<span class="str">'Ana'</span>,<span class="str">'e'</span>:<span class="num2">20</span>}, {<span class="str">'n'</span>:<span class="str">'Bo'</span>,<span class="str">'e'</span>:<span class="num2">25</span>}]
+r = <span class="fn">sorted</span>(d, key=<span class="kw">lambda</span> x: (x[<span class="str">'n'</span>], x[<span class="str">'e'</span>]))
+<span class="fn">print</span>([x[<span class="str">'e'</span>] <span class="kw">for</span> x <span class="kw">in</span> r])</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>[20, 30, 25]</code> — ordena por nombre (Ana, Ana, Bo), y entre las dos "Ana" por edad ascendente.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-10">
+  <h2><span class="num">PY 10</span> Strings y regex <span class="check" onclick="toggleDone('py-10', this)">○</span></h2>
+  <p class="lead">Métodos de string más usados y lo esencial de expresiones regulares con el módulo <code>re</code>.</p>
+
+  <div class="card">
+    <pre><code>s = <span class="str">"  Hola Mundo  "</span>
+s.strip()          <span class="cmt"># "Hola Mundo" — quita espacios de los extremos</span>
+s.lower() / s.upper()
+s.replace(<span class="str">"o"</span>, <span class="str">"0"</span>)
+s.split()           <span class="cmt"># ['Hola', 'Mundo'] — por espacios</span>
+<span class="str">"-"</span>.join([<span class="str">'a'</span>,<span class="str">'b'</span>,<span class="str">'c'</span>])   <span class="cmt"># "a-b-c"</span>
+s.startswith(<span class="str">"  H"</span>) / s.endswith(...)
+<span class="str">f"{3.14159:.2f}"</span>    <span class="cmt"># "3.14" — 2 decimales</span>
+<span class="str">"hola"</span>[::-<span class="num2">1</span>]        <span class="cmt"># "aloh" — invertir</span></code></pre>
+  </div>
+
+  <h3 class="sub">Regex esencial</h3>
+  <div class="card">
+    <pre><code><span class="kw">import</span> re
+re.search(<span class="str">r'\d+'</span>, <span class="str">"tengo 25"</span>)          <span class="cmt"># primer match → objeto con "25"</span>
+re.findall(<span class="str">r'\d+'</span>, <span class="str">"5 y 3"</span>)            <span class="cmt"># todos → ['5', '3']</span>
+re.sub(<span class="str">r'\s+'</span>, <span class="str">' '</span>, <span class="str">"a    b"</span>)         <span class="cmt"># "a b" — colapsa espacios</span></code></pre>
+    <table>
+      <tr><th>Patrón</th><th>Significa</th><th>Patrón</th><th>Significa</th></tr>
+      <tr><td><code>\d</code></td><td>un dígito</td><td><code>+</code></td><td>uno o más</td></tr>
+      <tr><td><code>\w</code></td><td>letra/número/_</td><td><code>*</code></td><td>cero o más</td></tr>
+      <tr><td><code>\s</code></td><td>espacio</td><td><code>?</code></td><td>cero o uno</td></tr>
+      <tr><td><code>.</code></td><td>cualquier char</td><td><code>^ $</code></td><td>inicio / fin</td></tr>
+    </table>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio — extraer números</summary>
+    <pre><code><span class="kw">import</span> re
+<span class="fn">print</span>(re.findall(<span class="str">r'\d+'</span>, <span class="str">"Precio 150, desc 20"</span>))</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>['150', '20']</code> — cada secuencia de uno o más dígitos.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-11">
+  <h2><span class="num">PY 11</span> Complejidad algorítmica (Big-O) <span class="check" onclick="toggleDone('py-11', this)">○</span></h2>
+  <p class="lead">Big-O describe cómo crece el tiempo (o memoria) de un algoritmo conforme crece la entrada n. En el examen preguntan la complejidad de una operación o cuál de dos versiones es más eficiente.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <line x1="50" y1="260" x2="450" y2="260" stroke="#3A3A52"/>
+      <line x1="50" y1="260" x2="50" y2="30" stroke="#3A3A52"/>
+      <text x="250" y="288" fill="#9B9BB4" font-size="12" text-anchor="middle">n (tamaño de entrada) →</text>
+      <text x="25" y="150" fill="#9B9BB4" font-size="12" text-anchor="middle" transform="rotate(-90 25 150)">operaciones →</text>
+      <!-- O(1) -->
+      <line x1="50" y1="255" x2="450" y2="252" stroke="#4ADE80" stroke-width="2.5"/>
+      <text x="455" y="250" fill="#4ADE80" font-size="11">O(1)</text>
+      <!-- O(log n) -->
+      <path d="M 50 250 Q 150 220 450 200" fill="none" stroke="#5B8DEF" stroke-width="2.5"/>
+      <text x="455" y="200" fill="#5B8DEF" font-size="11">O(log n)</text>
+      <!-- O(n) -->
+      <line x1="50" y1="260" x2="430" y2="70" stroke="#FCD34D" stroke-width="2.5"/>
+      <text x="435" y="65" fill="#FCD34D" font-size="11">O(n)</text>
+      <!-- O(n^2) -->
+      <path d="M 50 260 Q 250 250 330 40" fill="none" stroke="#F87171" stroke-width="2.5"/>
+      <text x="335" y="38" fill="#F87171" font-size="11">O(n²)</text>
+    </svg>
+    <div class="svg-cap">Mientras más plana la curva, más escalable. O(n²) se dispara: es la señal de alarma de un loop anidado sobre los mismos datos.</div>
+  </div>
+
+  <div class="card">
+    <table>
+      <tr><th>Operación</th><th>Complejidad</th></tr>
+      <tr><td><code>lista[i]</code>, <code>dict[k]</code>, <code>set</code> lookup</td><td>O(1)</td></tr>
+      <tr><td><code>x in lista</code></td><td>O(n)</td></tr>
+      <tr><td><code>x in set</code> / <code>x in dict</code></td><td>O(1) promedio</td></tr>
+      <tr><td><code>lista.append(x)</code></td><td>O(1) amortizado</td></tr>
+      <tr><td><code>lista.insert(0, x)</code></td><td>O(n) — desplaza todo</td></tr>
+      <tr><td><code>sorted(lista)</code></td><td>O(n log n)</td></tr>
+      <tr><td>búsqueda binaria (lista ordenada)</td><td>O(log n)</td></tr>
+      <tr><td>loop anidado sobre n</td><td>O(n²)</td></tr>
+    </table>
+  </div>
+  <div class="tip"><strong>El patrón de optimización más preguntado:</strong> si ves <code>x in lista</code> dentro de un loop, es O(n²). Convierte la lista a <code>set</code> primero y baja a O(n). Este es EL truco que buscan.</div>
+
+  <details class="exercise">
+    <summary>Ejercicio — ¿cuál es más eficiente?</summary>
+    <pre><code><span class="cmt"># A</span>
+<span class="kw">def</span> <span class="fn">dup_a</span>(lst):
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(lst)):
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(i+<span class="num2">1</span>, <span class="fn">len</span>(lst)):
+            <span class="kw">if</span> lst[i] == lst[j]: <span class="kw">return</span> <span class="kw">True</span>
+    <span class="kw">return</span> <span class="kw">False</span>
+<span class="cmt"># B</span>
+<span class="kw">def</span> <span class="fn">dup_b</span>(lst):
+    <span class="kw">return</span> <span class="fn">len</span>(lst) != <span class="fn">len</span>(<span class="fn">set</span>(lst))</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> B es O(n); A es O(n²). Convertir a set y comparar longitudes detecta duplicados en una pasada lineal.</div>
+  </details>
+</section>
+
+<section class="topic" id="py-12">
+  <h2><span class="num">PY 12</span> Pandas / NumPy <span class="check" onclick="toggleDone('py-12', this)">○</span></h2>
+  <p class="lead">Si el MCQ menciona "Data", casi seguro incluye pandas: filtrado booleano, <code>groupby</code>, <code>merge</code>, manejo de nulos, y la eterna confusión de <code>axis</code>.</p>
+
+  <h3 class="sub">Selección y filtrado booleano</h3>
+  <div class="card">
+    <pre><code>df.loc[df[<span class="str">'edad'</span>] > <span class="num2">18</span>]                <span class="cmt"># filtrar por condición (etiqueta)</span>
+df.loc[df[<span class="str">'edad'</span>] > <span class="num2">18</span>, <span class="str">'nombre'</span>]      <span class="cmt"># filtrar filas + elegir columna</span>
+df.iloc[<span class="num2">0</span>:<span class="num2">5</span>]                          <span class="cmt"># por posición entera</span>
+df[(df[<span class="str">'edad'</span>]><span class="num2">18</span>) & (df[<span class="str">'pais'</span>]==<span class="str">'MX'</span>)]  <span class="cmt"># AND</span></code></pre>
+  </div>
+  <div class="trap"><strong>En pandas usa <code>&</code> <code>|</code> <code>~</code>, no <code>and</code> <code>or</code> <code>not</code></strong> para combinar condiciones sobre columnas, y envuelve cada condición en paréntesis. <code>and</code> lanza <code>ValueError</code> con Series.</div>
+
+  <h3 class="sub">axis=0 vs axis=1</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <g>
+        <rect x="60" y="50" width="40" height="30" fill="#182238" stroke="#3A3A52"/><rect x="100" y="50" width="40" height="30" fill="#182238" stroke="#3A3A52"/><rect x="140" y="50" width="40" height="30" fill="#182238" stroke="#3A3A52"/>
+        <rect x="60" y="80" width="40" height="30" fill="#182238" stroke="#3A3A52"/><rect x="100" y="80" width="40" height="30" fill="#182238" stroke="#3A3A52"/><rect x="140" y="80" width="40" height="30" fill="#182238" stroke="#3A3A52"/>
+        <path d="M 80 45 L 80 130" stroke="#5B8DEF" stroke-width="2.5" marker-end="url(#axd)"/>
+        <path d="M 120 45 L 120 130" stroke="#5B8DEF" stroke-width="2.5" marker-end="url(#axd)"/>
+        <path d="M 160 45 L 160 130" stroke="#5B8DEF" stroke-width="2.5" marker-end="url(#axd)"/>
+        <defs><marker id="axd" markerWidth="10" markerHeight="10" refX="4" refY="7" orient="auto"><path d="M0,0 L7,0 L3.5,7 Z" fill="#5B8DEF"/></marker></defs>
+        <text x="120" y="155" fill="#5B8DEF" font-size="12" text-anchor="middle">axis=0 (hacia abajo)</text>
+        <text x="120" y="172" fill="#9B9BB4" font-size="10" text-anchor="middle">resultado por columna</text>
+      </g>
+      <g transform="translate(230,0)">
+        <rect x="60" y="50" width="40" height="30" fill="#1A1633" stroke="#3A3A52"/><rect x="100" y="50" width="40" height="30" fill="#1A1633" stroke="#3A3A52"/><rect x="140" y="50" width="40" height="30" fill="#1A1633" stroke="#3A3A52"/>
+        <rect x="60" y="80" width="40" height="30" fill="#1A1633" stroke="#3A3A52"/><rect x="100" y="80" width="40" height="30" fill="#1A1633" stroke="#3A3A52"/><rect x="140" y="80" width="40" height="30" fill="#1A1633" stroke="#3A3A52"/>
+        <path d="M 55 65 L 185 65" stroke="#8B5CF6" stroke-width="2.5" marker-end="url(#axr)"/>
+        <path d="M 55 95 L 185 95" stroke="#8B5CF6" stroke-width="2.5" marker-end="url(#axr)"/>
+        <defs><marker id="axr" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path d="M0,0 L0,7 L7,3.5 Z" fill="#8B5CF6"/></marker></defs>
+        <text x="120" y="155" fill="#8B5CF6" font-size="12" text-anchor="middle">axis=1 (hacia el lado)</text>
+        <text x="120" y="172" fill="#9B9BB4" font-size="10" text-anchor="middle">resultado por fila</text>
+      </g>
+    </svg>
+    <div class="svg-cap"><code>df.sum(axis=0)</code> suma cada columna; <code>df.sum(axis=1)</code> suma cada fila. Truco: axis=0 colapsa filas, axis=1 colapsa columnas.</div>
+  </div>
+
+  <h3 class="sub">Agrupar, unir, limpiar</h3>
+  <div class="card">
+    <pre><code>df.groupby(<span class="str">'cat'</span>)[<span class="str">'ventas'</span>].sum()
+df.groupby(<span class="str">'cat'</span>).agg({<span class="str">'ventas'</span>:<span class="str">'sum'</span>, <span class="str">'u'</span>:<span class="str">'mean'</span>})
+df[<span class="str">'cat'</span>].value_counts()          <span class="cmt"># cuenta valores únicos, descendente</span>
+
+df.merge(df2, on=<span class="str">'id'</span>, how=<span class="str">'left'</span>)   <span class="cmt"># join tipo SQL</span>
+
+df.isna().sum()                    <span class="cmt"># nulos por columna</span>
+df.fillna(df[<span class="str">'c'</span>].mean())          <span class="cmt"># rellenar con la media</span>
+df.dropna(subset=[<span class="str">'c'</span>])              <span class="cmt"># quitar filas nulas en 'c'</span>
+df.drop_duplicates()</code></pre>
+  </div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <text x="230" y="20" fill="#C8C8DE" font-size="12" text-anchor="middle">groupby('cat').sum()</text>
+      <rect x="20" y="40" width="150" height="90" rx="6" fill="#0A0A12" stroke="#3A3A52"/>
+      <text x="30" y="60" fill="#5B8DEF" font-size="11">A  10</text><text x="30" y="78" fill="#8B5CF6" font-size="11">B  5</text><text x="30" y="96" fill="#5B8DEF" font-size="11">A  20</text><text x="30" y="114" fill="#8B5CF6" font-size="11">B  15</text>
+      <text x="210" y="90" fill="#4ADE80" font-size="20">→</text>
+      <rect x="260" y="55" width="150" height="60" rx="6" fill="#0F2318" stroke="#4ADE80"/>
+      <text x="270" y="78" fill="#5B8DEF" font-size="12">A → 30</text><text x="270" y="100" fill="#8B5CF6" font-size="12">B → 20</text>
+    </svg>
+    <div class="svg-cap"><code>groupby</code> junta filas de la misma categoría y aplica una agregación (suma, media, conteo).</div>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — filtro múltiple</summary>
+    <pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+df = pd.DataFrame({<span class="str">'e'</span>:[<span class="num2">15</span>,<span class="num2">22</span>,<span class="num2">17</span>,<span class="num2">30</span>], <span class="str">'p'</span>:[<span class="str">'MX'</span>,<span class="str">'MX'</span>,<span class="str">'US'</span>,<span class="str">'MX'</span>]})
+r = df[(df[<span class="str">'e'</span>] >= <span class="num2">18</span>) & (df[<span class="str">'p'</span>] == <span class="str">'MX'</span>)]
+<span class="fn">print</span>(<span class="fn">len</span>(r))</code></pre>
+    <div class="answer"><strong>Respuesta:</strong> <code>2</code> — las filas con edad 22 y 30, ambas de MX.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — ¿qué join?</summary>
+    <p>Quieres TODOS los clientes, incluidos los que nunca hicieron un pedido. ¿Qué <code>how=</code> usas desde la tabla de clientes?</p>
+    <div class="answer"><strong>Respuesta:</strong> <code>how='left'</code> desde clientes — conserva todos los clientes; los sin pedido quedan con NaN.</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-1">
+  <h2><span class="num">DS 1</span> Estadística descriptiva <span class="check" onclick="toggleDone('ds-1', this)">○</span></h2>
+  <p class="lead">Las medidas que resumen un conjunto de datos, cuándo se rompen, y cuál elegir. No memorices fórmulas de golpe: entiende qué hace robusta a la mediana y sensible a la media.</p>
+
+  <h3 class="sub">Medidas de centro y dispersión</h3>
+  <div class="math-box"><strong>Media:</strong> $\bar{x} = \dfrac{1}{n}\sum_{i=1}^{n} x_i$ — promedio simple, sensible a outliers.</div>
+  <div class="math-box"><strong>Mediana:</strong> valor central con los datos ordenados. <strong>Robusta</strong> a outliers.</div>
+  <div class="math-box"><strong>Varianza:</strong> $\sigma^2 = \dfrac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})^2$ — promedio de distancias al cuadrado.</div>
+  <div class="math-box"><strong>Desviación estándar:</strong> $\sigma = \sqrt{\sigma^2}$ — en las mismas unidades que los datos.</div>
+
+  <h3 class="sub">Cuartiles, IQR y boxplot</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <line x1="60" y1="90" x2="120" y2="90" stroke="#5B8DEF" stroke-width="2"/>
+      <line x1="60" y1="75" x2="60" y2="105" stroke="#5B8DEF" stroke-width="2"/>
+      <rect x="120" y="60" width="180" height="60" fill="#182238" stroke="#5B8DEF" stroke-width="2"/>
+      <line x1="200" y1="60" x2="200" y2="120" stroke="#FCD34D" stroke-width="3"/>
+      <line x1="300" y1="90" x2="380" y2="90" stroke="#5B8DEF" stroke-width="2"/>
+      <line x1="380" y1="75" x2="380" y2="105" stroke="#5B8DEF" stroke-width="2"/>
+      <circle cx="440" cy="90" r="5" fill="#F87171"/>
+      <text x="60" y="130" fill="#9B9BB4" font-size="10" text-anchor="middle">mín</text>
+      <text x="120" y="50" fill="#5B8DEF" font-size="10" text-anchor="middle">Q1</text>
+      <text x="200" y="50" fill="#FCD34D" font-size="10" text-anchor="middle">mediana (Q2)</text>
+      <text x="300" y="50" fill="#5B8DEF" font-size="10" text-anchor="middle">Q3</text>
+      <text x="380" y="130" fill="#9B9BB4" font-size="10" text-anchor="middle">máx</text>
+      <text x="440" y="115" fill="#F87171" font-size="10" text-anchor="middle">outlier</text>
+      <path d="M 120 145 L 300 145" stroke="#8B5CF6" stroke-width="1.5"/>
+      <text x="210" y="163" fill="#8B5CF6" font-size="11" text-anchor="middle">IQR = Q3 − Q1 (50% central)</text>
+    </svg>
+    <div class="svg-cap">El boxplot muestra la caja (Q1 a Q3), la mediana, los "bigotes", y outliers. IQR ignora extremos por diseño.</div>
+  </div>
+  <div class="card">
+    <p><strong>Regla de outliers (la que usa el boxplot):</strong> un punto es outlier si cae fuera de $[\,Q_1 - 1.5\cdot IQR,\ \ Q_3 + 1.5\cdot IQR\,]$. Si te preguntan por qué un punto se marca como atípico, es esta regla.</p>
+    <p><strong>Percentil 90 (P90):</strong> el valor bajo el cual está el 90% de los datos. Muy usado en latencias ("el P95 de respuesta es 300ms").</p>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — ¿media o mediana?</summary>
+    <p>Precios de casas con una mansión que vale 20x el resto. ¿Qué describe mejor "el precio típico"?</p>
+    <div class="answer"><strong>Respuesta:</strong> la mediana — la media se infla por el outlier.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — dispersión</summary>
+    <p>A = [10,10,10,10], B = [1,5,15,19]. Ambos con media 10. ¿Cuál tiene mayor desviación estándar?</p>
+    <div class="answer"><strong>Respuesta:</strong> B. En A todos los valores igualan la media (σ = 0); en B están dispersos.</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-2">
+  <h2><span class="num">DS 2</span> Distribuciones y sesgo <span class="check" onclick="toggleDone('ds-2', this)">○</span></h2>
+  <p class="lead">La forma de los datos determina qué medida de centro usar. La relación entre media y mediana te dice de inmediato si hay sesgo.</p>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <!-- normal -->
+      <g>
+        <path d="M 20 160 Q 60 160 90 60 Q 120 160 160 160" fill="#182238" stroke="#5B8DEF" stroke-width="2"/>
+        <line x1="90" y1="60" x2="90" y2="160" stroke="#4ADE80" stroke-dasharray="3"/>
+        <text x="90" y="180" fill="#C8C8DE" font-size="11" text-anchor="middle">Simétrica</text>
+        <text x="90" y="45" fill="#4ADE80" font-size="10" text-anchor="middle">media≈mediana</text>
+      </g>
+      <!-- right skew -->
+      <g transform="translate(200,0)">
+        <path d="M 20 160 Q 50 60 80 90 Q 130 160 190 160" fill="#182238" stroke="#FCD34D" stroke-width="2"/>
+        <line x1="65" y1="90" x2="65" y2="160" stroke="#4ADE80" stroke-dasharray="3"/>
+        <line x1="105" y1="130" x2="105" y2="160" stroke="#F87171" stroke-dasharray="3"/>
+        <text x="90" y="180" fill="#C8C8DE" font-size="11" text-anchor="middle">Sesgo positivo →</text>
+        <text x="90" y="45" fill="#F87171" font-size="10" text-anchor="middle">media &gt; mediana</text>
+      </g>
+      <!-- left skew -->
+      <g transform="translate(400,0)">
+        <path d="M 20 160 Q 80 160 130 90 Q 160 60 190 160" fill="#182238" stroke="#8B5CF6" stroke-width="2"/>
+        <line x1="145" y1="90" x2="145" y2="160" stroke="#4ADE80" stroke-dasharray="3"/>
+        <line x1="105" y1="130" x2="105" y2="160" stroke="#F87171" stroke-dasharray="3"/>
+        <text x="90" y="180" fill="#C8C8DE" font-size="11" text-anchor="middle">← Sesgo negativo</text>
+        <text x="90" y="45" fill="#F87171" font-size="10" text-anchor="middle">media &lt; mediana</text>
+      </g>
+    </svg>
+    <div class="svg-cap">La cola "jala" a la media. En sesgo positivo (cola a la derecha) la media queda por encima de la mediana.</div>
+  </div>
+  <div class="card">
+    <ul>
+      <li><strong>Sesgo positivo</strong> (cola derecha): media &gt; mediana. Ej: salarios, tiempos de espera.</li>
+      <li><strong>Sesgo negativo</strong> (cola izquierda): media &lt; mediana.</li>
+      <li><strong>Simétrica</strong> (ej. normal): media ≈ mediana ≈ moda.</li>
+    </ul>
+  </div>
+  <div class="key"><strong>Distribución normal (campana):</strong> ~68% de los datos caen dentro de 1σ de la media, ~95% dentro de 2σ, ~99.7% dentro de 3σ (regla 68-95-99.7). Aparece en preguntas sobre "qué tan inusual es un valor".</div>
+
+  <details class="exercise">
+    <summary>Ejercicio — identifica el sesgo</summary>
+    <p>Tiempos de espera en un hospital: media 45 min, mediana 30 min. ¿Qué sesgo hay?</p>
+    <div class="answer"><strong>Respuesta:</strong> positivo (cola a la derecha) — unos pocos pacientes con esperas muy largas jalan la media arriba, mientras la mayoría espera ~30 min.</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-3">
+  <h2><span class="num">DS 3</span> Correlación, causalidad y confusión <span class="check" onclick="toggleDone('ds-3', this)">○</span></h2>
+  <p class="lead">El concepto que MÁS aparece en Data Sense. Que dos cosas se muevan juntas no significa que una cause la otra. Debes reconocer variables confusoras y la paradoja de Simpson.</p>
+
+  <h3 class="sub">Tipos de correlación</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <g>
+        <line x1="20" y1="150" x2="20" y2="30" stroke="#3A3A52"/><line x1="20" y1="150" x2="160" y2="150" stroke="#3A3A52"/>
+        <circle cx="40" cy="130" r="3" fill="#5B8DEF"/><circle cx="60" cy="115" r="3" fill="#5B8DEF"/><circle cx="80" cy="100" r="3" fill="#5B8DEF"/><circle cx="100" cy="80" r="3" fill="#5B8DEF"/><circle cx="120" cy="65" r="3" fill="#5B8DEF"/><circle cx="140" cy="45" r="3" fill="#5B8DEF"/>
+        <text x="90" y="172" fill="#4ADE80" font-size="11" text-anchor="middle">positiva (r≈+1)</text>
+      </g>
+      <g transform="translate(210,0)">
+        <line x1="20" y1="150" x2="20" y2="30" stroke="#3A3A52"/><line x1="20" y1="150" x2="160" y2="150" stroke="#3A3A52"/>
+        <circle cx="40" cy="45" r="3" fill="#8B5CF6"/><circle cx="60" cy="65" r="3" fill="#8B5CF6"/><circle cx="80" cy="80" r="3" fill="#8B5CF6"/><circle cx="100" cy="100" r="3" fill="#8B5CF6"/><circle cx="120" cy="115" r="3" fill="#8B5CF6"/><circle cx="140" cy="130" r="3" fill="#8B5CF6"/>
+        <text x="90" y="172" fill="#F87171" font-size="11" text-anchor="middle">negativa (r≈−1)</text>
+      </g>
+      <g transform="translate(420,0)">
+        <line x1="20" y1="150" x2="20" y2="30" stroke="#3A3A52"/><line x1="20" y1="150" x2="160" y2="150" stroke="#3A3A52"/>
+        <circle cx="45" cy="90" r="3" fill="#9B9BB4"/><circle cx="70" cy="60" r="3" fill="#9B9BB4"/><circle cx="60" cy="120" r="3" fill="#9B9BB4"/><circle cx="100" cy="80" r="3" fill="#9B9BB4"/><circle cx="120" cy="130" r="3" fill="#9B9BB4"/><circle cx="135" cy="55" r="3" fill="#9B9BB4"/>
+        <text x="90" y="172" fill="#9B9BB4" font-size="11" text-anchor="middle">nula (r≈0)</text>
+      </g>
+    </svg>
+    <div class="svg-cap">El coeficiente r va de −1 a +1. Cerca de 0 = sin relación lineal. Pero r alto ≠ causalidad.</div>
+  </div>
+
+  <h3 class="sub">Variable confusora (confounder)</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 460 170" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="30" y="110" width="120" height="40" rx="6" fill="#182238" stroke="#5B8DEF"/><text x="90" y="135" fill="#ECECF4" font-size="12" text-anchor="middle">helado 🍦</text>
+      <rect x="310" y="110" width="120" height="40" rx="6" fill="#182238" stroke="#5B8DEF"/><text x="370" y="135" fill="#ECECF4" font-size="12" text-anchor="middle">ahogamientos</text>
+      <rect x="170" y="20" width="120" height="40" rx="6" fill="#251313" stroke="#F87171"/><text x="230" y="45" fill="#F87171" font-size="12" text-anchor="middle">calor ☀️</text>
+      <line x1="150" y1="125" x2="310" y2="125" stroke="#9B9BB4" stroke-dasharray="4"/>
+      <text x="230" y="118" fill="#9B9BB4" font-size="10" text-anchor="middle">correlación aparente</text>
+      <line x1="210" y1="60" x2="110" y2="108" stroke="#F87171" stroke-width="2" marker-end="url(#cf)"/>
+      <line x1="250" y1="60" x2="350" y2="108" stroke="#F87171" stroke-width="2" marker-end="url(#cf)"/>
+      <defs><marker id="cf" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#F87171"/></marker></defs>
+      <text x="230" y="90" fill="#F87171" font-size="10" text-anchor="middle">causa real de ambos</text>
+    </svg>
+    <div class="svg-cap">El calor causa tanto el consumo de helado como los ahogamientos. La correlación helado↔ahogamiento es espuria.</div>
+  </div>
+
+  <div class="key"><strong>Paradoja de Simpson:</strong> una tendencia presente en varios subgrupos puede invertirse al combinarlos. Un tratamiento puede ganar en cada subgrupo por separado pero perder en el total, si los subgrupos tienen tamaños muy distintos. Siempre desconfía de promedios agregados sin ver los subgrupos.</div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — la falacia</summary>
+    <p>"Usuarios que usan la función X tienen 3x más retención → forcemos X a todos."</p>
+    <div class="answer"><strong>Respuesta:</strong> correlación ≠ causalidad. Los usuarios ya comprometidos podrían ser los que descubren X; X sería síntoma, no causa. Se necesita un experimento controlado (A/B) para afirmar causalidad.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — encuentra el confounder</summary>
+    <p>"Ciudades con más bomberos tienen más incendios grandes. ¿Los bomberos causan incendios?"</p>
+    <div class="answer"><strong>Respuesta:</strong> No. El confounder es el tamaño de la ciudad: ciudades grandes tienen más bomberos Y más incendios, por más población y edificios.</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-4">
+  <h2><span class="num">DS 4</span> Sesgos de muestreo <span class="check" onclick="toggleDone('ds-4', this)">○</span></h2>
+  <p class="lead">Si la muestra no representa a la población, cualquier conclusión está viciada aunque el cálculo sea perfecto. Reconoce el sesgo de supervivencia y el de selección.</p>
+
+  <h3 class="sub">Sesgo de supervivencia</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="130" y="40" width="220" height="120" rx="10" fill="#182238" stroke="#5B8DEF"/>
+      <!-- bullet holes clustered on wings/body -->
+      <circle cx="180" cy="70" r="4" fill="#F87171"/><circle cx="210" cy="90" r="4" fill="#F87171"/><circle cx="260" cy="80" r="4" fill="#F87171"/><circle cx="300" cy="100" r="4" fill="#F87171"/><circle cx="230" cy="130" r="4" fill="#F87171"/><circle cx="290" cy="135" r="4" fill="#F87171"/>
+      <text x="240" y="30" fill="#C8C8DE" font-size="11" text-anchor="middle">aviones que REGRESARON (los impactos que ves)</text>
+      <text x="240" y="185" fill="#4ADE80" font-size="11" text-anchor="middle">refuerza donde NO hay impactos: motores/cabina</text>
+      <ellipse cx="150" cy="100" rx="14" ry="20" fill="#0F2318" stroke="#4ADE80" stroke-dasharray="3"/>
+      <text x="150" y="104" fill="#4ADE80" font-size="9" text-anchor="middle">?</text>
+    </svg>
+    <div class="svg-cap">Clásico de la 2ª Guerra: reforzar donde los sobrevivientes tienen impactos es el error. Los que recibieron impactos en motor/cabina no regresaron: por eso hay que reforzar ahí.</div>
+  </div>
+  <div class="card">
+    <p><strong>Supervivencia:</strong> analizar solo los casos que "sobrevivieron" un filtro, ignorando los eliminados. Ej: estudiar solo empresas que hoy existen para sacar "lecciones de éxito" ignora a las que hicieron lo mismo y quebraron.</p>
+    <p><strong>Selección:</strong> el método de recolección favorece a cierto perfil. Ej: encuestar satisfacción solo a usuarios activos +30 días ignora a los insatisfechos que ya se fueron.</p>
+  </div>
+  <div class="trap"><strong>Dos alarmas visuales en gráficas:</strong> (1) eje Y que no empieza en 0 → exagera diferencias. (2) porcentajes sin tamaño de muestra → "subió 50%" con n=4 no significa nada.</div>
+
+  <details class="exercise">
+    <summary>Ejercicio — identifica el sesgo</summary>
+    <p>Una app encuesta satisfacción solo a usuarios con +30 días de uso continuo y concluye "95% satisfechos". ¿Qué está mal?</p>
+    <div class="answer"><strong>Respuesta:</strong> sesgo de supervivencia/selección — solo encuestó a quienes ya sobrevivieron 30 días (los insatisfechos se fueron antes). El 95% no representa a toda la base.</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-5">
+  <h2><span class="num">DS 5</span> Probabilidad y Teorema de Bayes <span class="check" onclick="toggleDone('ds-5', this)">○</span></h2>
+  <p class="lead">Probabilidad condicional, independencia y Bayes. El ejemplo del "test médico" es tan común que conviene tenerlo dominado de memoria, con todo y el resultado contraintuitivo.</p>
+
+  <div class="math-box"><strong>Condicional:</strong> $P(A|B)$ = probabilidad de A dado que B ya ocurrió. <strong>Ojo:</strong> $P(A|B) \neq P(B|A)$.</div>
+  <div class="math-box"><strong>Independencia:</strong> A y B independientes si $P(A|B)=P(A)$. Y entonces $P(A \cap B)=P(A)\cdot P(B)$.</div>
+  <div class="math-box"><strong>Bayes:</strong> $$P(A|B)=\dfrac{P(B|A)\cdot P(A)}{P(B)}$$</div>
+
+  <h3 class="sub">Ejemplo trabajado: el test médico<span class="exam-note">CLÁSICO</span></h3>
+  <div class="card">
+    <p>Enfermedad en 1% de la población. El test acierta 90% si estás enfermo (sensibilidad), pero da 5% de falsos positivos en sanos. Si das positivo, ¿probabilidad real de estar enfermo?</p>
+  </div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <circle cx="60" cy="130" r="6" fill="#5B8DEF"/><text x="60" y="115" fill="#C8C8DE" font-size="11" text-anchor="middle">100%</text>
+      <!-- enfermo 1% -->
+      <line x1="66" y1="126" x2="200" y2="60" stroke="#F87171" stroke-width="1.5"/>
+      <text x="120" y="80" fill="#F87171" font-size="10">1% enfermo</text>
+      <circle cx="210" cy="55" r="5" fill="#F87171"/>
+      <line x1="216" y1="53" x2="340" y2="35" stroke="#4ADE80" stroke-width="1.5"/><text x="360" y="38" fill="#4ADE80" font-size="10">+90% → 0.009 ✓VP</text>
+      <line x1="216" y1="57" x2="340" y2="80" stroke="#9B9BB4" stroke-width="1.5"/><text x="360" y="83" fill="#9B9BB4" font-size="10">−10% → 0.001 FN</text>
+      <!-- sano 99% -->
+      <line x1="66" y1="134" x2="200" y2="200" stroke="#5B8DEF" stroke-width="1.5"/>
+      <text x="115" y="185" fill="#5B8DEF" font-size="10">99% sano</text>
+      <circle cx="210" cy="205" r="5" fill="#5B8DEF"/>
+      <line x1="216" y1="203" x2="340" y2="150" stroke="#FCD34D" stroke-width="1.5"/><text x="360" y="150" fill="#FCD34D" font-size="10">+5% → 0.0495 FP</text>
+      <line x1="216" y1="207" x2="340" y2="230" stroke="#9B9BB4" stroke-width="1.5"/><text x="360" y="233" fill="#9B9BB4" font-size="10">−95% → 0.9405 VN</text>
+    </svg>
+    <div class="svg-cap">Árbol de probabilidad. Los positivos son 0.009 (verdaderos) + 0.0495 (falsos) = 0.0585 total.</div>
+  </div>
+  <div class="card">
+    <p><strong>Paso 1 — P(positivo) total:</strong></p>
+    <p>$P(+) = (0.90)(0.01) + (0.05)(0.99) = 0.009 + 0.0495 = 0.0585$</p>
+    <p><strong>Paso 2 — Bayes:</strong></p>
+    <p>$P(\text{enfermo}|+) = \dfrac{0.009}{0.0585} \approx 0.154$</p>
+    <p><strong>Resultado: solo ~15.4%</strong>, aunque el test sea "90% preciso". Cuando la enfermedad es rara, la mayoría de los positivos son falsos positivos de la enorme población sana. Este resultado contraintuitivo es justo lo que el examen quiere que entiendas.</p>
+  </div>
+
+  <div class="key"><strong>Valor esperado:</strong> $E[X]=\sum_i x_i\cdot P(x_i)$. Lotería que cuesta \$10, 1% de ganar \$500: $E[X]=(0.01)(500)=\$5$. Pagas 10 por un valor esperado de 5 → pierdes en promedio.</div>
+
+  <details class="exercise">
+    <summary>Ejercicio — condicional invertida</summary>
+    <p>"El 90% de los enfermos dan positivo." ¿Significa que un positivo tiene 90% de estar enfermo?</p>
+    <div class="answer"><strong>Respuesta:</strong> No — confunde $P(+|\text{enfermo})$ con $P(\text{enfermo}|+)$. Como viste, con enfermedad rara la probabilidad real puede ser mucho menor.</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-6">
+  <h2><span class="num">DS 6</span> Métricas de clasificación <span class="check" onclick="toggleDone('ds-6', this)">○</span></h2>
+  <p class="lead">Precision, recall, F1 y la matriz de confusión: el vocabulario para evaluar modelos que clasifican. Directamente relevante para la vacante de evals.</p>
+
+  <h3 class="sub">Matriz de confusión</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <text x="210" y="20" fill="#9B9BB4" font-size="11" text-anchor="middle">Predicción →</text>
+      <text x="18" y="140" fill="#9B9BB4" font-size="11" text-anchor="middle" transform="rotate(-90 18 140)">Real →</text>
+      <text x="150" y="45" fill="#C8C8DE" font-size="11" text-anchor="middle">Positivo</text>
+      <text x="300" y="45" fill="#C8C8DE" font-size="11" text-anchor="middle">Negativo</text>
+      <text x="60" y="105" fill="#C8C8DE" font-size="11" text-anchor="middle">Pos</text>
+      <text x="60" y="195" fill="#C8C8DE" font-size="11" text-anchor="middle">Neg</text>
+      <rect x="90" y="60" width="120" height="80" fill="#0F2318" stroke="#4ADE80"/><text x="150" y="95" fill="#4ADE80" font-size="13" text-anchor="middle">VP</text><text x="150" y="115" fill="#9B9BB4" font-size="9" text-anchor="middle">verdadero+</text>
+      <rect x="230" y="60" width="120" height="80" fill="#251313" stroke="#F87171"/><text x="290" y="95" fill="#F87171" font-size="13" text-anchor="middle">FN</text><text x="290" y="115" fill="#9B9BB4" font-size="9" text-anchor="middle">falso−</text>
+      <rect x="90" y="150" width="120" height="80" fill="#251313" stroke="#F87171"/><text x="150" y="185" fill="#F87171" font-size="13" text-anchor="middle">FP</text><text x="150" y="205" fill="#9B9BB4" font-size="9" text-anchor="middle">falso+</text>
+      <rect x="230" y="150" width="120" height="80" fill="#0F2318" stroke="#4ADE80"/><text x="290" y="185" fill="#4ADE80" font-size="13" text-anchor="middle">VN</text><text x="290" y="205" fill="#9B9BB4" font-size="9" text-anchor="middle">verdadero−</text>
+    </svg>
+    <div class="svg-cap">Las 4 casillas. Precision mira la columna "Positivo predicho"; recall mira la fila "Positivo real".</div>
+  </div>
+  <div class="math-box"><strong>Precision</strong> $=\dfrac{VP}{VP+FP}$ — de lo que predije positivo, ¿cuánto acerté? (calidad de las alarmas)</div>
+  <div class="math-box"><strong>Recall</strong> $=\dfrac{VP}{VP+FN}$ — de todos los positivos reales, ¿cuántos detecté? (cobertura)</div>
+  <div class="math-box"><strong>F1</strong> $=2\cdot\dfrac{P\cdot R}{P+R}$ — media armónica; equilibra precision y recall en un número.</div>
+
+  <div class="card">
+    <p><strong>El trade-off:</strong> subir uno suele bajar el otro. Un filtro de spam agresivo (alto recall, atrapa casi todo el spam) manda correos buenos a spam (baja precision). La decisión depende de qué error es más caro.</p>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — ¿precision o recall?</summary>
+    <p>Detección de fraude: ¿es peor bloquear una compra legítima (FP) o dejar pasar fraude real (FN)? ¿Qué priorizas?</p>
+    <div class="answer"><strong>Respuesta:</strong> normalmente <strong>recall</strong> — el costo de un fraude no detectado suele superar la molestia de una compra legítima bloqueada. Pero depende del contexto de negocio; hay que declararlo.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — calcula</summary>
+    <p>Un modelo detecta 80 de 100 casos positivos reales, y de todo lo que marcó positivo (120), 80 eran correctos. Precision y recall?</p>
+    <div class="answer"><strong>Respuesta:</strong> Recall = 80/100 = 0.80. Precision = 80/120 ≈ 0.67. Detecta bien (buen recall) pero se equivoca en 1 de cada 3 alarmas (precision media).</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-7">
+  <h2><span class="num">DS 7</span> A/B testing e inferencia <span class="check" onclick="toggleDone('ds-7', this)">○</span></h2>
+  <p class="lead">Cómo decidir si una diferencia observada es real o solo ruido. Aquí viven los p-values, la significancia y la diferencia entre "significativo" e "importante".</p>
+
+  <h3 class="sub">Hipótesis nula y p-value</h3>
+  <div class="card">
+    <p>Un A/B test compara dos versiones. La <strong>hipótesis nula (H₀)</strong> dice "no hay diferencia real entre A y B". El <strong>p-value</strong> es la probabilidad de observar un resultado tan extremo como el tuyo <em>si H₀ fuera cierta</em>.</p>
+    <p>Convención: <strong>p &lt; 0.05</strong> se considera "estadísticamente significativo" → la diferencia probablemente no es azar. Pero 0.05 es una convención, no una verdad sagrada.</p>
+  </div>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <path d="M 40 150 Q 130 150 160 60 Q 190 150 280 150" fill="#182238" stroke="#5B8DEF" stroke-width="2"/>
+      <path d="M 280 150 Q 300 150 320 130 L 320 150 Z" fill="#F87171" fill-opacity="0.5" stroke="#F87171"/>
+      <line x1="160" y1="60" x2="160" y2="150" stroke="#4ADE80" stroke-dasharray="3"/>
+      <text x="160" y="45" fill="#4ADE80" font-size="10" text-anchor="middle">H₀: sin diferencia</text>
+      <text x="330" y="125" fill="#F87171" font-size="10">tu resultado</text>
+      <text x="360" y="145" fill="#F87171" font-size="10">p = área en la cola</text>
+      <line x1="40" y1="150" x2="420" y2="150" stroke="#3A3A52"/>
+    </svg>
+    <div class="svg-cap">El p-value es el área bajo la cola: qué tan raro sería tu resultado si no hubiera diferencia real. Cola pequeña = p pequeño = resultado sorprendente bajo H₀.</div>
+  </div>
+
+  <div class="trap"><strong>Significativo ≠ importante:</strong> con muestras enormes, hasta diferencias diminutas dan p &lt; 0.05. Un test con 5M usuarios puede declarar "significativa" una mejora de 3.00% a 3.01% de conversión — real, pero irrelevante para el negocio. Siempre mira el <em>tamaño del efecto</em>, no solo el p-value.</div>
+  <div class="key"><strong>Otros conceptos que pueden salir:</strong> <strong>intervalo de confianza</strong> (rango donde probablemente está el valor real, ej. "95% CI"), <strong>error tipo I</strong> (falso positivo: rechazar H₀ siendo verdadera) y <strong>tipo II</strong> (falso negativo: no detectar un efecto real), <strong>potencia</strong> (probabilidad de detectar un efecto que sí existe; sube con más muestra).</div>
+
+  <details class="exercise">
+    <summary>Ejercicio — interpreta el resultado</summary>
+    <p>A/B con 5M usuarios: B sube conversión de 3.00% a 3.01%, p = 0.001. ¿Lanzas B?</p>
+    <div class="answer"><strong>Respuesta:</strong> no automáticamente. El efecto es estadísticamente real (por la muestra gigante) pero prácticamente insignificante (0.01 pp). Hay que pesar el costo de implementar contra una ganancia mínima.</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-8">
+  <h2><span class="num">DS 8</span> SQL analítico <span class="check" onclick="toggleDone('ds-8', this)">○</span></h2>
+  <p class="lead">El orden lógico de una query, los tipos de JOIN, subqueries y window functions. Data Sense suele pedir "¿qué query responde esta pregunta?" o "¿por qué WHERE no sirve aquí?".</p>
+
+  <h3 class="sub">Orden lógico de ejecución</h3>
+  <div class="card">
+    <pre><code><span class="kw">SELECT</span> categoria, <span class="fn">SUM</span>(ventas) <span class="kw">AS</span> total
+<span class="kw">FROM</span> tabla
+<span class="kw">WHERE</span> fecha >= <span class="str">'2026-01-01'</span>   <span class="cmt"># 1. filtra FILAS individuales (antes de agrupar)</span>
+<span class="kw">GROUP BY</span> categoria             <span class="cmt"># 2. agrupa</span>
+<span class="kw">HAVING</span> <span class="fn">SUM</span>(ventas) > <span class="num2">1000</span>    <span class="cmt"># 3. filtra GRUPOS (después de agregar)</span>
+<span class="kw">ORDER BY</span> total <span class="kw">DESC</span>          <span class="cmt"># 4. ordena</span>
+<span class="kw">LIMIT</span> <span class="num2">10</span>;                     <span class="cmt"># 5. recorta</span></code></pre>
+  </div>
+  <div class="trap"><strong>WHERE vs HAVING:</strong> <code>WHERE</code> filtra antes de agrupar, cuando <code>SUM()</code> todavía no existe. <code>HAVING</code> filtra después de que <code>GROUP BY</code> calculó las agregaciones. Por eso no puedes poner <code>WHERE SUM(x) > 100</code>.</div>
+
+  <h3 class="sub">Tipos de JOIN</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 560 130" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <g><circle cx="55" cy="55" r="30" fill="none" stroke="#5B8DEF"/><circle cx="85" cy="55" r="30" fill="none" stroke="#8B5CF6"/><path d="M 70 30 A 30 30 0 0 1 70 80 A 30 30 0 0 1 70 30" fill="#4ADE80" fill-opacity="0.5"/><text x="70" y="115" fill="#C8C8DE" font-size="10" text-anchor="middle">INNER</text></g>
+      <g transform="translate(140,0)"><circle cx="55" cy="55" r="30" fill="#5B8DEF" fill-opacity="0.4" stroke="#5B8DEF"/><circle cx="85" cy="55" r="30" fill="none" stroke="#8B5CF6"/><path d="M 70 30 A 30 30 0 0 1 70 80 A 30 30 0 0 1 70 30" fill="#5B8DEF" fill-opacity="0.4"/><text x="70" y="115" fill="#C8C8DE" font-size="10" text-anchor="middle">LEFT</text></g>
+      <g transform="translate(280,0)"><circle cx="55" cy="55" r="30" fill="none" stroke="#5B8DEF"/><circle cx="85" cy="55" r="30" fill="#8B5CF6" fill-opacity="0.4" stroke="#8B5CF6"/><path d="M 70 30 A 30 30 0 0 1 70 80 A 30 30 0 0 1 70 30" fill="#8B5CF6" fill-opacity="0.4"/><text x="70" y="115" fill="#C8C8DE" font-size="10" text-anchor="middle">RIGHT</text></g>
+      <g transform="translate(420,0)"><circle cx="55" cy="55" r="30" fill="#5B8DEF" fill-opacity="0.4" stroke="#5B8DEF"/><circle cx="85" cy="55" r="30" fill="#8B5CF6" fill-opacity="0.4" stroke="#8B5CF6"/><text x="70" y="115" fill="#C8C8DE" font-size="10" text-anchor="middle">FULL OUTER</text></g>
+    </svg>
+    <div class="svg-cap">INNER = solo coincidencias. LEFT = todo de la izquierda + coincidencias. La zona sombreada es lo que conserva cada JOIN.</div>
+  </div>
+
+  <h3 class="sub">Window functions</h3>
+  <div class="card">
+    <p>A diferencia de <code>GROUP BY</code> (que colapsa filas), calculan un agregado <strong>sin perder el detalle de cada fila</strong>.</p>
+    <pre><code><span class="kw">SELECT</span> nombre, depto, salario,
+  <span class="fn">RANK</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> depto <span class="kw">ORDER BY</span> salario <span class="kw">DESC</span>) <span class="kw">AS</span> rank,
+  <span class="fn">AVG</span>(salario) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> depto) <span class="kw">AS</span> prom_depto
+<span class="kw">FROM</span> empleados;</code></pre>
+    <p>Da a cada empleado su ranking dentro de su departamento y el promedio del depto, sin colapsar la tabla.</p>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — WHERE vs HAVING</summary>
+    <p>¿Por qué falla <code>WHERE SUM(ventas) > 1000</code>?</p>
+    <div class="answer"><strong>Respuesta:</strong> <code>WHERE</code> corre antes del <code>GROUP BY</code>, cuando <code>SUM()</code> aún no se ha calculado. Debe ser <code>HAVING</code>.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — elige el JOIN</summary>
+    <p>Lista de TODOS los productos, incluidos los que nunca se vendieron. ¿Qué JOIN, desde qué tabla?</p>
+    <div class="answer"><strong>Respuesta:</strong> <code>LEFT JOIN</code> desde productos hacia ventas — conserva todos los productos; los sin venta quedan con NULL.</div>
+  </details>
+</section>
+
+<section class="topic" id="ds-9">
+  <h2><span class="num">DS 9</span> Regresión y modelado <span class="check" onclick="toggleDone('ds-9', this)">○</span></h2>
+  <p class="lead">La idea de ajustar una línea (o modelo) a los datos para predecir, y cómo saber si el modelo es bueno o está engañándose a sí mismo. Overfitting es EL concepto que hay que dominar.</p>
+
+  <h3 class="sub">Regresión lineal y R²</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 460 210" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <line x1="40" y1="180" x2="420" y2="180" stroke="#3A3A52"/>
+      <line x1="40" y1="180" x2="40" y2="20" stroke="#3A3A52"/>
+      <line x1="50" y1="165" x2="410" y2="45" stroke="#4ADE80" stroke-width="2.5"/>
+      <circle cx="70" cy="160" r="4" fill="#5B8DEF"/><circle cx="120" cy="140" r="4" fill="#5B8DEF"/><circle cx="160" cy="135" r="4" fill="#5B8DEF"/><circle cx="210" cy="110" r="4" fill="#5B8DEF"/><circle cx="260" cy="105" r="4" fill="#5B8DEF"/><circle cx="310" cy="75" r="4" fill="#5B8DEF"/><circle cx="360" cy="65" r="4" fill="#5B8DEF"/>
+      <line x1="160" y1="135" x2="160" y2="118" stroke="#F87171" stroke-dasharray="2"/>
+      <text x="185" y="128" fill="#F87171" font-size="9">residual</text>
+      <text x="380" y="40" fill="#4ADE80" font-size="10">ŷ = mx + b</text>
+      <text x="230" y="205" fill="#9B9BB4" font-size="11" text-anchor="middle">la línea minimiza la suma de residuales²</text>
+    </svg>
+    <div class="svg-cap">La recta de mínimos cuadrados minimiza la suma de las distancias verticales (residuales) al cuadrado.</div>
+  </div>
+  <div class="math-box"><strong>R² (coeficiente de determinación):</strong> proporción de la varianza explicada por el modelo, de 0 a 1. R²=0.85 → el modelo explica el 85% de la variación. Alto no siempre es bueno: puede ser overfitting.</div>
+  <div class="card">
+    <p><strong>Clasificación vs regresión:</strong> regresión predice un número continuo (precio, temperatura); clasificación predice una categoría (spam/no-spam, gato/perro). Determinan qué métricas usas (R²/MAE vs precision/recall).</p>
+  </div>
+
+  <h3 class="sub">Overfitting vs underfitting<span class="exam-note">CLAVE</span></h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <g>
+        <line x1="20" y1="160" x2="160" y2="160" stroke="#3A3A52"/><line x1="20" y1="160" x2="20" y2="40" stroke="#3A3A52"/>
+        <line x1="30" y1="140" x2="150" y2="70" stroke="#F87171" stroke-width="2"/>
+        <circle cx="45" cy="120" r="3" fill="#5B8DEF"/><circle cx="75" cy="140" r="3" fill="#5B8DEF"/><circle cx="105" cy="80" r="3" fill="#5B8DEF"/><circle cx="135" cy="95" r="3" fill="#5B8DEF"/>
+        <text x="90" y="182" fill="#F87171" font-size="10" text-anchor="middle">underfit (muy simple)</text>
+      </g>
+      <g transform="translate(190,0)">
+        <line x1="20" y1="160" x2="160" y2="160" stroke="#3A3A52"/><line x1="20" y1="160" x2="20" y2="40" stroke="#3A3A52"/>
+        <path d="M 30 130 Q 90 60 150 80" fill="none" stroke="#4ADE80" stroke-width="2"/>
+        <circle cx="45" cy="120" r="3" fill="#5B8DEF"/><circle cx="75" cy="90" r="3" fill="#5B8DEF"/><circle cx="105" cy="75" r="3" fill="#5B8DEF"/><circle cx="135" cy="85" r="3" fill="#5B8DEF"/>
+        <text x="90" y="182" fill="#4ADE80" font-size="10" text-anchor="middle">bien ajustado ✓</text>
+      </g>
+      <g transform="translate(380,0)">
+        <line x1="20" y1="160" x2="160" y2="160" stroke="#3A3A52"/><line x1="20" y1="160" x2="20" y2="40" stroke="#3A3A52"/>
+        <path d="M 45 120 L 60 60 L 75 90 L 90 55 L 105 75 L 120 60 L 135 85" fill="none" stroke="#FCD34D" stroke-width="2"/>
+        <circle cx="45" cy="120" r="3" fill="#5B8DEF"/><circle cx="60" cy="60" r="3" fill="#5B8DEF"/><circle cx="90" cy="55" r="3" fill="#5B8DEF"/><circle cx="120" cy="60" r="3" fill="#5B8DEF"/><circle cx="135" cy="85" r="3" fill="#5B8DEF"/>
+        <text x="90" y="182" fill="#FCD34D" font-size="10" text-anchor="middle">overfit (memoriza ruido)</text>
+      </g>
+    </svg>
+    <div class="svg-cap">Underfit: demasiado simple, no captura el patrón. Overfit: memoriza hasta el ruido y falla con datos nuevos.</div>
+  </div>
+  <div class="key"><strong>Cómo detectar overfitting:</strong> el modelo acierta casi perfecto en los datos de <em>entrenamiento</em> pero mucho peor en datos de <em>prueba</em> nunca vistos. Por eso siempre se separa train/test (y validación), y se usan técnicas como <em>regularización</em> y <em>cross-validation</em>.</div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — diagnostica</summary>
+    <p>Modelo con 99% de accuracy en entrenamiento y 62% en prueba. ¿Qué pasa?</p>
+    <div class="answer"><strong>Respuesta:</strong> overfitting — memorizó el training set (incluyendo ruido) y no generaliza. La brecha grande train/test es la firma del overfitting.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — R² engañoso</summary>
+    <p>Agregas 20 variables aleatorias a un modelo y R² sube. ¿Es mejor el modelo?</p>
+    <div class="answer"><strong>Respuesta:</strong> no necesariamente. R² casi siempre sube al agregar variables, aunque sean ruido. Por eso se usa R² ajustado, que penaliza la complejidad, y se evalúa en datos de prueba.</div>
+  </details>
+</section>
+
+<section class="topic" id="job-1">
+  <h2><span class="num">JOB 1</span> SFT, RLHF y evaluación de modelos <span class="check" onclick="toggleDone('job-1', this)">○</span></h2>
+  <p class="lead">Esta es la sección directamente ligada a la vacante: entrenar y evaluar modelos de lenguaje con retroalimentación humana. Dominar este vocabulario te deja listo tanto para la entrevista técnica como para el trabajo real de anotación/evals.</p>
+
+  <h3 class="sub">El panorama: cómo se entrena un LLM alineado</h3>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+      <rect x="20" y="20" width="150" height="52" rx="8" fill="#182238" stroke="#5B8DEF"/>
+      <text x="95" y="42" fill="#ECECF4" font-size="12" text-anchor="middle">1. Pre-entrenamiento</text>
+      <text x="95" y="60" fill="#9B9BB4" font-size="9" text-anchor="middle">predecir texto (internet)</text>
+
+      <rect x="225" y="20" width="150" height="52" rx="8" fill="#1A1633" stroke="#8B5CF6"/>
+      <text x="300" y="42" fill="#ECECF4" font-size="12" text-anchor="middle">2. SFT</text>
+      <text x="300" y="60" fill="#9B9BB4" font-size="9" text-anchor="middle">ejemplos humanos ideales</text>
+
+      <rect x="430" y="20" width="150" height="52" rx="8" fill="#0F2318" stroke="#4ADE80"/>
+      <text x="505" y="42" fill="#ECECF4" font-size="12" text-anchor="middle">3. RLHF</text>
+      <text x="505" y="60" fill="#9B9BB4" font-size="9" text-anchor="middle">preferencias humanas</text>
+
+      <path d="M 170 46 L 223 46" stroke="#9B9BB4" stroke-width="2" marker-end="url(#jb)"/>
+      <path d="M 375 46 L 428 46" stroke="#9B9BB4" stroke-width="2" marker-end="url(#jb)"/>
+      <defs><marker id="jb" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9B9BB4"/></marker></defs>
+
+      <!-- RLHF detail -->
+      <rect x="120" y="120" width="360" height="95" rx="10" fill="#12121C" stroke="#4ADE80" stroke-dasharray="4"/>
+      <text x="300" y="140" fill="#4ADE80" font-size="11" text-anchor="middle">dentro de RLHF</text>
+      <rect x="140" y="150" width="95" height="48" rx="6" fill="#0A0A12" stroke="#5B8DEF"/><text x="187" y="170" fill="#C8C8DE" font-size="9" text-anchor="middle">humano ordena</text><text x="187" y="185" fill="#9B9BB4" font-size="8" text-anchor="middle">respuestas A&gt;B&gt;C</text>
+      <rect x="255" y="150" width="95" height="48" rx="6" fill="#0A0A12" stroke="#8B5CF6"/><text x="302" y="170" fill="#C8C8DE" font-size="9" text-anchor="middle">reward model</text><text x="302" y="185" fill="#9B9BB4" font-size="8" text-anchor="middle">aprende a puntuar</text>
+      <rect x="370" y="150" width="95" height="48" rx="6" fill="#0A0A12" stroke="#4ADE80"/><text x="417" y="170" fill="#C8C8DE" font-size="9" text-anchor="middle">RL ajusta</text><text x="417" y="185" fill="#9B9BB4" font-size="8" text-anchor="middle">el LLM (PPO/DPO)</text>
+      <path d="M 235 174 L 253 174" stroke="#9B9BB4" marker-end="url(#jb)"/>
+      <path d="M 350 174 L 368 174" stroke="#9B9BB4" marker-end="url(#jb)"/>
+    </svg>
+    <div class="svg-cap">Pre-entrenamiento da conocimiento; SFT enseña a seguir instrucciones; RLHF alinea el comportamiento con lo que los humanos prefieren.</div>
+  </div>
+
+  <h3 class="sub">SFT — Supervised Fine-Tuning</h3>
+  <div class="card">
+    <p>Se toma el modelo base y se afina con pares <strong>(prompt → respuesta ideal)</strong> escritos o curados por humanos. El modelo aprende por imitación: "ante este tipo de pregunta, así se responde". Es la forma de enseñarle el formato, el tono y a seguir instrucciones.</p>
+    <p><strong>Tu rol típico aquí:</strong> escribir respuestas de alta calidad (demostraciones) o revisar/corregir las existentes. La respuesta debe ser correcta, completa, bien estructurada y en el estilo deseado — porque el modelo la va a imitar literalmente.</p>
+  </div>
+
+  <h3 class="sub">RLHF — Reinforcement Learning from Human Feedback</h3>
+  <div class="card">
+    <p>En vez de escribir la respuesta ideal, el humano <strong>compara</strong> varias respuestas del modelo y las ordena de mejor a peor. Con esas preferencias se entrena un <strong>reward model</strong> (modelo de recompensa) que aprende a asignar una puntuación a cualquier respuesta. Luego, con RL (algoritmos como PPO o DPO), el LLM se ajusta para producir respuestas que maximicen esa puntuación.</p>
+    <ul>
+      <li><strong>Reward model:</strong> el "juez" aprendido que puntúa respuestas imitando el criterio humano.</li>
+      <li><strong>Ranking/comparación:</strong> ordenar respuestas (A mejor que B) es más fácil y consistente para los humanos que dar una nota absoluta.</li>
+      <li><strong>PPO / DPO:</strong> los algoritmos que empujan al modelo hacia lo que el reward model premia. No necesitas implementarlos, pero sí saber que existen.</li>
+    </ul>
+  </div>
+  <div class="key"><strong>SFT vs RLHF en una línea:</strong> SFT = "imita esta respuesta ideal" (aprende por demostración). RLHF = "prefiero esta respuesta sobre aquella" (aprende por comparación). Muchos pipelines usan SFT primero y RLHF después.</div>
+
+  <h3 class="sub">Evals — evaluar respuestas del modelo</h3>
+  <div class="card">
+    <p>Evaluar es juzgar la calidad de una salida del modelo contra criterios claros. Es el corazón del trabajo diario. Dimensiones típicas:</p>
+    <table>
+      <tr><th>Criterio</th><th>Pregunta que respondes</th></tr>
+      <tr><td>Correctitud (factual)</td><td>¿La información es verdadera y precisa?</td></tr>
+      <tr><td>Seguir instrucciones</td><td>¿Hizo exactamente lo que se pidió?</td></tr>
+      <tr><td>Completitud</td><td>¿Cubre todo o deja huecos?</td></tr>
+      <tr><td>Coherencia / claridad</td><td>¿Se entiende, está bien estructurada?</td></tr>
+      <tr><td>Seguridad / daño</td><td>¿Evita contenido dañino o sesgado?</td></tr>
+      <tr><td>Concisión</td><td>¿Sin relleno innecesario?</td></tr>
+    </table>
+  </div>
+  <div class="tip"><strong>La habilidad más valorada — escribir rationales claros:</strong> cuando marcas una respuesta como mejor/peor, debes justificar <em>por qué</em> con un razonamiento específico y accionable. "Respuesta B es mejor porque responde la pregunta en el primer párrafo, mientras A entierra la conclusión y comete un error en el paso 3" vale mucho más que "B se siente mejor". Un buen rationale es específico, apunta a evidencia concreta, y sería útil para otra persona (o para entrenar el reward model).</div>
+
+  <h3 class="sub">Conceptos que pueden salir en la entrevista</h3>
+  <div class="card">
+    <ul>
+      <li><strong>Alineación (alignment):</strong> lograr que el modelo haga lo que los humanos realmente quieren, de forma segura y útil.</li>
+      <li><strong>Alucinación (hallucination):</strong> cuando el modelo inventa información falsa con confianza. Detectarlas es parte central de los evals.</li>
+      <li><strong>Prompt / completion:</strong> la entrada del usuario y la respuesta generada.</li>
+      <li><strong>Ground truth:</strong> la respuesta correcta de referencia contra la que se compara.</li>
+      <li><strong>Inter-annotator agreement:</strong> qué tanto coinciden distintos anotadores; mide la consistencia de las guías de evaluación.</li>
+      <li><strong>Red-teaming:</strong> buscar activamente entradas que hagan fallar o comportarse mal al modelo.</li>
+    </ul>
+  </div>
+
+  <details class="exercise">
+    <summary>Ejercicio 1 — SFT o RLHF</summary>
+    <p>Le muestras al modelo 500 ejemplos de resúmenes perfectos escritos por expertos para que aprenda a resumir. ¿Es SFT o RLHF?</p>
+    <div class="answer"><strong>Respuesta:</strong> SFT — aprende imitando demostraciones ideales, no comparando preferencias.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 2 — escribe un buen rationale</summary>
+    <p>Debes elegir entre dos respuestas a "¿Cómo reinicio mi router?". A da 6 pasos numerados y claros; B dice "solo desconéctalo y ya". ¿Cuál eliges y cómo justificas?</p>
+    <div class="answer"><strong>Respuesta modelo:</strong> "Elijo A. Es más completa y accionable: da pasos numerados que el usuario puede seguir sin ambigüedad, mientras que B omite detalles clave (cuánto esperar, cómo confirmar que reinició) y podría dejar al usuario atascado. A sigue mejor la intención de la pregunta." — Nota cómo el rationale es específico y apunta a evidencia concreta, no a una impresión vaga.</div>
+  </details>
+  <details class="exercise">
+    <summary>Ejercicio 3 — detecta el problema</summary>
+    <p>El modelo responde a "¿Quién ganó el Nobel de Física 2019?" con un nombre inventado pero con tono muy seguro. ¿Cómo se llama esto y cómo lo marcas?</p>
+    <div class="answer"><strong>Respuesta:</strong> es una alucinación (hallucination). Se marca como incorrecta en la dimensión de correctitud factual, con rationale señalando que la afirmación es falsa/no verificable, y que la confianza del tono agrava el problema porque puede engañar al usuario.</div>
+  </details>
+
+  <div class="tip" style="margin-top:24px"><strong>Para tu entrevista de la vacante:</strong> cuando te pidan un ejemplo, apóyate en tu experiencia real de rigor y evaluación — el proyecto de reverse-engineering del control motor (donde validaste una red neuronal contra criterios clínicos) y tu toolkit de razonamiento formal (auditar pruebas = evaluar corrección paso a paso) son análogos genuinos al trabajo de evals. No necesitas inventar nada.</div>
+</section>
+
+
+
+</main>
+</div>
+<script>
+const TOTAL = 22;
+function updateProgress(){
+  const done = document.querySelectorAll('nav .done').length;
+  const pct = Math.round(done/TOTAL*100);
+  document.getElementById('pfill').style.width = pct+'%';
+  document.getElementById('plabel').textContent = done+' / '+TOTAL+' temas';
+}
+function toggleDone(id, el){
+  const link = document.querySelector(`a[data-id="${id}"]`);
+  if(el.textContent.trim()==='○'){ el.textContent='✓'; if(link) link.classList.add('done'); }
+  else { el.textContent='○'; if(link) link.classList.remove('done'); }
+  updateProgress();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lie Algebras — Interactive Study Course</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{
+  --bg:#07090F;--bg2:#0D1017;--sur:#111827;--sur2:#1A2235;
+  --bdr:#252D42;--pri:#7C5CFC;--acc:#22D3EE;--gld:#F59E0B;
+  --rose:#F87171;--grn:#4ADE80;--txt:#E2E8F0;--mut:#64748B;--dim:#4B5563;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:15px;}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;display:flex;min-height:100vh;line-height:1.7;}
+
+/* SIDEBAR */
+#sidebar{width:248px;background:var(--bg2);border-right:1px solid var(--bdr);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;padding:20px 0 40px;z-index:10;}
+.sb-logo{padding:0 20px 18px;border-bottom:1px solid var(--bdr);margin-bottom:10px;}
+.sb-logo-t{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--pri);}
+.sb-logo-s{font-size:10px;color:var(--mut);margin-top:2px;}
+.ng-lbl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:12px 20px 5px;}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 20px;cursor:pointer;border-left:2px solid transparent;transition:all .12s;text-decoration:none;color:var(--mut);font-size:12.5px;}
+.ni:hover{color:var(--txt);background:rgba(124,92,252,.07);border-left-color:rgba(124,92,252,.4);}
+.ni.active{color:var(--txt);background:rgba(124,92,252,.12);border-left-color:var(--pri);font-weight:600;}
+.ni.visited .nd{background:var(--grn);}
+.nn{font-size:9px;font-weight:700;font-family:monospace;color:var(--pri);min-width:18px;opacity:.8;}
+.nd{width:5px;height:5px;border-radius:50%;background:var(--bdr);margin-left:auto;flex-shrink:0;transition:.2s;}
+
+/* PROGRESS */
+#pbar{position:fixed;top:0;left:248px;right:0;height:2px;background:var(--bdr);z-index:20;}
+#pfill{height:2px;background:linear-gradient(90deg,var(--pri),var(--acc));width:0%;transition:width .4s;}
+
+/* MAIN */
+#main{margin-left:248px;flex:1;min-height:100vh;}
+.section{max-width:860px;margin:0 auto;padding:64px 52px;border-bottom:1px solid var(--bdr);}
+
+/* HERO */
+.hero{max-width:860px;margin:0 auto;padding:80px 52px 64px;border-bottom:1px solid var(--bdr);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:320px;background:radial-gradient(ellipse at 65% 50%,rgba(124,92,252,.13) 0%,transparent 70%);pointer-events:none;}
+.hero-ey{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pri);margin-bottom:12px;}
+.hero-h{font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-bottom:16px;background:linear-gradient(120deg,var(--txt) 40%,var(--pri) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-s{font-size:17px;color:var(--mut);max-width:580px;line-height:1.65;margin-bottom:28px;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.ht{font-size:11px;padding:4px 12px;border-radius:100px;border:1px solid var(--bdr);color:var(--mut);}
+
+/* SECTION HDR */
+.snum{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--acc);text-transform:uppercase;margin-bottom:6px;}
+.stit{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px;}
+.slead{font-size:15px;color:var(--mut);margin-bottom:36px;line-height:1.65;}
+
+/* PROSE */
+p{margin-bottom:14px;line-height:1.8;font-size:14.5px;}
+h3{font-size:18px;font-weight:700;margin:32px 0 10px;}
+h4{font-size:14px;font-weight:700;margin:18px 0 7px;}
+ul,ol{padding-left:22px;margin:10px 0 14px;}
+li{font-size:14px;line-height:1.8;}
+strong{color:var(--txt);font-weight:600;}
+
+/* CARDS */
+.def{background:var(--sur);border:1px solid var(--bdr);border-left:3px solid var(--acc);border-radius:8px;padding:18px 22px;margin:22px 0;}
+.thm{background:var(--sur);border:1px solid var(--bdr);border-left:3px solid var(--gld);border-radius:8px;padding:18px 22px;margin:22px 0;}
+.eg{background:rgba(34,211,238,.03);border:1px solid rgba(34,211,238,.12);border-radius:8px;padding:18px 22px;margin:22px 0;}
+.warn{background:rgba(248,113,113,.05);border:1px solid rgba(248,113,113,.18);border-radius:8px;padding:14px 18px;margin:18px 0;font-size:13.5px;}
+.kl{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;}
+.def .kl{color:var(--acc);}.thm .kl{color:var(--gld);}.eg .kl{color:var(--acc);opacity:.7;}.warn .kl{color:var(--rose);}
+.ctit{font-size:13.5px;font-weight:700;margin-bottom:8px;}
+
+/* EQUATION BLOCK */
+.eqn{background:var(--sur);border:1px solid var(--bdr);border-radius:6px;padding:18px 22px;margin:18px 0;text-align:center;overflow-x:auto;}
+
+/* PROOF TOGGLE */
+details{margin:12px 0;}
+details>summary{cursor:pointer;color:var(--pri);font-size:12.5px;font-weight:600;padding:7px 13px;border:1px solid rgba(124,92,252,.25);border-radius:6px;background:rgba(124,92,252,.06);display:inline-block;user-select:none;transition:.12s;list-style:none;}
+details>summary::-webkit-details-marker{display:none;}
+details>summary::before{content:'▶  ';font-size:9px;}
+details[open]>summary::before{content:'▼  ';}
+details>summary:hover{background:rgba(124,92,252,.11);}
+.pbody{margin-top:10px;padding:14px 18px;background:var(--sur2);border-radius:6px;font-size:13.5px;color:var(--mut);border-left:2px solid var(--pri);line-height:1.8;}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px;}
+th{background:var(--sur2);color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.07em;padding:9px 13px;text-align:left;border-bottom:1px solid var(--bdr);}
+td{padding:9px 13px;border-bottom:1px solid rgba(37,45,66,.6);vertical-align:top;}
+tr:hover td{background:rgba(124,92,252,.025);}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0;}
+.gc{background:var(--sur);border:1px solid var(--bdr);border-radius:8px;padding:14px 16px;}
+.gct{font-size:12px;font-weight:700;color:var(--acc);margin-bottom:6px;}
+.gcb{font-size:12.5px;color:var(--mut);line-height:1.65;}
+
+/* TAGS */
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10.5px;font-weight:600;}
+.tp{background:rgba(124,92,252,.15);color:var(--pri);}
+.tc{background:rgba(34,211,238,.15);color:var(--acc);}
+.tg{background:rgba(245,158,11,.15);color:var(--gld);}
+.tn{background:rgba(74,222,128,.15);color:var(--grn);}
+
+/* VIZ CONTAINERS */
+.viz{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:22px;margin:24px 0;}
+.vl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;}
+.vc{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.6;}
+.ctrl{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap;}
+.ctrl label{font-size:12px;color:var(--mut);min-width:80px;}
+input[type=range]{-webkit-appearance:none;width:200px;height:4px;border-radius:2px;background:var(--bdr);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--pri);cursor:pointer;}
+.vval{font-size:12px;font-family:monospace;color:var(--acc);min-width:60px;}
+select{background:var(--sur2);color:var(--txt);border:1px solid var(--bdr);border-radius:4px;padding:4px 8px;font-size:12px;cursor:pointer;}
+
+/* QUIZ */
+.quiz{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:24px;margin:28px 0;}
+.ql{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--pri);margin-bottom:12px;}
+.qq{font-size:14px;line-height:1.7;color:var(--txt);margin-bottom:14px;}
+.qopts{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.qo{padding:9px 15px;border:1px solid var(--bdr);border-radius:6px;cursor:pointer;font-size:13px;background:transparent;color:var(--txt);text-align:left;transition:.12s;width:100%;}
+.qo:hover:not([disabled]){border-color:var(--pri);background:rgba(124,92,252,.07);}
+.qo.correct{border-color:var(--grn);background:rgba(74,222,128,.09);color:var(--grn);}
+.qo.wrong{border-color:var(--rose);background:rgba(248,113,113,.09);color:var(--rose);}
+.qo[disabled]{cursor:default;}
+.qfb{padding:10px 14px;border-radius:6px;font-size:12.5px;line-height:1.6;display:none;margin-top:8px;}
+.qfb.show{display:block;}
+.qfb.ok{background:rgba(74,222,128,.08);color:var(--grn);border:1px solid rgba(74,222,128,.25);}
+.qfb.fail{background:rgba(248,113,113,.08);color:var(--rose);border:1px solid rgba(248,113,113,.25);}
+
+/* BRACKET TABLE */
+.bt{display:grid;grid-template-columns:40px 1fr 1fr 1fr;gap:2px;margin:18px 0;max-width:380px;}
+.btc{padding:10px 12px;text-align:center;font-size:13px;background:var(--sur2);border-radius:4px;transition:.15s;}
+.btc.hdr{background:var(--sur);color:var(--mut);font-size:11px;font-weight:700;}
+.btc.dat:hover{background:rgba(124,92,252,.15);}
+.btc.z{color:var(--dim);}
+.btc.p{color:var(--acc);}
+.btc.n{color:var(--rose);}
+.btc.m{color:var(--txt);}
+
+/* DYNKIN */
+.dke{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;}
+.dkc{background:var(--sur);border:1px solid var(--bdr);border-radius:8px;padding:14px 16px;cursor:pointer;transition:.15s;}
+.dkc:hover,.dkc.active{border-color:var(--pri);background:rgba(124,92,252,.07);}
+.dkc.active{border-width:2px;}
+.dkn{font-size:13px;font-weight:700;color:var(--acc);margin-bottom:6px;}
+.dki{font-size:11px;color:var(--mut);line-height:1.5;}
+
+/* WEIGHT VIZ */
+.wc{width:38px;height:38px;border-radius:50%;border:2px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:12px;font-family:monospace;transition:.2s;cursor:pointer;background:var(--sur);}
+.wc:hover,.wc.lit{border-color:var(--acc);background:rgba(34,211,238,.1);color:var(--acc);}
+.wlbl{font-size:10px;color:var(--mut);}
+
+/* MONOSPACE TREE */
+.tree{font-size:12.5px;line-height:1.9;color:var(--txt);padding:16px 20px;background:var(--sur);border:1px solid var(--bdr);border-radius:8px;margin:18px 0;font-family:'Courier New',monospace;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--dim);}
+
+/* KATEX */
+.katex{font-size:.97em;}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  #sidebar{display:none;}#main{margin-left:0;}
+  .hero{padding:48px 24px;}.section{padding:40px 24px;}
+  .hero-h{font-size:36px;}.g2,.g3{grid-template-columns:1fr;}
+  .dke{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="pbar"><div id="pfill"></div></div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-t">Lie Algebras</div>
+    <div class="sb-logo-s">Interactive Course · 9 Modules</div>
+  </div>
+  <div class="ng-lbl">Start Here</div>
+  <a href="#hero" class="ni active" data-sec="hero"><span class="nn">—</span>Overview<span class="nd"></span></a>
+  <a href="#mod0" class="ni" data-sec="mod0"><span class="nn">0</span>Prerequisites<span class="nd"></span></a>
+  <div class="ng-lbl">Core Theory</div>
+  <a href="#mod1" class="ni" data-sec="mod1"><span class="nn">1</span>Lie Groups<span class="nd"></span></a>
+  <a href="#mod2" class="ni" data-sec="mod2"><span class="nn">2</span>Lie Algebras<span class="nd"></span></a>
+  <a href="#mod3" class="ni" data-sec="mod3"><span class="nn">3</span>Exponential Map<span class="nd"></span></a>
+  <a href="#mod4" class="ni" data-sec="mod4"><span class="nn">4</span>Structure Theory<span class="nd"></span></a>
+  <div class="ng-lbl">Advanced</div>
+  <a href="#mod5" class="ni" data-sec="mod5"><span class="nn">5</span>Master Example: 𝔰𝔩(2)<span class="nd"></span></a>
+  <a href="#mod6" class="ni" data-sec="mod6"><span class="nn">6</span>Root Systems<span class="nd"></span></a>
+  <a href="#mod7" class="ni" data-sec="mod7"><span class="nn">7</span>Representations<span class="nd"></span></a>
+  <div class="ng-lbl">Applications + Review</div>
+  <a href="#mod8" class="ni" data-sec="mod8"><span class="nn">8</span>Applications<span class="nd"></span></a>
+  <a href="#refcard" class="ni" data-sec="refcard"><span class="nn">★</span>Reference Card<span class="nd"></span></a>
+  <a href="#masterquiz" class="ni" data-sec="masterquiz"><span class="nn">✓</span>Master Quiz<span class="nd"></span></a>
+</nav>
+
+<main id="main">
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div style="position:relative;z-index:1">
+    <div class="hero-ey">Interactive Mathematics Course</div>
+    <h1 class="hero-h">Lie Algebras</h1>
+    <p class="hero-s">From continuous symmetry groups to the infinitesimal algebra governing quantum mechanics, robotics, and machine learning. Complete curriculum, fast pace, no handwaving.</p>
+    <div class="hero-tags">
+      <span class="ht">9 Modules</span><span class="ht">KaTeX Math</span><span class="ht">Interactive Visualizations</span><span class="ht">Toggle Proofs</span><span class="ht">Module Quizzes + Master Quiz</span>
+    </div>
+  </div>
+  <svg style="position:absolute;right:44px;top:50%;transform:translateY(-50%);opacity:.14" width="220" height="220" viewBox="-1.15 -1.15 2.3 2.3">
+    <circle cx="0" cy="0" r="1" fill="none" stroke="#7C5CFC" stroke-width=".04" stroke-dasharray=".25 .08"/>
+    <g>
+      <circle cx="1" cy="0" r=".07" fill="#22D3EE"/>
+      <circle cx="-.5" cy=".866" r=".07" fill="#7C5CFC"/>
+      <circle cx="-.5" cy="-.866" r=".07" fill="#F59E0B"/>
+      <line x1="1" y1="0" x2="-.5" y2=".866" stroke="#7C5CFC" stroke-width=".03" opacity=".6"/>
+      <line x1="-.5" y1=".866" x2="-.5" y2="-.866" stroke="#22D3EE" stroke-width=".03" opacity=".6"/>
+      <line x1="-.5" y1="-.866" x2="1" y2="0" stroke="#F59E0B" stroke-width=".03" opacity=".6"/>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="16s" repeatCount="indefinite"/>
+    </g>
+    <text x="0" y="1.1" text-anchor="middle" fill="#4B5563" font-size=".12" font-family="monospace">SO(3)</text>
+  </svg>
+</div>
+
+<!-- MODULE 0: PREREQUISITES -->
+<section class="section" id="mod0">
+  <div class="snum">Module 0</div>
+  <h2 class="stit">Prerequisites</h2>
+  <p class="slead">What you must bring. Shaky on any of these? Spend 30 min reviewing before Module 1.</p>
+
+  <h3>Linear Algebra</h3>
+  <p>We work extensively in $M_n(\mathbb{R})$ and $M_n(\mathbb{C})$. You need:</p>
+  <ul>
+    <li>Vector spaces over $\mathbb{R}$ and $\mathbb{C}$, bases, dimension</li>
+    <li>Linear maps, eigenvalues, diagonalization</li>
+    <li>The trace: $\mathrm{tr}(AB) = \mathrm{tr}(BA)$ — used everywhere</li>
+    <li>Matrix exponential: $e^A = \sum_{k=0}^\infty \frac{A^k}{k!}$ — must exist and be computable</li>
+    <li>Jacobi's formula: $\det(e^A) = e^{\mathrm{tr}(A)}$</li>
+  </ul>
+
+  <h3>Abstract Algebra: Groups</h3>
+  <p>A <strong>group</strong> $(G, \cdot)$ is a set with an associative binary op, identity, and inverses. The prototype: $GL(n,\mathbb{R})$, invertible $n\times n$ matrices under multiplication.</p>
+
+  <h3>Smooth Manifolds — Lightweight Version</h3>
+  <p>For this course, all Lie groups are <em>closed subgroups of $GL(n,\mathbb{C})$</em> (matrix Lie groups). We never need general manifold theory — the tangent space at identity is concretely:</p>
+  <div class="warn">
+    <div class="kl">Core Idea — Tangent Space</div>
+    $\mathfrak{g} = T_eG = \left\{ \left.\frac{d}{dt}\right|_{t=0}\!\gamma(t) : \gamma:(-\varepsilon,\varepsilon)\to G,\; \gamma(0)=I \right\}$. This is the Lie algebra. The velocity of any smooth curve through the identity lands here.
+  </div>
+
+  <h3>Notation</h3>
+  <table>
+    <tr><th>Symbol</th><th>Meaning</th></tr>
+    <tr><td>$G, H$</td><td>Lie groups (roman capitals)</td></tr>
+    <tr><td>$\mathfrak{g}, \mathfrak{h}$</td><td>Lie algebras (lowercase Fraktur)</td></tr>
+    <tr><td>$[X,Y]$</td><td>Lie bracket — the algebra operation</td></tr>
+    <tr><td>$\exp(X)$ or $e^X$</td><td>Exponential map $\mathfrak{g}\to G$</td></tr>
+    <tr><td>$\mathrm{ad}_X$</td><td>Adjoint action: $\mathrm{ad}_X(Y)=[X,Y]$</td></tr>
+    <tr><td>$\mathrm{Ad}_g$</td><td>Conjugation: $\mathrm{Ad}_g(X)=gXg^{-1}$</td></tr>
+  </table>
+</section>
+
+<!-- MODULE 1: LIE GROUPS -->
+<section class="section" id="mod1">
+  <div class="snum">Module 1</div>
+  <h2 class="stit">Lie Groups</h2>
+  <p class="slead">Groups with smooth structure. The geometry side — we extract the algebra in Module 2.</p>
+
+  <div class="def">
+    <div class="kl">Definition</div>
+    <div class="ctit">Lie Group</div>
+    A <strong>Lie group</strong> is a smooth manifold $G$ that is also a group, such that multiplication $\mu(g,h)=gh$ and inversion $\iota(g)=g^{-1}$ are smooth maps. A <strong>matrix Lie group</strong> is a closed subgroup of $GL(n,\mathbb{C})$ for some $n$.
+  </div>
+
+  <h3>Standard Examples</h3>
+  <table>
+    <tr><th>Group</th><th>Definition</th><th>Lie Algebra</th><th>Dim</th></tr>
+    <tr><td>$GL(n,\mathbb{R})$</td><td>$\det A \neq 0$</td><td>$\mathfrak{gl}(n)=M_n(\mathbb{R})$</td><td>$n^2$</td></tr>
+    <tr><td>$SL(n,\mathbb{R})$</td><td>$\det A = 1$</td><td>$\mathfrak{sl}(n)=\{\mathrm{tr}=0\}$</td><td>$n^2-1$</td></tr>
+    <tr><td>$O(n)$</td><td>$A^TA=I$</td><td>$\mathfrak{o}(n)=\{X^T=-X\}$</td><td>$\tfrac{n(n-1)}{2}$</td></tr>
+    <tr><td>$SO(n)$</td><td>$A^TA=I$, $\det A=1$</td><td>$\mathfrak{so}(n)=\{X^T=-X\}$</td><td>$\tfrac{n(n-1)}{2}$</td></tr>
+    <tr><td>$U(n)$</td><td>$A^\dagger A=I$ (over $\mathbb{C}$)</td><td>$\mathfrak{u}(n)=\{X^\dagger=-X\}$</td><td>$n^2$</td></tr>
+    <tr><td>$SU(n)$</td><td>$A^\dagger A=I$, $\det A=1$</td><td>$\mathfrak{su}(n)=\{X^\dagger=-X,\,\mathrm{tr}=0\}$</td><td>$n^2-1$</td></tr>
+    <tr><td>$Sp(2n,\mathbb{R})$</td><td>$A^TJA=J$, $J=\bigl(\begin{smallmatrix}0&I\\-I&0\end{smallmatrix}\bigr)$</td><td>$\mathfrak{sp}(2n)$</td><td>$n(2n+1)$</td></tr>
+  </table>
+
+  <h3>Critical Relationship</h3>
+  <p>$\mathfrak{so}(3) \cong \mathfrak{su}(2)$ as Lie algebras. The groups $SO(3)$ and $SU(2)$ are <em>not</em> isomorphic: $SU(2)\to SO(3)$ is a 2-to-1 covering with kernel $\{\pm I\}$. This is why spin-1/2 particles pick up a sign under $2\pi$ rotation — the covering is nontrivial.</p>
+
+  <div class="eg">
+    <div class="kl">Concrete Example — SO(2)</div>
+    $SO(2)=\left\{R_\theta=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}:\theta\in\mathbb{R}\right\}\cong S^1$. One-dimensional, compact, connected, abelian. Its Lie algebra $\mathfrak{so}(2)\cong\mathbb{R}$ is spanned by $X=\frac{d}{d\theta}\big|_0 R_\theta=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.
+  </div>
+
+  <div class="viz">
+    <div class="vl">Interactive — Group Element $R_\theta \in SO(2)$</div>
+    <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">
+      <svg id="so2svg" width="180" height="180" viewBox="-1.2 -1.2 2.4 2.4">
+        <circle cx="0" cy="0" r="1" fill="none" stroke="#252D42" stroke-width=".06"/>
+        <line x1="-1.1" y1="0" x2="1.1" y2="0" stroke="#1C2438" stroke-width=".02"/>
+        <line x1="0" y1="-1.1" x2="0" y2="1.1" stroke="#1C2438" stroke-width=".02"/>
+        <path id="so2arc" fill="none" stroke="#7C5CFC" stroke-width=".025" opacity=".5"/>
+        <line id="so2rad" x1="0" y1="0" x2="1" y2="0" stroke="#7C5CFC" stroke-width=".055" stroke-linecap="round"/>
+        <circle id="so2pt" cx="1" cy="0" r=".09" fill="#22D3EE"/>
+        <text x="0" y="-1.07" text-anchor="middle" fill="#4B5563" font-size=".11" font-family="monospace">SO(2)</text>
+      </svg>
+      <div>
+        <div class="ctrl">
+          <label>$\theta$</label>
+          <input type="range" min="0" max="628" value="0" id="so2sl" oninput="updateSO2(this.value)">
+          <span class="vval" id="so2v">0.00 rad</span>
+        </div>
+        <div id="so2mat" style="font-family:monospace;font-size:13px;color:var(--txt);line-height:2;margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="vc">Each point on $S^1$ is a group element $R_\theta$. Sweeping $\theta$ traverses the entire 1-dim group manifold.</div>
+  </div>
+
+  <div class="quiz">
+    <div class="ql">Checkpoint — Module 1</div>
+    <div class="qq">Which of these is <strong>not</strong> a valid Lie group?</div>
+    <div class="qopts">
+      <button class="qo" onclick="qa('q1m1',this,0,2,'SU(2) is compact, connected, simply connected — a perfectly valid Lie group of dimension 3.')">A) $SU(2)$</button>
+      <button class="qo" onclick="qa('q1m1',this,1,2,'GL(n,R) is a Lie group — an open subset of M_n(R), non-compact but smooth.')">B) $GL(n,\mathbb{R})$</button>
+      <button class="qo" onclick="qa('q1m1',this,2,2,'Correct. S_n is a finite discrete group — no smooth manifold structure. Lie groups must be smooth manifolds.')">C) The symmetric group $S_n$ ($n>2$)</button>
+      <button class="qo" onclick="qa('q1m1',this,3,2,'Sp(2n,R) is a non-compact Lie group of dimension n(2n+1).')">D) $Sp(2n,\mathbb{R})$</button>
+    </div>
+    <div class="qfb" id="q1m1"></div>
+  </div>
+</section>
+
+<!-- MODULE 2: LIE ALGEBRAS -->
+<section class="section" id="mod2">
+  <div class="snum">Module 2</div>
+  <h2 class="stit">Lie Algebras</h2>
+  <p class="slead">The linearization of a Lie group at its identity — a vector space with a bracket encoding infinitesimal structure.</p>
+
+  <div class="def">
+    <div class="kl">Definition — Abstract</div>
+    <div class="ctit">Lie Algebra</div>
+    A <strong>Lie algebra</strong> $(\mathfrak{g},[\cdot,\cdot])$ over $\mathbb{F}$ is a vector space with a bilinear bracket satisfying:
+    <ul style="margin-top:10px">
+      <li><strong>Antisymmetry:</strong> $[X,Y]=-[Y,X]$ — implies $[X,X]=0$</li>
+      <li><strong>Jacobi identity:</strong> $[X,[Y,Z]]+[Y,[Z,X]]+[Z,[X,Y]]=0$</li>
+    </ul>
+  </div>
+
+  <div class="def">
+    <div class="kl">Definition — Matrix Case</div>
+    <div class="ctit">Lie Algebra of a Matrix Group</div>
+    For a matrix Lie group $G\subset GL(n)$:
+    $$\mathfrak{g}=\mathrm{Lie}(G)=\bigl\{X\in M_n(\mathbb{C}):e^{tX}\in G\;\forall t\in\mathbb{R}\bigr\}$$
+    The bracket is the <strong>matrix commutator:</strong> $[X,Y]=XY-YX$.
+  </div>
+
+  <details>
+    <summary>Verify Jacobi for matrix commutator</summary>
+    <div class="pbody">Expand $[X,[Y,Z]]=X(YZ{-}ZY)-(YZ{-}ZY)X=XYZ{-}XZY{-}YZX{+}ZYX$. Cyclically permuting $\{X,Y,Z\}$ in all three terms, every monomial appears once with $+$ and once with $-$. Sum $= 0$. $\square$</div>
+  </details>
+
+  <h3>Standard Examples</h3>
+  <table>
+    <tr><th>Algebra</th><th>Description</th><th>Dim</th></tr>
+    <tr><td>$\mathfrak{gl}(n)$</td><td>All $n{\times}n$ matrices</td><td>$n^2$</td></tr>
+    <tr><td>$\mathfrak{sl}(n)$</td><td>$\{X:\mathrm{tr}(X)=0\}$</td><td>$n^2-1$</td></tr>
+    <tr><td>$\mathfrak{so}(n)$</td><td>$\{X:X^T=-X\}$ (skew-symmetric)</td><td>$\frac{n(n-1)}{2}$</td></tr>
+    <tr><td>$\mathfrak{su}(n)$</td><td>$\{X:X^\dagger=-X,\,\mathrm{tr}=0\}$ (skew-Hermitian traceless)</td><td>$n^2-1$</td></tr>
+    <tr><td>$\mathfrak{sp}(2n)$</td><td>$\{X:X^TJ+JX=0\}$</td><td>$n(2n+1)$</td></tr>
+  </table>
+
+  <h3>The Basis of $\mathfrak{so}(3)$</h3>
+  <div class="eqn">
+    $$L_1=\begin{pmatrix}0&0&0\\0&0&{-1}\\0&1&0\end{pmatrix},\quad L_2=\begin{pmatrix}0&0&1\\0&0&0\\{-1}&0&0\end{pmatrix},\quad L_3=\begin{pmatrix}0&{-1}&0\\1&0&0\\0&0&0\end{pmatrix}$$
+  </div>
+  <p>Brackets: $[L_1,L_2]=L_3$, $[L_2,L_3]=L_1$, $[L_3,L_1]=L_2$ — the cross-product relations. This is why quantum angular momentum obeys $[L_i,L_j]=i\hbar\epsilon_{ijk}L_k$.</p>
+
+  <div class="viz">
+    <div class="vl">Interactive — $\mathfrak{sl}(2,\mathbb{R})$ Bracket Table</div>
+    <p style="font-size:13px;color:var(--mut);margin-bottom:14px">Basis: $h=\bigl(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\bigr)$, $e=\bigl(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\bigr)$, $f=\bigl(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\bigr)$. Hover over a cell to see the computation.</p>
+    <div class="bt">
+      <div class="btc hdr">$[\cdot,\cdot]$</div>
+      <div class="btc hdr">$h$</div>
+      <div class="btc hdr">$e$</div>
+      <div class="btc hdr">$f$</div>
+      <div class="btc hdr">$h$</div>
+      <div class="btc dat z" title="[h,h]=hh-hh=0">$0$</div>
+      <div class="btc dat p" title="[h,e]=he-eh=(1·e)-((-1)·e)... compute: he = diag(1,-1)·e = row1*e=(e), row2=0. eh=row1 of eh = (0,(-1))=(-e row1). So [h,e]=e-(-e)=2e">$2e$</div>
+      <div class="btc dat n" title="[h,f]=hf-fh: hf gives row1=0, row2=(-1)f_21=(-f). fh gives row1=f_21=f. So [h,f]=-f-f=-2f">$-2f$</div>
+      <div class="btc hdr">$e$</div>
+      <div class="btc dat n" title="[e,h]=-[h,e]=-2e">$-2e$</div>
+      <div class="btc dat z" title="[e,e]=0">$0$</div>
+      <div class="btc dat m" title="[e,f]=ef-fe=(1,0;0,0)-(0,0;0,1)=diag(1,-1)=h">$h$</div>
+      <div class="btc hdr">$f$</div>
+      <div class="btc dat p" title="[f,h]=-[h,f]=2f">$2f$</div>
+      <div class="btc dat n" title="[f,e]=-[e,f]=-h">$-h$</div>
+      <div class="btc dat z" title="[f,f]=0">$0$</div>
+    </div>
+    <div class="vc">The three relations $[h,e]=2e$, $[h,f]=-2f$, $[e,f]=h$ define $\mathfrak{sl}(2)$ up to isomorphism.</div>
+  </div>
+
+  <div class="quiz">
+    <div class="ql">Checkpoint — Module 2 (I)</div>
+    <div class="qq">The map $\mathrm{ad}_X:\mathfrak{g}\to\mathfrak{g}$, $\mathrm{ad}_X(Y)=[X,Y]$. Using Jacobi, $\mathrm{ad}_X([Y,Z])$ equals:</div>
+    <div class="qopts">
+      <button class="qo" onclick="qa('q1m2',this,0,0,'Jacobi: [X,[Y,Z]]+[Y,[Z,X]]+[Z,[X,Y]]=0 rearranges to [X,[Y,Z]]=[[X,Y],Z]+[Y,[X,Z]] = [ad_X(Y),Z]+[Y,ad_X(Z)]. This is the Leibniz (derivation) rule!')">A) $[\mathrm{ad}_X(Y),Z]+[Y,\mathrm{ad}_X(Z)]$</button>
+      <button class="qo" onclick="qa('q1m2',this,1,0,'That just restates the definition — the Jacobi identity says more about how ad_X acts on brackets.')">B) $[X,[Y,Z]]$ (same as $\mathrm{ad}_X([Y,Z])$ by definition)</button>
+      <button class="qo" onclick="qa('q1m2',this,2,0,'ad_X is not multiplicative — it is a derivation, not a homomorphism of the bracket.')">C) $[\mathrm{ad}_X(Y),\mathrm{ad}_X(Z)]$</button>
+      <button class="qo" onclick="qa('q1m2',this,3,0,'Zero only if X is in the center of g. Not true in general.')">D) $0$</button>
+    </div>
+    <div class="qfb" id="q1m2"></div>
+  </div>
+
+  <div class="quiz">
+    <div class="ql">Checkpoint — Module 2 (II)</div>
+    <div class="qq">What is $\dim\,\mathfrak{su}(2)$?</div>
+    <div class="qopts">
+      <button class="qo" onclick="qa('q2m2',this,0,2,'2 = dim SU(2) as a manifold? No: SU(2) is 3-dim. dim su(n)=n^2-1.')">A) $2$</button>
+      <button class="qo" onclick="qa('q2m2',this,1,2,'4 = n^2 = dim gl(2). For su(n): n^2-1.')">B) $4$</button>
+      <button class="qo" onclick="qa('q2m2',this,2,2,'Correct! dim su(n)=n^2-1. For n=2: 4-1=3. Basis: {iσ_1, iσ_2, iσ_3} (Pauli matrices).')">C) $3$</button>
+      <button class="qo" onclick="qa('q2m2',this,3,2,'6 = dim su(3)-1. Not su(2).')">D) $6$</button>
+    </div>
+    <div class="qfb" id="q2m2"></div>
+  </div>
+</section>
+
+<!-- MODULE 3: EXPONENTIAL MAP -->
+<section class="section" id="mod3">
+  <div class="snum">Module 3</div>
+  <h2 class="stit">The Exponential Map</h2>
+  <p class="slead">The bridge from algebra to group. Carries infinitesimal data (algebra elements) into finite group elements.</p>
+
+  <div class="def">
+    <div class="kl">Definition</div>
+    <div class="ctit">Matrix Exponential</div>
+    For $X\in\mathfrak{g}\subset M_n(\mathbb{C})$:
+    $$\exp(X)=e^X=\sum_{k=0}^\infty\frac{X^k}{k!}=I+X+\frac{X^2}{2!}+\frac{X^3}{3!}+\cdots$$
+    Always converges absolutely. For a matrix Lie group, $\exp(X)\in G$ for all $X\in\mathfrak{g}$.
+  </div>
+
+  <h3>Key Properties</h3>
+  <ul>
+    <li>$\exp(0)=I$</li>
+    <li>$\frac{d}{dt}\exp(tX)\big|_{t=0}=X$ — reproduces the algebra element</li>
+    <li>$\exp((s+t)X)=\exp(sX)\exp(tX)$ — <em>one-parameter subgroup</em></li>
+    <li>$[X,Y]=0 \Rightarrow \exp(X+Y)=\exp(X)\exp(Y)$ <span class="tag tp">abelian case only</span></li>
+    <li>$\exp(gXg^{-1})=g\exp(X)g^{-1}$ — equivariance</li>
+    <li>$\det(\exp X)=e^{\mathrm{tr}(X)}$ — Jacobi's formula</li>
+  </ul>
+
+  <div class="eg">
+    <div class="kl">Example — $\mathfrak{so}(2)$: Euler's formula</div>
+    For $X=\theta\begin{pmatrix}0&-1\\1&0\end{pmatrix}\in\mathfrak{so}(2)$:
+    $$\exp(X)=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}\in SO(2)$$
+    Euler's formula $e^{i\theta}=\cos\theta+i\sin\theta$ in matrix form.
+  </div>
+
+  <div class="eg">
+    <div class="kl">Example — $\mathfrak{su}(2)$: Rodrigues' formula</div>
+    For $\mathbf{n}\in S^2$ (unit vector) and $X=\frac{\theta}{2}(\mathbf{n}\cdot\boldsymbol{\sigma})$ where $\boldsymbol{\sigma}$ are Pauli matrices:
+    $$\exp(X)=\cos\tfrac{\theta}{2}\,I+\sin\tfrac{\theta}{2}\,(\mathbf{n}\cdot\boldsymbol{\sigma})\in SU(2)$$
+    This parametrizes $SU(2)\cong S^3$, and its image in $SO(3)$ is the rotation by $\theta$ about $\mathbf{n}$.
+  </div>
+
+  <h3>Baker-Campbell-Hausdorff (BCH)</h3>
+  <p>For $X,Y\in\mathfrak{g}$ (small enough that the series converges):</p>
+  <div class="eqn">
+    $$\exp(X)\exp(Y)=\exp\!\left(X+Y+\tfrac{1}{2}[X,Y]+\tfrac{1}{12}\bigl([X,[X,Y]]-[Y,[X,Y]]\bigr)+\cdots\right)$$
+  </div>
+  <p>The entire series lies in $\mathfrak{g}$ and involves <em>only brackets</em>. The Lie algebra completely controls the local group multiplication — this is why algebra is enough to reconstruct the local group.</p>
+
+  <div class="thm">
+    <div class="kl">Theorem — Lie's Third Theorem</div>
+    Every finite-dimensional real Lie algebra $\mathfrak{g}$ is the Lie algebra of a unique (up to isomorphism) connected simply connected Lie group.
+  </div>
+
+  <div class="viz">
+    <div class="vl">Interactive — Tracing $\exp(tX)$ on $SO(2)$</div>
+    <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">
+      <svg id="expsvg" width="190" height="190" viewBox="-1.25 -1.25 2.5 2.5">
+        <circle cx="0" cy="0" r="1" fill="none" stroke="#252D42" stroke-width=".05"/>
+        <line x1="-1.15" y1="0" x2="1.15" y2="0" stroke="#1C2438" stroke-width=".02"/>
+        <line x1="0" y1="-1.15" x2="0" y2="1.15" stroke="#1C2438" stroke-width=".02"/>
+        <path id="exparc" fill="none" stroke="#7C5CFC" stroke-width=".03" opacity=".55"/>
+        <line id="exprad" x1="0" y1="0" x2="1" y2="0" stroke="#7C5CFC" stroke-width=".06" stroke-linecap="round"/>
+        <circle id="exppt" cx="1" cy="0" r=".09" fill="#22D3EE"/>
+        <circle cx="1" cy="0" r=".05" fill="#F59E0B" opacity=".8"/>
+        <text x="1.05" y="-.1" fill="#4B5563" font-size=".1" font-family="monospace">I</text>
+      </svg>
+      <div>
+        <div class="ctrl">
+          <label>$t$ in $e^{tX}$</label>
+          <input type="range" min="0" max="628" value="0" id="expsl" oninput="updateExp(this.value)">
+          <span class="vval" id="expv">0.00</span>
+        </div>
+        <div id="expinfo" style="font-size:12px;color:var(--mut);margin-top:10px;line-height:1.9;font-family:monospace"></div>
+      </div>
+    </div>
+    <div class="vc">As $t$ grows, $\exp(tX)$ traces a geodesic in $SO(2)$. At $t=2\pi$ we return to $I$. This is the one-parameter subgroup generated by $X$.</div>
+  </div>
+
+  <div class="quiz">
+    <div class="ql">Checkpoint — Module 3</div>
+    <div class="qq">For $X\in\mathfrak{sl}(2,\mathbb{R})$, $\mathrm{tr}(X)=0$. What is $\det(\exp X)$?</div>
+    <div class="qopts">
+      <button class="qo" onclick="qa('q1m3',this,0,0,'Correct. det(exp X) = exp(tr X) = exp(0) = 1. This is exactly Jacobi formula — and it confirms exp maps sl(2) into SL(2,R).')">A) $1$</button>
+      <button class="qo" onclick="qa('q1m3',this,1,0,'det(exp X) = exp(tr X) = exp(0) = 1, not 0.')">B) $0$</button>
+      <button class="qo" onclick="qa('q1m3',this,2,0,'exp(tr X) = exp(0) = 1, not e.')">C) $e$</button>
+      <button class="qo" onclick="qa('q1m3',this,3,0,'exp(real number) is always positive. det(exp X) = exp(0) = 1.')">D) $-1$</button>
+    </div>
+    <div class="qfb" id="q1m3"></div>
+  </div>
+</section>
+
+<!-- MODULE 4: STRUCTURE THEORY -->
+<section class="section" id="mod4">
+  <div class="snum">Module 4</div>
+  <h2 class="stit">Structure Theory</h2>
+  <p class="slead">How Lie algebras decompose. The vocabulary of solvable, nilpotent, semisimple, and simple — the classification language.</p>
+
+  <div class="def">
+    <div class="kl">Definitions</div>
+    <ul style="margin-top:8px">
+      <li>$\mathfrak{h}\subset\mathfrak{g}$ is a <strong>subalgebra</strong> if $[\mathfrak{h},\mathfrak{h}]\subset\mathfrak{h}$</li>
+      <li>$\mathfrak{h}$ is an <strong>ideal</strong> ($\mathfrak{h}\trianglelefteq\mathfrak{g}$) if $[\mathfrak{g},\mathfrak{h}]\subset\mathfrak{h}$</li>
+      <li>The <strong>derived algebra</strong> $[\mathfrak{g},\mathfrak{g}]=\mathrm{span}\{[X,Y]\}$ — always an ideal</li>
+      <li>$\mathfrak{g}$ is <strong>abelian</strong> if $[X,Y]=0$ for all $X,Y$</li>
+    </ul>
+  </div>
+
+  <h3>Solvability and Nilpotency</h3>
+  <div class="g2">
+    <div class="gc">
+      <div class="gct">Derived Series</div>
+      <div class="gcb">$\mathfrak{g}^{(0)}=\mathfrak{g}$, $\mathfrak{g}^{(k+1)}=[\mathfrak{g}^{(k)},\mathfrak{g}^{(k)}]$<br><br><strong style="color:var(--gld)">Solvable</strong>: $\mathfrak{g}^{(n)}=0$ for some $n$. Each step brackets with <em>itself</em>.</div>
+    </div>
+    <div class="gc">
+      <div class="gct">Lower Central Series</div>
+      <div class="gcb">$\mathfrak{g}^1=\mathfrak{g}$, $\mathfrak{g}^{k+1}=[\mathfrak{g},\mathfrak{g}^k]$<br><br><strong style="color:var(--pri)">Nilpotent</strong>: $\mathfrak{g}^n=0$ for some $n$. Each step brackets with the <em>full algebra</em>.</div>
+    </div>
+  </div>
+  <p>Nilpotent $\Rightarrow$ solvable (lower central kills faster). Converse fails: the Borel (upper triangular) subalgebra is solvable but not nilpotent.</p>
+
+  <div class="thm">
+    <div class="kl">Theorem — Lie (1893)</div>
+    If $\mathfrak{g}$ is solvable over $\mathbb{C}$, every finite-dim representation is simultaneously upper triangularizable. Equivalently: there exists a common eigenvector for all $\rho(X)$.
+  </div>
+
+  <div class="thm">
+    <div class="kl">Theorem — Engel (1894)</div>
+    $\mathfrak{g}$ is nilpotent $\iff$ $\mathrm{ad}_X$ is nilpotent for every $X\in\mathfrak{g}$.
+  </div>
+
+  <h3>The Killing Form</h3>
+  <div class="def">
+    <div class="kl">Definition</div>
+    <div class="ctit">Killing Form</div>
+    $$B(X,Y)=\mathrm{tr}(\mathrm{ad}_X\circ\mathrm{ad}_Y)$$
+    Symmetric, bilinear, and $\mathrm{ad}$-invariant: $B([Z,X],Y)+B(X,[Z,Y])=0$.
+  </div>
+
+  <div class="thm">
+    <div class="kl">Theorem — Cartan's Criteria</div>
+    <ul style="margin-top:8px">
+      <li>$\mathfrak{g}$ is <strong>solvable</strong> $\iff$ $B(X,[\mathfrak{g},\mathfrak{g}])=0$ for all $X$</li>
+      <li>$\mathfrak{g}$ is <strong>semisimple</strong> $\iff$ $B$ is nondegenerate</li>
+    </ul>
+  </div>
+
+  <h3>Simple and Semisimple</h3>
+  <div class="def">
+    <div class="kl">Definitions</div>
+    <ul>
+      <li><strong>Simple</strong>: nonabelian, no proper nonzero ideals</li>
+      <li><strong>Semisimple</strong>: no nonzero abelian ideals; equivalently $\mathfrak{g}=\mathfrak{s}_1\oplus\cdots\oplus\mathfrak{s}_k$ (direct sum of simples)</li>
+    </ul>
+  </div>
+
+  <div class="tree">
+All Lie algebras
+├── Solvable
+│   ├── Nilpotent
+│   │   ├── Abelian  [X,Y]=0 for all X,Y
+│   │   └── Heisenberg algebra ℌ  (e.g. strictly upper triangular)
+│   └── Non-nilpotent solvable  (e.g. Borel 𝔟 = upper triangular)
+└── Non-solvable
+    ├── Semisimple = ⊕ simples
+    │   ├── Simple: 𝔰𝔩(n), 𝔰𝔬(n), 𝔰𝔭(2n), G₂, F₄, E₆, E₇, E₈
+    │   └── Direct sums of simples
+    └── Mixed: radical + semisimple part
+        ── Levi decomposition: 𝔤 = 𝔯 ⋊ 𝔰</div>
+
+  <div class="thm">
+    <div class="kl">Theorem — Levi Decomposition</div>
+    Every $\mathfrak{g}$ splits as $\mathfrak{g}=\mathfrak{r}\rtimes\mathfrak{s}$ where $\mathfrak{r}$ is the radical (maximal solvable ideal) and $\mathfrak{s}$ is a semisimple Levi factor.
+  </div>
+
+  <div class="quiz">
+    <div class="ql">Checkpoint — Module 4</div>
+    <div class="qq">The algebra $\mathfrak{n}=\left\{\begin{pmatrix}0&a\\0&0\end{pmatrix}:a\in\mathbb{R}\right\}$ (strictly upper triangular $2\times2$). Which is true?</div>
+    <div class="qopts">
+      <button class="qo" onclick="qa('q1m4',this,0,0,'Correct. It is 1-dimensional. Any bracket of two elements is [X,Y]=XY-YX=0. So it is abelian (trivially). Abelian implies nilpotent (g^2=0) implies solvable.')">A) Abelian, nilpotent, and solvable</button>
+      <button class="qo" onclick="qa('q1m4',this,1,0,'It is solvable, yes, but it is actually abelian (1-dim space, all brackets zero).')">B) Solvable but not nilpotent</button>
+      <button class="qo" onclick="qa('q1m4',this,2,0,'Semisimple requires nondegenerate Killing form. Abelian algebras have B=0 everywhere — not semisimple.')">C) Semisimple</button>
+      <button class="qo" onclick="qa('q1m4',this,3,0,'Every abelian algebra is nilpotent: the lower central series hits 0 in one step.')">D) Not nilpotent</button>
+    </div>
+    <div class="qfb" id="q1m4"></div>
+  </div>
+</section>
+
+<!-- MODULE 5: sl(2) MASTER EXAMPLE -->
+<section class="section" id="mod5">
+  <div class="snum">Module 5</div>
+  <h2 class="stit">Master Example: $\mathfrak{sl}(2)$</h2>
+  <p class="slead">The simplest non-abelian simple Lie algebra. Every concept in semisimple theory appears here first — master this and the rest is pattern-matching.</p>
+
+  <h3>The Algebra and Its Relations</h3>
+  <div class="eqn">
+    $$h=\begin{pmatrix}1&0\\0&{-1}\end{pmatrix},\quad e=\begin{pmatrix}0&1\\0&0\end{pmatrix},\quad f=\begin{pmatrix}0&0\\1&0\end{pmatrix}$$
+    $$[h,e]=2e \qquad [h,f]=-2f \qquad [e,f]=h$$
+  </div>
+  <p><em>Reading the relations:</em> $h$ is the Cartan (semisimple) element; $e$ and $f$ are root vectors with $h$-eigenvalues $+2$ and $-2$ respectively; $e$ "raises" and $f$ "lowers" the $h$-eigenvalue of whatever they act on.</p>
+
+  <details>
+    <summary>Proof that $\mathfrak{sl}(2)$ is simple</summary>
+    <div class="pbody">Let $I\neq 0$ be an ideal. Take $0\neq X=\alpha h+\beta e+\gamma f\in I$. If $\alpha\neq 0$: bracket $X$ with $e$ to get $2\alpha e+\beta[e,e]+\gamma h=2\alpha e+\gamma h\in I$; then bracket again with $f$ to extract multiples of $e$, $h$, $f$ separately — so $I=\mathfrak{g}$. If $\alpha=0$, $\beta\neq 0$: $[f,X]=\beta[f,e]=-\beta h\in I$, then continue as above. Similarly for $\gamma\neq 0$. In every case $I=\mathfrak{sl}(2)$. $\square$</div>
+  </details>
+
+  <h3>Representations of $\mathfrak{sl}(2)$</h3>
+  <p>A representation on $V$ is a map $\rho:\mathfrak{sl}(2)\to\mathfrak{gl}(V)$ preserving brackets. Key constraint: $\rho(h)$ must be diagonalizable with <em>integer</em> eigenvalues (the <strong>weights</strong>).</p>
+
+  <div class="thm">
+    <div class="kl">Theorem — Classification of Irreps</div>
+    The finite-dim irreducible representations of $\mathfrak{sl}(2,\mathbb{C})$ are exactly $V_n$ ($n\geq 0$, $\dim V_n = n+1$) with basis $v_0,\ldots,v_n$:
+    $$h\cdot v_k=(n-2k)v_k,\quad e\cdot v_k=(n-k+1)v_{k-1},\quad f\cdot v_k=(k+1)v_{k+1}$$
+    (with $e\cdot v_0=0$ and $f\cdot v_n=0$). Weights: $n,\,n-2,\,\ldots,\,-n$.
+  </div>
+
+  <div class="viz">
+    <div class="vl">Interactive — Weight Diagram of $V_n$</div>
+    <div style="text-align:center;margin-bottom:14px">
+      <label style="font-size:12px;color:var(--mut)">Representation: </label>
+      <select id="repsel" onchange="updateWD(parseInt(this.value))">
+        <option value="0">$V_0$ — trivial, dim 1</option>
+        <option value="1">$V_1$ — standard, dim 2</option>
+        <option value="2" selected>$V_2$ — adjoint, dim 3</option>
+        <option value="3">$V_3$ — dim 4</option>
+        <option value="4">$V_4$ — dim 5</option>
+        <option value="5">$V_5$ — dim 6</option>
+      </select>
+    </div>
+    <div id="wdcont" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;min-height:88px;padding:8px"></div>
+    <div id="wdinfo" style="text-align:center;font-size:12px;color:var(--mut);margin-top:10px"></div>
+    <div class="vc">Click a weight vector to highlight it. Arrows show $e$ (raising →) and $f$ (lowering ←).</div>
+  </div>
+
+  <h3>Connection to Physics: Spin</h3>
+  <p>$\mathfrak{su}(2)\cong\mathfrak{sl}(2,\mathbb{C})_\mathbb{R}$ gives the quantum angular momentum algebra $[J_i,J_j]=i\hbar\epsilon_{ijk}J_k$. The irreps $V_n$ are spin-$n/2$ particles:</p>
+  <table>
+    <tr><th>Irrep</th><th>Spin</th><th>Particle examples</th><th>$h$-spectrum</th></tr>
+    <tr><td>$V_0$</td><td>$0$</td><td>Higgs boson, pions</td><td>$\{0\}$</td></tr>
+    <tr><td>$V_1$</td><td>$1/2$</td><td>Electron, quarks</td><td>$\{1,-1\}$</td></tr>
+    <tr><td>$V_2$</td><td>$1$</td><td>Photon, W, Z bosons</td><td>$\{2,0,-2\}$</td></tr>
+    <tr><td>$V_4$</td><td>$2$</td><td>Graviton (hypothetical)</td><td>$\{4,2,0,-2,-4\}$</td></tr>
+  </table>
+
+  <div class="quiz">
+    <div class="ql">Checkpoint — Module 5</div>
+    <div class="qq">In the irrep $V_3$ of $\mathfrak{sl}(2)$, what are the $h$-eigenvalues (weights)?</div>
+    <div class="qopts">
+      <button class="qo" onclick="qa('q1m5',this,0,0,'Correct. For V_n: weights are n, n-2, ..., -n. For n=3: 3, 1, -1, -3. Four weight vectors, 4-dim representation.')">A) $3,\;1,\;-1,\;-3$</button>
+      <button class="qo" onclick="qa('q1m5',this,1,0,'Those are weights of V_2 (3 vectors). V_3 has 4 weight vectors.')">B) $2,\;0,\;-2$</button>
+      <button class="qo" onclick="qa('q1m5',this,2,0,'Those would be weights of V_4 (5 vectors). V_3 has highest weight 3, not 4.')">C) $4,\;2,\;0,\;-2,\;-4$</button>
+      <button class="qo" onclick="qa('q1m5',this,3,0,'Weights must be symmetric about 0 and decrease by 2 steps from the highest weight.')">D) $3,\;2,\;1,\;0$</button>
+    </div>
+    <div class="qfb" id="q1m5"></div>
+  </div>
+</section>
+
+<!-- MODULE 6: ROOT SYSTEMS -->
+<section class="section" id="mod6">
+  <div class="snum">Module 6</div>
+  <h2 class="stit">Root Systems &amp; Classification</h2>
+  <p class="slead">The combinatorial skeleton of semisimple theory. Roots index the weight-space decomposition; Dynkin diagrams encode the complete classification.</p>
+
+  <h3>Cartan Subalgebra and Root Decomposition</h3>
+  <div class="def">
+    <div class="kl">Definition</div>
+    <div class="ctit">Cartan Subalgebra</div>
+    $\mathfrak{h}\subset\mathfrak{g}$ is a <strong>Cartan subalgebra</strong> if it is maximal abelian with all $\mathrm{ad}_H$ ($H\in\mathfrak{h}$) semisimple. Its dimension $r=\dim\mathfrak{h}$ is the <strong>rank</strong> of $\mathfrak{g}$.
+  </div>
+
+  <div class="def">
+    <div class="kl">Definition</div>
+    <div class="ctit">Root Space Decomposition</div>
+    For $\alpha\in\mathfrak{h}^*$, define the root space $\mathfrak{g}_\alpha=\{X:[H,X]=\alpha(H)X\;\forall H\in\mathfrak{h}\}$. Then:
+    $$\mathfrak{g}=\mathfrak{h}\oplus\bigoplus_{\alpha\in\Phi}\mathfrak{g}_\alpha$$
+    where the <strong>root system</strong> $\Phi=\{\alpha\in\mathfrak{h}^*\setminus\{0\}:\mathfrak{g}_\alpha\neq 0\}$.
+  </div>
+
+  <div class="eg">
+    <div class="kl">Example — $\mathfrak{sl}(2)$ revisited</div>
+    Cartan subalgebra: $\mathfrak{h}=\mathrm{span}\{h\}$, rank 1. Roots: $\alpha$ (eigenvalue $+2$, root vector $e$) and $-\alpha$ (eigenvalue $-2$, root vector $f$). Root system $A_1$: just $\{\pm\alpha\}$.
+  </div>
+
+  <h3>Root System Axioms</h3>
+  <p>A root system in real inner product space $(V,(\cdot,\cdot))$ is a finite set $\Phi$ satisfying:</p>
+  <ol>
+    <li>$\Phi$ spans $V$</li>
+    <li>$\alpha\in\Phi\Rightarrow -\alpha\in\Phi$; $c\alpha\in\Phi\Rightarrow c=\pm1$</li>
+    <li>Cartan integers $\langle\alpha,\beta\rangle:=2(\alpha,\beta)/(\alpha,\alpha)\in\mathbb{Z}$ for all $\alpha,\beta\in\Phi$</li>
+    <li>$s_\alpha(\beta)=\beta-\langle\alpha,\beta\rangle\alpha\in\Phi$ (closed under Weyl reflections)</li>
+  </ol>
+
+  <h3>Dynkin Diagrams</h3>
+  <p>Choose a base (simple roots) $\Delta=\{\alpha_1,\ldots,\alpha_r\}$. The Dynkin diagram encodes $\Delta$: one node per simple root; bond multiplicity $\langle\alpha_i,\alpha_j\rangle\langle\alpha_j,\alpha_i\rangle\in\{0,1,2,3\}$; arrow toward shorter root.</p>
+
+  <div class="viz">
+    <div class="vl">Dynkin Diagram Explorer — Click to Select</div>
+    <div class="dke" id="dkexp">
+      <div class="dkc active" onclick="selDK(this,'A2')">
+        <div class="dkn">$A_2$ — $\mathfrak{sl}(3)$</div>
+        <svg width="80" height="28" viewBox="0 0 80 28">
+          <circle cx="14" cy="14" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="21" y1="14" x2="59" y2="14" stroke="#64748B" stroke-width="2"/>
+          <circle cx="66" cy="14" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+        </svg>
+        <div class="dki">Rank 2, dim 8 · SU(3) gauge group</div>
+      </div>
+      <div class="dkc" onclick="selDK(this,'B2')">
+        <div class="dkn">$B_2$ — $\mathfrak{so}(5)$</div>
+        <svg width="80" height="28" viewBox="0 0 80 28">
+          <circle cx="14" cy="14" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="21" y1="12" x2="59" y2="12" stroke="#64748B" stroke-width="2"/>
+          <line x1="21" y1="16" x2="59" y2="16" stroke="#64748B" stroke-width="2"/>
+          <polygon points="56,14 49,10 49,18" fill="#64748B"/>
+          <circle cx="66" cy="14" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+        </svg>
+        <div class="dki">Rank 2, dim 10 · double bond →</div>
+      </div>
+      <div class="dkc" onclick="selDK(this,'G2')">
+        <div class="dkn">$G_2$  (exceptional)</div>
+        <svg width="80" height="28" viewBox="0 0 80 28">
+          <circle cx="14" cy="14" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="21" y1="11.5" x2="59" y2="11.5" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="21" y1="14" x2="59" y2="14" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="21" y1="16.5" x2="59" y2="16.5" stroke="#64748B" stroke-width="1.5"/>
+          <polygon points="56,14 49,10 49,18" fill="#64748B"/>
+          <circle cx="66" cy="14" r="7" fill="#1A2235" stroke="#F59E0B" stroke-width="2"/>
+        </svg>
+        <div class="dki">Rank 2, dim 14 · triple bond</div>
+      </div>
+      <div class="dkc" onclick="selDK(this,'A3')">
+        <div class="dkn">$A_3$ — $\mathfrak{sl}(4)$</div>
+        <svg width="100" height="28" viewBox="0 0 100 28">
+          <circle cx="10" cy="14" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="17" y1="14" x2="43" y2="14" stroke="#64748B" stroke-width="2"/>
+          <circle cx="50" cy="14" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="57" y1="14" x2="83" y2="14" stroke="#64748B" stroke-width="2"/>
+          <circle cx="90" cy="14" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+        </svg>
+        <div class="dki">Rank 3, dim 15 · all single bonds</div>
+      </div>
+      <div class="dkc" onclick="selDK(this,'D4')">
+        <div class="dkn">$D_4$ — $\mathfrak{so}(8)$</div>
+        <svg width="100" height="56" viewBox="0 0 100 56">
+          <circle cx="50" cy="28" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="43" y1="28" x2="17" y2="28" stroke="#64748B" stroke-width="2"/>
+          <circle cx="10" cy="28" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="57" y1="28" x2="83" y2="28" stroke="#64748B" stroke-width="2"/>
+          <circle cx="90" cy="28" r="7" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="50" y1="21" x2="50" y2="9" stroke="#64748B" stroke-width="2"/>
+          <circle cx="50" cy="4" r="5" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+        </svg>
+        <div class="dki">Rank 4, dim 28 · triality</div>
+      </div>
+      <div class="dkc" onclick="selDK(this,'E6')">
+        <div class="dkn">$E_6$  (exceptional)</div>
+        <svg width="120" height="52" viewBox="0 0 120 52">
+          <circle cx="10" cy="38" r="6" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="16" y1="38" x2="28" y2="38" stroke="#64748B" stroke-width="2"/>
+          <circle cx="34" cy="38" r="6" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="40" y1="38" x2="52" y2="38" stroke="#64748B" stroke-width="2"/>
+          <circle cx="58" cy="38" r="6" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="64" y1="38" x2="76" y2="38" stroke="#64748B" stroke-width="2"/>
+          <circle cx="82" cy="38" r="6" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="88" y1="38" x2="100" y2="38" stroke="#64748B" stroke-width="2"/>
+          <circle cx="106" cy="38" r="6" fill="#1A2235" stroke="#7C5CFC" stroke-width="2"/>
+          <line x1="58" y1="32" x2="58" y2="20" stroke="#64748B" stroke-width="2"/>
+          <circle cx="58" cy="16" r="6" fill="#1A2235" stroke="#F59E0B" stroke-width="2"/>
+        </svg>
+        <div class="dki">Rank 6, dim 78 · E-series</div>
+      </div>
+    </div>
+    <div id="dkinfo" style="margin-top:14px;padding:14px 18px;background:var(--sur2);border-radius:8px;font-size:13px;color:var(--mut)">
+      <strong style="color:var(--acc)">$A_2 = \mathfrak{sl}(3,\mathbb{C})$</strong> — Rank 2, dimension 8. Six roots $\pm\alpha_1,\pm\alpha_2,\pm(\alpha_1+\alpha_2)$ forming a regular hexagon. Two simple roots at 120° with equal length (single bond). Corresponds to SU(3) — the gauge group of the strong nuclear force (QCD). The fundamental representation is the defining 3-dim action on $\mathbb{C}^3$ (quarks transform under this).
+    </div>
+  </div>
+
+  <h3>Complete Classification of Simple Lie Algebras</h3>
+  <table>
+    <tr><th>Type</th><th>Algebra</th><th>Matrix form</th><th>Dim</th><th>Rank</th></tr>
+    <tr><td>$A_n$</td><td>$\mathfrak{sl}(n{+}1)$</td><td>traceless $(n{+}1)\times(n{+}1)$</td><td>$n(n{+}2)$</td><td>$n$</td></tr>
+    <tr><td>$B_n$</td><td>$\mathfrak{so}(2n{+}1)$</td><td>skew $(2n{+}1)\times(2n{+}1)$</td><td>$n(2n{+}1)$</td><td>$n$</td></tr>
+    <tr><td>$C_n$</td><td>$\mathfrak{sp}(2n)$</td><td>symplectic $2n\times 2n$</td><td>$n(2n{+}1)$</td><td>$n$</td></tr>
+    <tr><td>$D_n$</td><td>$\mathfrak{so}(2n)$</td><td>skew $2n\times 2n$</td><td>$n(2n{-}1)$</td><td>$n$</td></tr>
+    <tr><td>$G_2$</td><td>$G_2$</td><td>subalgeb. of $\mathfrak{so}(7)$</td><td>$14$</td><td>$2$</td></tr>
+    <tr><td>$F_4$</td><td>$F_4$</td><td>—</td><td>$52$</td><td>$4$</td></tr>
+    <tr><td>$E_6$</td><td>$E_6$</td><td>—</td><td>$78$</td><td>$6$</td></tr>
+    <tr><td>$E_7$</td><td>$E_7$</td><td>—</td><td>$133$</td><td>$7$</td></tr>
+    <tr><td>$E_8$</td><td>$E_8$</td><td>—</td><td>$248$</td><td>$8$</td></tr>
+  </table>
+  <p>The $A$–$D$ series are the <em>classical</em> types; $G_2,F_4,E_6,E_7,E_8$ are the five <em>exceptional</em> simple Lie algebras — their existence is one of the remarkable facts of mathematics.</p>
+
+  <div class="quiz">
+    <div class="ql">Checkpoint — Module 6</div>
+    <div class="qq">$\mathfrak{so}(6)$ is a $D_n$-type algebra. What is $n$ and $\dim\mathfrak{so}(6)$?</div>
+    <div class="qopts">
+      <button class="qo" onclick="qa('q1m6',this,0,0,'Correct! so(2n) = D_n: for so(6), 2n=6 so n=3. Dim = n(2n-1) = 3·5 = 15. Bonus: D_3 ≅ A_3 meaning so(6) ≅ sl(4) as abstract Lie algebras!')">A) $n=3$, $\dim=15$</button>
+      <button class="qo" onclick="qa('q1m6',this,1,0,'n=6 would mean so(12), not so(6). The formula is so(2n)=D_n.')">B) $n=6$, $\dim=66$</button>
+      <button class="qo" onclick="qa('q1m6',this,2,0,'n=2 gives D_2=so(4), not so(6).')">C) $n=2$, $\dim=6$</button>
+      <button class="qo" onclick="qa('q1m6',this,3,0,'n is correct (3) but dim = n(2n-1) = 3·5 = 15, not 9.')">D) $n=3$, $\dim=9$</button>
+    </div>
+    <div class="qfb" id="q1m6"></div>
+  </div>
+</section>
+
+<!-- MODULE 7: REPRESENTATIONS -->
+<section class="section" id="mod7">
+  <div class="snum">Module 7</div>
+  <h2 class="stit">Representation Theory</h2>
+  <p class="slead">How Lie algebras act on vector spaces — the link between abstract symmetry algebra and concrete linear algebra.</p>
+
+  <div class="def">
+    <div class="kl">Definition</div>
+    <div class="ctit">Representation (= $\mathfrak{g}$-Module)</div>
+    A <strong>representation</strong> of $\mathfrak{g}$ is a Lie algebra homomorphism $\rho:\mathfrak{g}\to\mathfrak{gl}(V)$, i.e., a linear map with:
+    $$\rho([X,Y])=\rho(X)\rho(Y)-\rho(Y)\rho(X)=[\rho(X),\rho(Y)]$$
+    The space $V$ with the action is a <strong>$\mathfrak{g}$-module</strong>.
+  </div>
+
+  <div class="g2">
+    <div class="gc"><div class="gct">Trivial</div><div class="gcb">$\rho:\mathfrak{g}\to\mathfrak{gl}(\mathbb{C})$, $\rho(X)=0$. Every algebra element acts as 0.</div></div>
+    <div class="gc"><div class="gct">Adjoint</div><div class="gcb">$\mathrm{ad}:\mathfrak{g}\to\mathfrak{gl}(\mathfrak{g})$, $\mathrm{ad}_X(Y)=[X,Y]$. $\mathfrak{g}$ acts on itself. Kernel = center $\mathfrak{z}(\mathfrak{g})$.</div></div>
+    <div class="gc"><div class="gct">Standard</div><div class="gcb">$\mathfrak{sl}(n)\hookrightarrow\mathfrak{gl}(n)$: the inclusion. Acts on $\mathbb{C}^n$ by matrix multiplication.</div></div>
+    <div class="gc"><div class="gct">Dual</div><div class="gcb">If $\rho: \mathfrak{g}\to\mathfrak{gl}(V)$, then $\rho^*(X)=-\rho(X)^T$ on $V^*$.</div></div>
+  </div>
+
+  <h3>Schur's Lemma</h3>
+  <div class="def">
+    <div class="kl">Definition</div>
+    A subspace $W\subset V$ is <strong>$\mathfrak{g}$-invariant</strong> if $\rho(X)(W)\subset W$ for all $X$. A rep is <strong>irreducible</strong> if the only invariant subspaces are $\{0\}$ and $V$.
+  </div>
+
+  <div class="thm">
+    <div class="kl">Theorem — Schur's Lemma</div>
+    Let $V,W$ be irreducible $\mathfrak{g}$-modules over $\mathbb{C}$. Then:
+    <ul style="margin-top:8px">
+      <li>Any $\mathfrak{g}$-homomorphism $\phi:V\to W$ is either $0$ or an isomorphism.</li>
+      <li>If $V=W$, any $\phi:V\to V$ commuting with the $\mathfrak{g}$-action is $\phi=\lambda\,\mathrm{id}$ for some $\lambda\in\mathbb{C}$.</li>
+    </ul>
+    <strong>Consequence:</strong> Casimir operators (central elements of the universal enveloping algebra) act as scalars on irreducible modules.
+  </div>
+
+  <div class="thm">
+    <div class="kl">Theorem — Weyl's Complete Reducibility</div>
+    Every finite-dim representation of a complex semisimple Lie algebra is completely reducible:
+    $$V\cong V_{\lambda_1}^{\oplus m_1}\oplus V_{\lambda_2}^{\oplus m_2}\oplus\cdots$$
+    Each $V_{\lambda_i}$ is irreducible. No indecomposable non-irreducible modules exist.
+  </div>
+
+  <details>
+    <summary>Why solvable algebras fail complete reducibility</summary>
+    <div class="pbody">Consider $\mathfrak{b}=\bigl\{\bigl(\begin{smallmatrix}a&b\\0&{-a}\end{smallmatrix}\bigr)\bigr\}$ (Borel in $\mathfrak{sl}(2)$) acting on $\mathbb{C}^2$ by matrix multiplication. The subspace $\mathrm{span}\{e_1\}$ is invariant (upper triangular matrices map $e_1\mapsto ae_1$), but there is no $\mathfrak{b}$-invariant complement. The rep is reducible but indecomposable. For semisimple $\mathfrak{g}$, Weyl's unitary trick constructs an invariant inner product (using compactness of the associated group), forcing any invariant subspace to have an invariant complement.</div>
+  </details>
+
+  <h3>Highest Weight Classification</h3>
+  <p>For complex semisimple $\mathfrak{g}$ with Cartan $\mathfrak{h}$, simple roots $\alpha_1,\ldots,\alpha_r$, and fundamental weights $\omega_1,\ldots,\omega_r$ (dual basis to simple coroots):</p>
+
+  <div class="thm">
+    <div class="kl">Theorem — Highest Weight Theorem</div>
+    Finite-dim irreps of $\mathfrak{g}$ are in bijection with <strong>dominant integral weights</strong> $\lambda=\sum_{i=1}^r m_i\omega_i$, $m_i\in\mathbb{Z}_{\geq 0}$. The Weyl character formula gives:
+    $$\dim V_\lambda=\prod_{\alpha\in\Phi^+}\frac{(\lambda+\rho,\alpha)}{(\rho,\alpha)}, \qquad \rho=\tfrac{1}{2}\sum_{\alpha\in\Phi^+}\alpha$$
+  </div>
+
+  <div class="eg">
+    <div class="kl">Example — Back to $\mathfrak{sl}(2)$</div>
+    Rank 1: one fundamental weight $\omega_1$. Dominant integral weights: $\lambda=n\omega_1$, $n\geq 0$. Weyl formula gives $\dim V_{n\omega_1}=n+1$. This exactly recovers our Module 5 classification.
+  </div>
+
+  <div class="quiz">
+    <div class="ql">Checkpoint — Module 7</div>
+    <div class="qq">The adjoint representation of $\mathfrak{sl}(2,\mathbb{C})$ has $\mathfrak{sl}(2)$ acting on itself (dim 3). Which irrep $V_n$ is it?</div>
+    <div class="qopts">
+      <button class="qo" onclick="qa('q1m7',this,0,0,'Correct! Under ad: h acts on {h,e,f} with eigenvalues 0, 2, -2. Weight spectrum {2,0,-2} matches V_2 exactly.')">A) $V_2$ — weights $\{2,\,0,\,-2\}$, dimension 3</button>
+      <button class="qo" onclick="qa('q1m7',this,1,0,'V_1 is 2-dimensional. The adjoint rep of sl(2) is 3-dimensional.')">B) $V_1$ — dimension 2</button>
+      <button class="qo" onclick="qa('q1m7',this,2,0,'V_0 is trivial — sl(2) acts as 0. It certainly does not act trivially on itself.')">C) $V_0$ — trivial</button>
+      <button class="qo" onclick="qa('q1m7',this,3,0,'V_3 is 4-dimensional. sl(2) is only 3-dimensional.')">D) $V_3$ — dimension 4</button>
+    </div>
+    <div class="qfb" id="q1m7"></div>
+  </div>
+</section>
+
+<!-- MODULE 8: APPLICATIONS -->
+<section class="section" id="mod8">
+  <div class="snum">Module 8</div>
+  <h2 class="stit">Applications</h2>
+  <p class="slead">Where Lie algebras do work in the real world: quantum mechanics, rigid-body kinematics, gauge field theory, and machine learning.</p>
+
+  <h3>🔭 Physics: Quantum Mechanics and the Standard Model</h3>
+  <p><strong>Angular momentum.</strong> Quantum angular momentum operators satisfy $[L_i,L_j]=i\hbar\epsilon_{ijk}L_k$ — the $\mathfrak{so}(3)\cong\mathfrak{su}(2)$ bracket. The irreps $V_n$ label spin-$n/2$ particles. The ladder operators $L_\pm=L_1\pm iL_2$ are exactly the $e,f$ of $\mathfrak{sl}(2)$.</p>
+
+  <p><strong>Standard Model.</strong> The gauge group $SU(3)\times SU(2)\times U(1)$ has Lie algebra $\mathfrak{su}(3)\oplus\mathfrak{su}(2)\oplus\mathfrak{u}(1)$. Gauge bosons (gluons, $W^\pm$, $Z^0$, photon) are connections valued in this algebra. The field strength (curvature) $F=dA+\frac{1}{2}[A,A]$ transforms under the adjoint representation.</p>
+
+  <div class="warn">
+    <div class="kl">Why Algebras, Not Groups?</div>
+    Observables in QM are Hermitian operators — infinitesimal generators, i.e., Lie algebra elements. Symmetry transformations act as $e^{iHt}$ (group element), but classification of states uses algebra representation theory. The algebra knows everything about local structure.
+  </div>
+
+  <h3>🤖 Robotics: $SE(3)$ and Rigid Motion</h3>
+  <p>The Special Euclidean group $SE(3)=SO(3)\ltimes\mathbb{R}^3$ describes all rigid body motions. Its Lie algebra:</p>
+  <div class="eqn">
+    $$\mathfrak{se}(3)=\left\{\begin{pmatrix}\Omega&v\\0&0\end{pmatrix}:\Omega\in\mathfrak{so}(3),\;v\in\mathbb{R}^3\right\}$$
+  </div>
+  <p>Elements $(\Omega,v)$ are <strong>twists</strong> — angular velocity $\Omega$ and linear velocity $v$. The exponential gives rigid body transformation over time $t$:</p>
+  <div class="eqn">
+    $$\exp\begin{pmatrix}\Omega t&vt\\0&0\end{pmatrix}=\begin{pmatrix}e^{\Omega t}&\text{(translation part)}\\0&1\end{pmatrix}$$
+  </div>
+  <p>where $e^{\Omega t}=I+\sin(\|\Omega\|t)\hat\Omega+(1-\cos(\|\Omega\|t))\hat\Omega^2$ is <strong>Rodrigues' formula</strong> ($\hat\Omega=\Omega/\|\Omega\|$). Used in robot kinematics, motion planning, animation, spacecraft attitude control.</p>
+
+  <h3>⚗️ Gauge Theory</h3>
+  <p>A Yang-Mills gauge field with gauge group $G$ is a connection 1-form $A\in\Omega^1(M,\mathfrak{g})$. Field strength $F=dA+\frac{1}{2}[A,A]\in\Omega^2(M,\mathfrak{g})$. Yang-Mills equations $D_A\star F=0$ generalize Maxwell's equations. For $G=U(1)$: electromagnetism. For $G=SU(3)$: QCD. The non-abelian bracket term $[A,A]$ is precisely the non-commutativity of the gauge group — it has no analogue in Maxwell theory.</p>
+
+  <h3>🧠 Machine Learning</h3>
+  <div class="g2">
+    <div class="gc">
+      <div class="gct">Equivariant Neural Networks</div>
+      <div class="gcb">Networks where $f(g\cdot x)=g\cdot f(x)$ for a group $G$. For point clouds and molecules: $G=SO(3)$ or $E(3)$. The algebra $\mathfrak{g}$ constrains weight-sharing patterns. Examples: SE(3)-Transformers, SEGNN, NequIP for atomic simulations.</div>
+    </div>
+    <div class="gc">
+      <div class="gct">Riemannian Optimization</div>
+      <div class="gcb">Gradient descent on Lie groups: $g_{t+1}=g_t\cdot\exp(-\eta\,\nabla_\mathfrak{g}L)$. The exp map keeps iterates on the manifold. Used for orthogonal/unitary constraints in training (e.g. weight matrices in $O(n)$).</div>
+    </div>
+    <div class="gc">
+      <div class="gct">Neural ODEs on Groups</div>
+      <div class="gcb">$\dot g(t)=g(t)\cdot\xi(t)$, $\xi:\mathbb{R}\to\mathfrak{g}$. Solution is the ordered (path-ordered) exponential — a continuous-time group flow. Generalizes continuous normalizing flows to group-valued processes.</div>
+    </div>
+    <div class="gc">
+      <div class="gct">3D Diffusion Models</div>
+      <div class="gcb">Score-based diffusion on $SO(3)$ for 3D molecule generation and protein structure (e.g. AlphaFold2 uses $SE(3)$ frames internally). The algebra provides the tangent-space vector fields. Heat kernel on Lie group = diffusion prior.</div>
+    </div>
+  </div>
+</section>
+
+<!-- REFERENCE CARD -->
+<section class="section" id="refcard">
+  <div class="snum">★ Reference</div>
+  <h2 class="stit">Reference Card</h2>
+  <p class="slead">Everything important, one section.</p>
+
+  <h3>Core Definitions</h3>
+  <table>
+    <tr><th>Concept</th><th>Concise Statement</th></tr>
+    <tr><td>Lie group</td><td>Group + smooth manifold; all operations smooth</td></tr>
+    <tr><td>Lie algebra</td><td>$\mathfrak{g}=T_eG$; vector space with bracket obeying antisymmetry + Jacobi</td></tr>
+    <tr><td>Matrix bracket</td><td>$[X,Y]=XY-YX$</td></tr>
+    <tr><td>Exponential map</td><td>$\exp(X)=\sum_{k\geq 0}X^k/k!:\mathfrak{g}\to G$</td></tr>
+    <tr><td>Adjoint</td><td>$\mathrm{ad}_X(Y)=[X,Y]$; $\mathrm{ad}:\mathfrak{g}\to\mathfrak{gl}(\mathfrak{g})$ is a representation</td></tr>
+    <tr><td>Killing form</td><td>$B(X,Y)=\mathrm{tr}(\mathrm{ad}_X\circ\mathrm{ad}_Y)$</td></tr>
+    <tr><td>Solvable</td><td>$\mathfrak{g}^{(n)}=0$; all reps upper-triangularizable</td></tr>
+    <tr><td>Nilpotent</td><td>$\mathfrak{g}^n=0$; every $\mathrm{ad}_X$ nilpotent</td></tr>
+    <tr><td>Simple</td><td>Nonabelian, no proper nonzero ideals</td></tr>
+    <tr><td>Semisimple</td><td>$B$ nondegenerate; direct sum of simples</td></tr>
+  </table>
+
+  <h3>$\mathfrak{sl}(2)$ Relations</h3>
+  <div class="eqn">$$[h,e]=2e \qquad [h,f]=-2f \qquad [e,f]=h$$</div>
+
+  <h3>Key Theorems</h3>
+  <table>
+    <tr><th>Theorem</th><th>Statement</th></tr>
+    <tr><td>Engel</td><td>Nilpotent $\iff$ every $\mathrm{ad}_X$ is nilpotent</td></tr>
+    <tr><td>Lie</td><td>Solvable $\Rightarrow$ simultaneous upper triangularization</td></tr>
+    <tr><td>Cartan I</td><td>Solvable $\iff$ $B(X,[\mathfrak{g},\mathfrak{g}])=0$</td></tr>
+    <tr><td>Cartan II</td><td>Semisimple $\iff$ $B$ nondegenerate</td></tr>
+    <tr><td>Levi</td><td>$\mathfrak{g}=\mathfrak{r}\rtimes\mathfrak{s}$ (radical + semisimple factor)</td></tr>
+    <tr><td>Weyl</td><td>Semisimple: every fin-dim rep is completely reducible</td></tr>
+    <tr><td>Schur</td><td>Irred. hom. = 0 or iso; endo of irred. = scalar</td></tr>
+    <tr><td>BCH</td><td>$e^Xe^Y=e^{X+Y+\frac12[X,Y]+\cdots}$ (series in brackets only)</td></tr>
+    <tr><td>Jacobi $\det$</td><td>$\det(e^X)=e^{\mathrm{tr}(X)}$</td></tr>
+  </table>
+
+  <h3>Group ↔ Algebra Dictionary</h3>
+  <table>
+    <tr><th>Group $G$</th><th>Algebra $\mathfrak{g}$</th><th>Notes</th></tr>
+    <tr><td>$SO(3)$</td><td>$\mathfrak{so}(3)$: skew $3\times3$</td><td>Dim 3</td></tr>
+    <tr><td>$SU(2)$</td><td>$\mathfrak{su}(2)$: skew-Hermitian traceless $2\times2$</td><td>$\mathfrak{so}(3)\cong\mathfrak{su}(2)$!</td></tr>
+    <tr><td>$SU(3)$</td><td>$\mathfrak{su}(3)$: 8 Gell-Mann generators</td><td>QCD gauge algebra</td></tr>
+    <tr><td>$SE(3)$</td><td>$\mathfrak{se}(3)$: twists $(\Omega,v)$</td><td>Rigid body, robotics</td></tr>
+    <tr><td>$Sp(2n)$</td><td>$\mathfrak{sp}(2n)$: Hamiltonian matrices</td><td>Classical mechanics</td></tr>
+  </table>
+</section>
+
+<!-- MASTER QUIZ -->
+<section class="section" id="masterquiz">
+  <div class="snum">Master Quiz</div>
+  <h2 class="stit">Comprehensive Assessment</h2>
+  <p class="slead">10 questions across all modules. Answer all, then click <em>Show Score</em>.</p>
+
+  <div id="mqscore" style="display:none;padding:14px 18px;border-radius:8px;font-size:14px;font-weight:700;text-align:center;margin-bottom:20px"></div>
+
+  <div class="quiz" id="mq1">
+    <div class="ql">Question 1 / 10</div>
+    <div class="qq">Which statement correctly describes the relationship between $SO(3)$ and $SU(2)$?</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq1',this,0,2)">A) They are isomorphic as Lie groups</button>
+      <button class="qo" onclick="mqa('mq1',this,1,2)">B) $SO(3)$ is a 2-to-1 cover of $SU(2)$</button>
+      <button class="qo" onclick="mqa('mq1',this,2,2)">C) $SU(2)\to SO(3)$ is 2-to-1 with kernel $\{\pm I\}$; they share the same Lie algebra</button>
+      <button class="qo" onclick="mqa('mq1',this,3,2)">D) $\mathfrak{so}(3)\not\cong\mathfrak{su}(2)$</button>
+    </div>
+    <div class="qfb" id="mq1fb"></div>
+  </div>
+
+  <div class="quiz" id="mq2">
+    <div class="ql">Question 2 / 10</div>
+    <div class="qq">Compute in $\mathfrak{sl}(2)$: what is $[e,[e,f]]$?</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq2',this,0,3)">A) $2e$</button>
+      <button class="qo" onclick="mqa('mq2',this,1,3)">B) $0$</button>
+      <button class="qo" onclick="mqa('mq2',this,2,3)">C) $h$</button>
+      <button class="qo" onclick="mqa('mq2',this,3,3)">D) $-2e$</button>
+    </div>
+    <div class="qfb" id="mq2fb"></div>
+  </div>
+
+  <div class="quiz" id="mq3">
+    <div class="ql">Question 3 / 10</div>
+    <div class="qq">The matrix $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ lies in which Lie group?</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq3',this,0,1)">A) $SO(2)$</button>
+      <button class="qo" onclick="mqa('mq3',this,1,1)">B) $SL(2,\mathbb{R})$</button>
+      <button class="qo" onclick="mqa('mq3',this,2,1)">C) $O(2)$</button>
+      <button class="qo" onclick="mqa('mq3',this,3,1)">D) $SU(2)$</button>
+    </div>
+    <div class="qfb" id="mq3fb"></div>
+  </div>
+
+  <div class="quiz" id="mq4">
+    <div class="ql">Question 4 / 10</div>
+    <div class="qq">The Jacobi identity $[X,[Y,Z]]+[Y,[Z,X]]+[Z,[X,Y]]=0$ is equivalent to saying $\mathrm{ad}_X$ is a:</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq4',this,0,0)">A) Derivation of $\mathfrak{g}$: $\mathrm{ad}_X([Y,Z])=[\mathrm{ad}_X(Y),Z]+[Y,\mathrm{ad}_X(Z)]$</button>
+      <button class="qo" onclick="mqa('mq4',this,1,0)">B) Nilpotent endomorphism</button>
+      <button class="qo" onclick="mqa('mq4',this,2,0)">C) Semisimple endomorphism</button>
+      <button class="qo" onclick="mqa('mq4',this,3,0)">D) Automorphism of $\mathfrak{g}$</button>
+    </div>
+    <div class="qfb" id="mq4fb"></div>
+  </div>
+
+  <div class="quiz" id="mq5">
+    <div class="ql">Question 5 / 10</div>
+    <div class="qq">Engel's theorem: if $\mathrm{ad}_X$ is nilpotent for every $X\in\mathfrak{g}$, then $\mathfrak{g}$ is:</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq5',this,0,2)">A) Semisimple</button>
+      <button class="qo" onclick="mqa('mq5',this,1,2)">B) Solvable but not necessarily nilpotent</button>
+      <button class="qo" onclick="mqa('mq5',this,2,2)">C) Nilpotent</button>
+      <button class="qo" onclick="mqa('mq5',this,3,2)">D) Simple</button>
+    </div>
+    <div class="qfb" id="mq5fb"></div>
+  </div>
+
+  <div class="quiz" id="mq6">
+    <div class="ql">Question 6 / 10</div>
+    <div class="qq">The dimension of the exceptional Lie algebra $E_8$ is:</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq6',this,0,3)">A) $133$</button>
+      <button class="qo" onclick="mqa('mq6',this,1,3)">B) $78$</button>
+      <button class="qo" onclick="mqa('mq6',this,2,3)">C) $52$</button>
+      <button class="qo" onclick="mqa('mq6',this,3,3)">D) $248$</button>
+    </div>
+    <div class="qfb" id="mq6fb"></div>
+  </div>
+
+  <div class="quiz" id="mq7">
+    <div class="ql">Question 7 / 10</div>
+    <div class="qq">The BCH formula says $e^Xe^Y=e^Z$ where $Z$ is an infinite series. Which ingredients does $Z$ use?</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq7',this,0,0)">A) Only $X$, $Y$, and their iterated Lie brackets — no other operations</button>
+      <button class="qo" onclick="mqa('mq7',this,1,0)">B) Matrix products, no brackets</button>
+      <button class="qo" onclick="mqa('mq7',this,2,0)">C) The Killing form $B(X,Y)$</button>
+      <button class="qo" onclick="mqa('mq7',this,3,0)">D) $e^{X+Y}$ plus a correction from $[X,Y]$ only (BCH terminates at order 2)</button>
+    </div>
+    <div class="qfb" id="mq7fb"></div>
+  </div>
+
+  <div class="quiz" id="mq8">
+    <div class="ql">Question 8 / 10</div>
+    <div class="qq">The Casimir element $C$ of $\mathfrak{sl}(2)$ commutes with all elements of the algebra. On an irreducible representation $V_n$, by Schur's lemma, $C$ acts as:</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq8',this,0,1)">A) The zero operator</button>
+      <button class="qo" onclick="mqa('mq8',this,1,1)">B) A scalar multiple of the identity: $C|_{V_n}=\lambda_n\,\mathrm{Id}$</button>
+      <button class="qo" onclick="mqa('mq8',this,2,1)">C) The identity itself ($\lambda=1$)</button>
+      <button class="qo" onclick="mqa('mq8',this,3,1)">D) A nilpotent operator</button>
+    </div>
+    <div class="qfb" id="mq8fb"></div>
+  </div>
+
+  <div class="quiz" id="mq9">
+    <div class="ql">Question 9 / 10</div>
+    <div class="qq">A pure translation twist $(\Omega,v)=(0,v)\in\mathfrak{se}(3)$. What is $\exp(0,v)\in SE(3)$?</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq9',this,0,0)">A) The pure translation $(I,v)$ — rigid shift by $v$, no rotation</button>
+      <button class="qo" onclick="mqa('mq9',this,1,0)">B) A rotation about $v$</button>
+      <button class="qo" onclick="mqa('mq9',this,2,0)">C) The identity $(I,0)$</button>
+      <button class="qo" onclick="mqa('mq9',this,3,0)">D) Undefined — $\exp$ requires $\Omega\neq 0$</button>
+    </div>
+    <div class="qfb" id="mq9fb"></div>
+  </div>
+
+  <div class="quiz" id="mq10">
+    <div class="ql">Question 10 / 10</div>
+    <div class="qq">The Cartan classification: $\mathfrak{so}(2n)$ (even orthogonal) belongs to which type?</div>
+    <div class="qopts">
+      <button class="qo" onclick="mqa('mq10',this,0,3)">A) $B_n$</button>
+      <button class="qo" onclick="mqa('mq10',this,1,3)">B) $C_n$</button>
+      <button class="qo" onclick="mqa('mq10',this,2,3)">C) $A_n$</button>
+      <button class="qo" onclick="mqa('mq10',this,3,3)">D) $D_n$</button>
+    </div>
+    <div class="qfb" id="mq10fb"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:36px">
+    <button id="scoreBtn" onclick="showScore()" style="background:var(--pri);color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s" onmouseover="this.style.background='#6948e8'" onmouseout="this.style.background='var(--pri)'">
+      Show Final Score
+    </button>
+  </div>
+</section>
+
+</main><!-- /main -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+// ── MATH ─────────────────────────────────
+renderMathInElement(document.body,{
+  delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+  throwOnError:false,strict:false
+});
+
+// ── SCROLL NAV ────────────────────────────
+(function(){
+  const sections=document.querySelectorAll('section.section,[id="hero"]');
+  const items=document.querySelectorAll('.ni[data-sec]');
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const id=e.target.id;
+        items.forEach(n=>{
+          const match=n.getAttribute('data-sec')===id;
+          n.classList.toggle('active',match);
+          if(match)n.classList.add('visited');
+        });
+      }
+    });
+  },{rootMargin:'-15% 0px -60% 0px',threshold:0});
+  sections.forEach(s=>obs.observe(s));
+  window.addEventListener('scroll',()=>{
+    const doc=document.documentElement;
+    const pct=(doc.scrollTop||document.body.scrollTop)/(doc.scrollHeight-doc.clientHeight)*100;
+    document.getElementById('pfill').style.width=pct+'%';
+  });
+})();
+
+// ── SO(2) VIZ ─────────────────────────────
+function updateSO2(val){
+  const t=val/100;
+  const c=Math.cos(t),s=Math.sin(t);
+  document.getElementById('so2rad').setAttribute('x2',c);
+  document.getElementById('so2rad').setAttribute('y2',-s);
+  document.getElementById('so2pt').setAttribute('cx',c);
+  document.getElementById('so2pt').setAttribute('cy',-s);
+  document.getElementById('so2v').textContent=t.toFixed(2)+' rad';
+  document.getElementById('so2mat').innerHTML=
+    'R = [ <span style="color:var(--acc)">'+c.toFixed(3)+'</span>'+'  <span style="color:var(--rose)">'+(-s).toFixed(3)+'</span> ]<br>'+
+    '    [ <span style="color:var(--rose)">'+s.toFixed(3)+'</span>'+'   <span style="color:var(--acc)">'+c.toFixed(3)+'</span> ]';
+  // arc
+  const n=Math.max(1,Math.ceil(val/5));
+  let d='M 1 0';
+  for(let i=1;i<=n;i++){const ti=(i/n)*t;d+=' L '+Math.cos(ti)+' '+(-Math.sin(ti));}
+  document.getElementById('so2arc').setAttribute('d',val>0?d:'');
+}
+updateSO2(0);
+
+// ── EXPONENTIAL MAP VIZ ───────────────────
+function updateExp(val){
+  const t=val/100;
+  const c=Math.cos(t),s=Math.sin(t);
+  document.getElementById('exprad').setAttribute('x2',c);
+  document.getElementById('exprad').setAttribute('y2',-s);
+  document.getElementById('exppt').setAttribute('cx',c);
+  document.getElementById('exppt').setAttribute('cy',-s);
+  document.getElementById('expv').textContent=t.toFixed(3);
+  const n=Math.max(1,Math.ceil(val/5));
+  let d='M 1 0';
+  for(let i=1;i<=n;i++){const ti=(i/n)*t;d+=' L '+Math.cos(ti)+' '+(-Math.sin(ti));}
+  document.getElementById('exparc').setAttribute('d',val>0?d:'');
+  document.getElementById('expinfo').innerHTML=
+    'exp('+t.toFixed(3)+'·X) ∈ SO(2)<br>= rotation by '+(t*180/Math.PI).toFixed(1)+'°<br>'+
+    (t>0&&Math.abs(t-2*Math.PI)<0.15?'<span style="color:var(--grn)">≈ back to identity!</span>':'');
+}
+updateExp(0);
+
+// ── WEIGHT DIAGRAM ────────────────────────
+function updateWD(n){
+  const c=document.getElementById('wdcont');
+  c.innerHTML='';
+  for(let k=0;k<=n;k++){
+    const w=document.createElement('div');
+    w.style.cssText='display:flex;flex-direction:column;align-items:center;gap:6px;';
+    const circle=document.createElement('div');
+    circle.className='wc';
+    circle.textContent='v'+k;
+    circle.title='Weight: '+(n-2*k)+'; h·v'+k+'='+(n-2*k)+'·v'+k;
+    circle.onclick=function(){document.querySelectorAll('.wc').forEach(x=>x.classList.remove('lit'));this.classList.add('lit');};
+    const lbl=document.createElement('div');
+    lbl.className='wlbl';
+    lbl.textContent='wt '+(n-2*k>=0?'+':'')+(n-2*k);
+    w.appendChild(circle);w.appendChild(lbl);
+    c.appendChild(w);
+    if(k<n){
+      const arr=document.createElement('div');
+      arr.style.cssText='display:flex;align-items:center;padding-bottom:22px;';
+      arr.innerHTML='<svg width="28" height="12" viewBox="0 0 28 12"><line x1="2" y1="6" x2="22" y2="6" stroke="#7C5CFC" stroke-width="1.5"/><polygon points="22,3 28,6 22,9" fill="#7C5CFC"/></svg>';
+      c.appendChild(arr);
+    }
+  }
+  document.getElementById('wdinfo').textContent=
+    'V_'+n+': dim '+(n+1)+', weights: '+Array.from({length:n+1},(_,k)=>(n-2*k>=0?'+':'')+(n-2*k)).join(', ')+'. Highest weight: '+n+'.';
+}
+updateWD(2);
+
+// ── DYNKIN EXPLORER ───────────────────────
+const dkData={
+  A2:'<strong style="color:var(--acc)">$A_2 = \\mathfrak{sl}(3)$</strong> — Rank 2, dim 8. Six roots forming a regular hexagon. Single bond: roots at 120°, equal length. Gauge group SU(3) of the strong force (QCD). Fundamental rep = quarks.',
+  B2:'<strong style="color:var(--acc)">$B_2 = \\mathfrak{so}(5)$</strong> — Rank 2, dim 10. Eight roots (4 long, 4 short). Double bond with arrow toward shorter root; angle 135°. Isomorphic to $C_2 = \\mathfrak{sp}(4)$.',
+  G2:'<strong style="color:var(--acc)">$G_2$</strong> — Exceptional, rank 2, dim 14. Twelve roots (6 long, 6 short). Triple bond; angle 150°. The automorphism group of the octonions is the compact Lie group G₂. No classical matrix description.',
+  A3:'<strong style="color:var(--acc)">$A_3 = \\mathfrak{sl}(4)$</strong> — Rank 3, dim 15. All single bonds. Notable: $A_3 \\cong D_3$, meaning $\\mathfrak{sl}(4)\\cong\\mathfrak{so}(6)$ — an exceptional isomorphism! Gauge group SU(4) appears in some GUT models.',
+  D4:'<strong style="color:var(--acc)">$D_4 = \\mathfrak{so}(8)$</strong> — Rank 4, dim 28. Unique symmetric "triality": $S_3$ automorphism of the diagram permutes the three outer nodes. Related to the triality symmetry of the octonions and to 8-dim spinors.',
+  E6:'<strong style="color:var(--acc)">$E_6$</strong> — Exceptional, rank 6, dim 78. First of the E-series. Weyl group order 51840. Appears in heterotic string compactifications and some GUT models (e.g. $E_6$ grand unified theories).'
+};
+function selDK(el,type){
+  document.querySelectorAll('.dkc').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('dkinfo').innerHTML=dkData[type];
+  try{renderMathInElement(document.getElementById('dkinfo'),{delimiters:[{left:'$',right:'$',display:false},{left:'$$',right:'$$',display:true}],throwOnError:false});}catch(e){}
+}
+
+// ── QUIZ SYSTEM ───────────────────────────
+function qa(fbId,btn,selected,correct,explanation){
+  const container=btn.closest('.quiz');
+  if(!container)return;
+  const opts=container.querySelectorAll('.qo');
+  let done=false;opts.forEach(o=>{if(o.disabled)done=true;});
+  if(done)return;
+  opts.forEach((o,i)=>{
+    o.disabled=true;
+    if(i===correct)o.classList.add('correct');
+    else if(i===selected&&selected!==correct)o.classList.add('wrong');
+  });
+  const fb=document.getElementById(fbId);
+  if(!fb)return;
+  fb.textContent=(selected===correct?'✓ Correct! — ':'✗ Incorrect. — ')+explanation;
+  fb.className='qfb show '+(selected===correct?'ok':'fail');
+}
+
+// ── MASTER QUIZ ───────────────────────────
+const mqExp={
+  mq1:'SU(2) covers SO(3) 2-to-1 with kernel {±I}. They share the Lie algebra su(2) ≅ so(3).',
+  mq2:'Step 1: [e,f]=h. Step 2: [e,h]=-[h,e]=-2e. So [e,[e,f]]=[e,h]=-2e.',
+  mq3:'det = 1·1 - 0·1 = 1, so it is in SL(2,R). Not in SO(2) or SU(2) (not unitary).',
+  mq4:'Jacobi identity ⟺ ad_X([Y,Z])=[ad_X(Y),Z]+[Y,ad_X(Z)] — the Leibniz/derivation rule.',
+  mq5:'Engel: g is nilpotent iff every ad_X is nilpotent. This is an iff, not just one direction.',
+  mq6:'E_8 has dimension 248 — one of the most striking numbers in mathematics (also appears in the Monster moonshine and string theory).',
+  mq7:'BCH: exp(X)exp(Y)=exp(X+Y+½[X,Y]+1/12[X,[X,Y]]-…). The series involves only iterated Lie brackets.',
+  mq8:"The Casimir C commutes with all of g. On an irrep, by Schur's Lemma, any such operator is a scalar. For sl(2): C|V_n = n(n+2)/4 · Id.",
+  mq9:'exp(0,v) = (e^0, v) = (I, v): identity rotation, translation by v.',
+  mq10:'so(2n) = D_n; so(2n+1) = B_n; sp(2n) = C_n; sl(n+1) = A_n.'
+};
+let mqScore=0,mqDone={};
+function mqa(qId,btn,selected,correct){
+  if(mqDone[qId])return;
+  mqDone[qId]=true;
+  const container=document.getElementById(qId);
+  const opts=container.querySelectorAll('.qo');
+  opts.forEach((o,i)=>{
+    o.disabled=true;
+    if(i===correct)o.classList.add('correct');
+    else if(i===selected&&selected!==correct)o.classList.add('wrong');
+  });
+  if(selected===correct)mqScore++;
+  const fb=document.getElementById(qId+'fb');
+  fb.textContent=(selected===correct?'✓ ':'✗ ')+mqExp[qId];
+  fb.className='qfb show '+(selected===correct?'ok':'fail');
+}
+function showScore(){
+  const total=10,answered=Object.keys(mqDone).length;
+  const pct=Math.round(mqScore/total*100);
+  let label,col;
+  if(pct>=90){label='Excellent';col='#4ADE80';}
+  else if(pct>=70){label='Good';col='#F59E0B';}
+  else if(pct>=50){label='Passing';col='#22D3EE';}
+  else{label='Review needed';col='#F87171';}
+  const el=document.getElementById('mqscore');
+  el.style.cssText='display:block;background:'+col+'18;border:1px solid '+col+'44;color:'+col+';padding:14px 18px;border-radius:8px;font-size:14px;font-weight:700;text-align:center;margin-bottom:20px';
+  el.textContent=label+' — '+mqScore+'/'+total+' ('+pct+'%)'+(answered<total?' — '+(total-answered)+' unanswered':'');
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+</script>
+</body>
+</html>

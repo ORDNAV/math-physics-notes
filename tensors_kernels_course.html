@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tensors & Kernels for Computing — Technical Course</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#06091A;--bg2:#0B1128;--bg3:#101830;--surf:#0F1E38;--surf2:#16264A;
+  --border:#1C2E50;--border2:#263E6A;
+  --text:#E4EDFF;--text2:#7A9ACA;--text3:#3D5880;
+  --sky:#38BDF8;--indigo:#818CF8;--pink:#F472B6;--green:#34D399;--amber:#FBBF24;
+  --font:'Inter',sans-serif;--mono:'JetBrains Mono',monospace;
+  --sw:290px;--hh:52px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);display:flex;min-height:100vh;overflow-x:hidden}
+
+/* ─── SIDEBAR ─────────────────────────────── */
+#sidebar{
+  width:var(--sw);min-height:100vh;background:var(--bg2);
+  border-right:1px solid var(--border);position:fixed;top:0;left:0;
+  overflow-y:auto;z-index:100;display:flex;flex-direction:column
+}
+#sh{
+  padding:18px 18px 14px;border-bottom:1px solid var(--border);
+  position:sticky;top:0;background:var(--bg2);z-index:10
+}
+.ctag{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);margin-bottom:4px}
+.ctitle{font-size:15px;font-weight:700;line-height:1.3;color:var(--text)}
+.pbar{margin-top:10px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--sky),var(--indigo));border-radius:2px;transition:width .4s ease;width:0%}
+.plabel{font-size:10px;color:var(--text3);margin-top:5px}
+.msec{padding:6px 0;border-bottom:1px solid var(--border)}
+.mhdr{
+  padding:8px 16px;font-size:10px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text3);display:flex;align-items:center;gap:7px;cursor:pointer
+}
+.mnum{
+  width:19px;height:19px;border-radius:3px;background:var(--bg3);display:flex;
+  align-items:center;justify-content:center;font-size:10px;font-weight:700;
+  color:var(--text2);flex-shrink:0;font-family:var(--mono);transition:all .2s
+}
+.mnum.act{color:var(--bg)}
+.llist{padding:0 0 6px}
+.litem{
+  padding:6px 16px 6px 42px;font-size:12.5px;color:var(--text2);cursor:pointer;
+  border-left:2px solid transparent;transition:all .15s;line-height:1.4
+}
+.litem:hover{color:var(--text);background:var(--bg3)}
+.litem.act{color:var(--sky);border-left-color:var(--sky);background:rgba(56,189,248,.05)}
+.litem.done{color:var(--green)}
+.litem.done::before{content:"✓ ";font-size:10px}
+
+/* ─── MAIN ────────────────────────────────── */
+#main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+#ch{
+  height:var(--hh);background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 36px;position:sticky;top:0;z-index:50;gap:10px
+}
+.bc{font-size:12px;color:var(--text3);display:flex;align-items:center;gap:7px}
+.bcsep{color:var(--border2)}
+.bccur{color:var(--text);font-weight:500}
+.mdbtn{
+  margin-left:auto;padding:5px 13px;border-radius:6px;background:transparent;
+  border:1px solid var(--border2);color:var(--text2);font-size:11.5px;
+  font-family:var(--font);cursor:pointer;transition:all .15s
+}
+.mdbtn:hover{border-color:var(--green);color:var(--green)}
+.mdbtn.done{border-color:var(--green);color:var(--green);background:rgba(52,211,153,.07)}
+
+/* ─── CONTENT ─────────────────────────────── */
+#lc{max-width:840px;margin:0 auto;padding:44px 36px 80px;width:100%}
+
+.lhero{margin-bottom:36px}
+.ltag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sky);margin-bottom:9px}
+.ltitle{font-size:33px;font-weight:700;line-height:1.2;color:var(--text);margin-bottom:13px;letter-spacing:-.02em}
+.lintro{font-size:15px;line-height:1.75;color:var(--text2);border-left:3px solid var(--sky);padding-left:14px}
+
+.obj{background:var(--surf);border:1px solid var(--border);border-radius:9px;padding:18px 22px;margin:24px 0}
+.objlbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--indigo);margin-bottom:9px}
+.obj ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.obj li{font-size:13px;color:var(--text2);padding-left:18px;position:relative}
+.obj li::before{content:"→";position:absolute;left:0;color:var(--indigo)}
+
+.ls{margin:32px 0}
+.ls h2{font-size:21px;font-weight:600;color:var(--text);margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid var(--border);letter-spacing:-.01em}
+.ls h3{font-size:15px;font-weight:600;color:var(--indigo);margin:22px 0 9px;letter-spacing:.01em}
+.ls p{font-size:14.5px;line-height:1.78;color:var(--text2);margin-bottom:13px}
+
+.def{background:var(--bg3);border:1px solid var(--indigo);border-left:4px solid var(--indigo);border-radius:0 7px 7px 0;padding:16px 20px;margin:18px 0}
+.def .dlbl{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--indigo);margin-bottom:7px}
+.def p{font-size:14px;line-height:1.65;color:var(--text);margin:0}
+
+.thm{background:rgba(56,189,248,.04);border:1px solid var(--sky);border-left:4px solid var(--sky);border-radius:0 7px 7px 0;padding:16px 20px;margin:18px 0}
+.thm .tlbl{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);margin-bottom:7px}
+.thm p{font-size:14px;line-height:1.65;color:var(--text);margin:0}
+
+.ex{background:rgba(244,114,182,.04);border:1px solid rgba(244,114,182,.22);border-left:4px solid var(--pink);border-radius:0 7px 7px 0;padding:16px 20px;margin:18px 0}
+.ex .elbl{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);margin-bottom:7px}
+.ex p{font-size:14px;line-height:1.65;color:var(--text2);margin-bottom:8px}
+.ex p:last-child{margin-bottom:0}
+
+.md{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:18px 22px;margin:16px 0;overflow-x:auto;text-align:center}
+.katex-display{margin:0!important;overflow-x:auto}
+.katex{font-size:1.05em}
+
+.cb{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:16px 18px;margin:16px 0;overflow-x:auto}
+.clng{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sky);margin-bottom:9px}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.72;color:var(--text2)}
+pre .kw{color:var(--indigo)} pre .fn{color:var(--sky)} pre .st{color:var(--green)}
+pre .cm{color:var(--text3)} pre .num{color:var(--pink)}
+
+.ip{background:var(--surf);border:1px solid var(--border);border-radius:11px;padding:22px;margin:26px 0}
+.iptitle{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.iptitle::before{content:"⚡";font-size:13px}
+canvas{border-radius:5px;display:block;max-width:100%;height:auto}
+
+.cr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.clbl{font-size:11.5px;color:var(--text3);font-family:var(--mono)}
+input[type=range]{-webkit-appearance:none;height:4px;background:var(--border);border-radius:2px;outline:none;cursor:pointer;min-width:100px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--sky);cursor:pointer}
+select,.cbtn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:11.5px;padding:4px 9px;border-radius:5px;cursor:pointer;outline:none;transition:border-color .15s}
+select:hover,.cbtn:hover{border-color:var(--sky);color:var(--sky)}
+
+.qb{background:rgba(251,191,36,.04);border:1px solid rgba(251,191,36,.18);border-radius:9px;padding:18px 22px;margin:26px 0}
+.qnum{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:9px}
+.qb p{font-size:14px;color:var(--text);margin-bottom:11px;line-height:1.7}
+.rbtn{padding:6px 13px;border-radius:5px;background:transparent;border:1px solid var(--border2);color:var(--text3);font-size:11.5px;font-family:var(--font);cursor:pointer;transition:all .15s}
+.rbtn:hover{border-color:var(--amber);color:var(--amber)}
+.ans{margin-top:11px;padding:13px 15px;background:var(--bg3);border-radius:6px;font-size:13.5px;color:var(--text2);display:none;line-height:1.65}
+.ans.vis{display:block}
+
+table{width:100%;border-collapse:collapse;font-size:13px;margin:16px 0}
+th{background:var(--bg3);color:var(--text);padding:9px 13px;text-align:left;font-weight:600;border-bottom:1px solid var(--border2);font-size:11px;letter-spacing:.04em}
+td{padding:8px 13px;color:var(--text2);border-bottom:1px solid var(--border);line-height:1.5}
+tr:last-child td{border-bottom:none}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg3);padding:1px 5px;border-radius:3px;color:var(--sky)}
+
+#lnav{display:flex;justify-content:space-between;align-items:center;max-width:840px;margin:0 auto;padding:0 36px 60px;width:100%}
+.nbtn{padding:9px 18px;border-radius:7px;background:var(--surf);border:1px solid var(--border);color:var(--text2);font-size:12.5px;font-family:var(--font);cursor:pointer;transition:all .2s}
+.nbtn:hover{border-color:var(--sky);color:var(--sky)}
+.nbtn:disabled{opacity:.28;cursor:not-allowed}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@media(max-width:768px){
+  #sidebar{display:none}#main{margin-left:0}
+  #lc{padding:22px 18px 60px}.ltitle{font-size:24px}
+  #lnav{padding:0 18px 40px}#ch{padding:0 18px}
+}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div id="sh">
+    <div class="ctag">Graduate Technical Course</div>
+    <div class="ctitle">Tensors &amp; Kernels<br>for Computing</div>
+    <div class="pbar"><div class="pfill" id="pfill"></div></div>
+    <div class="plabel" id="plabel">0 / 21 lessons complete</div>
+  </div>
+  <div id="mlist"></div>
+</aside>
+
+<div id="main">
+  <header id="ch">
+    <div class="bc">
+      <span id="bcm">Module 1</span>
+      <span class="bcsep">›</span>
+      <span class="bccur" id="bcl">What Is a Tensor?</span>
+    </div>
+    <button class="mdbtn" id="mdbtn" onclick="markDone()">Mark Complete</button>
+  </header>
+  <div id="lc"></div>
+  <div id="lnav">
+    <button class="nbtn" id="pbtn" onclick="nav(-1)">← Previous</button>
+    <button class="nbtn" id="nbtn" onclick="nav(1)">Next →</button>
+  </div>
+</div>
+
+<script>
+
+// polyfill for roundRect
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);
+    this.moveTo(x+r,y);this.lineTo(x+w-r,y);this.quadraticCurveTo(x+w,y,x+w,y+r);
+    this.lineTo(x+w,y+h-r);this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    this.lineTo(x+r,y+h);this.quadraticCurveTo(x,y+h,x,y+h-r);
+    this.lineTo(x,y+r);this.quadraticCurveTo(x,y,x+r,y);
+    return this;
+  };
+}
+// ═══════════════════════════════════════════
+//  COURSE DATA
+// ═══════════════════════════════════════════
+const C = [
+{id:1,title:"Mathematical Foundations",color:"#38BDF8",lessons:[
+{id:"1.1",title:"What Is a Tensor?",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 1 · Foundations</div>
+<h1 class="ltitle">What Is a Tensor?</h1>
+<p class="lintro">A tensor is not merely a multidimensional array — it is a geometric object that exists independently of any coordinate system. Components in a basis are a representation; the transformation law under change of basis is the definition.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>Distinguish tensors from arbitrary multidimensional arrays via the transformation law</li>
+<li>Define tensors formally as multilinear maps $T: V^{*p} \times V^q \to \mathbb{R}$</li>
+<li>Identify type, order, and rank of concrete tensors</li>
+<li>Recognize tensors in physics and engineering contexts</li>
+</ul></div>
+<div class="ls"><h2>1. Beyond the Multidimensional Array</h2>
+<p>The common introduction "scalars are rank-0 tensors, vectors rank-1, matrices rank-2" is true but dangerously incomplete. Not every $3\times3$ array is a tensor. The additional requirement is <em>covariant transformation behaviour under change of basis</em>.</p>
+<p>Consider the Kronecker delta $\delta_{ij}$. In an orthonormal frame it looks like the identity matrix. Under a general linear transformation $x \mapsto Ax$, the array $\delta_{ij}$ is <em>not</em> preserved — unless $A \in O(n)$. Whether it is a tensor depends entirely on how it is indexed and what inner product is present.</p>
+<div class="def"><div class="dlbl">Definition — Tensor (Component Form)</div>
+<p>An array $T^{i_1\cdots i_p}{}_{j_1\cdots j_q}$ with $n^{p+q}$ components represents a tensor of type $(p,q)$ if, under a change of basis with invertible matrix $A = (A^j{}_i)$, the components transform as:</p></div>
+<div class="md">$$\tilde{T}^{i_1\cdots i_p}{}_{j_1\cdots j_q} = (A^{-1})^{i_1}{}_{k_1}\cdots(A^{-1})^{i_p}{}_{k_p}\;A^{l_1}{}_{j_1}\cdots A^{l_q}{}_{j_q}\;T^{k_1\cdots k_p}{}_{l_1\cdots l_q}$$</div>
+<p>Upper indices transform with $A^{-1}$ (<em>contravariant</em>); lower indices transform with $A$ (<em>covariant</em>). This law, not the shape of the array, is what makes something a tensor.</p>
+</div>
+<div class="ls"><h2>2. Coordinate-Free Definition</h2>
+<p>Let $V$ be an $n$-dimensional real vector space and $V^* = \mathrm{Hom}(V,\mathbb{R})$ its dual.</p>
+<div class="def"><div class="dlbl">Definition — Tensor (Coordinate-Free)</div>
+<p>A tensor of type $(p,q)$ is a <strong>multilinear map</strong> $T: \underbrace{V^*\times\cdots\times V^*}_{p}\times\underbrace{V\times\cdots\times V}_{q}\to\mathbb{R}$. The space of all such maps is $T^p_q(V)\cong V^{\otimes p}\otimes(V^*)^{\otimes q}$, with dimension $n^{p+q}$.</p></div>
+<p>This definition is basis-independent. Once a basis $\{e_i\}$ is chosen, the multilinear map determines components $T^{i_1\cdots i_p}{}_{j_1\cdots j_q} = T(e^{i_1},\ldots,e^{i_p},e_{j_1},\ldots,e_{j_q})$, and the transformation law is a consequence of multilinearity.</p>
+<h3>Terminology</h3>
+<p>The <strong>order</strong> (or total valence) is $p+q$. The pair $(p,q)$ is the <strong>type</strong>. Warning: in machine learning "rank" often means order; in algebra "tensor rank" means the minimal CP decomposition length (Lesson 2.3). Be careful which sense is intended.</p>
+<div class="ex"><div class="elbl">Example — Tensors in Physics and Engineering</div>
+<p><strong>Metric tensor</strong> $g_{ij}$: type $(0,2)$. Acts on two vectors: $g(u,v)=g_{ij}u^iv^j$ gives their inner product.</p>
+<p><strong>Moment of inertia</strong> $I_{ij}$: type $(0,2)$, symmetric. Maps $\omega^j \mapsto L_i = I_{ij}\omega^j$.</p>
+<p><strong>Cauchy stress</strong> $\sigma^{ij}$: type $(2,0)$. Traction on a surface with unit normal $n_j$ is $t^i = \sigma^{ij}n_j$.</p>
+<p><strong>Riemann curvature</strong> $R^i{}_{jkl}$: type $(1,3)$. Measures non-commutativity of covariant derivatives: $[\nabla_k,\nabla_l]V^i = R^i{}_{jkl}V^j$.</p>
+</div>
+</div>
+<div class="ls"><h2>3. Elementary vs. Non-Elementary Tensors</h2>
+<p>Given $v\in V$ and $\alpha\in V^*$, their tensor product $v\otimes\alpha\in T^1_1(V)$ defined by $(v\otimes\alpha)(\beta,w)=\beta(v)\cdot\alpha(w)$ is called an <strong>elementary</strong> (or <strong>decomposable</strong>) tensor. Crucially, <em>not every tensor is elementary</em> — the generic tensor is a sum of elementary ones. This dichotomy is central to tensor computing: a separable (elementary) weight tensor costs $\sum n_i$ parameters to store instead of $\prod n_i$.</p>
+<div class="ip"><div class="iptitle">Tensor Order Visualizer</div>
+<canvas id="tv" width="740" height="240"></canvas>
+<div class="cr">
+<span class="clbl">Order:</span>
+<button class="cbtn" onclick="setOrd(0)">0 — Scalar</button>
+<button class="cbtn" onclick="setOrd(1)">1 — Vector</button>
+<button class="cbtn" onclick="setOrd(2)">2 — Matrix</button>
+<button class="cbtn" onclick="setOrd(3)">3 — 3-Tensor</button>
+</div></div>
+</div>
+<div class="qb"><div class="qnum">Exercise 1.1.a</div>
+<p>Let $V=\mathbb{R}^2$. Write an explicit $(0,2)$-tensor that is <em>not</em> decomposable (i.e., cannot be written as $\alpha\otimes\beta$ for any $\alpha,\beta\in V^*$), and prove it.</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">Take $T=e^1\otimes e^2+e^2\otimes e^1$, i.e. $T_{ij}=\delta_{i1}\delta_{j2}+\delta_{i2}\delta_{j1}$, so the matrix is $\begin{pmatrix}0&1\\1&0\end{pmatrix}$. If $T=\alpha\otimes\beta$ then $T_{ij}=\alpha_i\beta_j$ has matrix rank 1. But $\det T=-1\neq 0$, so the matrix has rank 2 — contradiction. ∎</div>
+</div>
+<div class="qb"><div class="qnum">Exercise 1.1.b</div>
+<p>The moment of inertia tensor is $I_{ij}=\int_B\rho(x)(|x|^2\delta_{ij}-x_ix_j)\,dV$. What type is it? Show it is symmetric and verify the transformation law under rotation $R\in SO(3)$.</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">Type $(0,2)$ (or $(1,1)$ after raising with the metric). Symmetry: $I_{ij}=I_{ji}$ since both $\delta_{ij}$ and $x_ix_j$ are symmetric. Under $R$: $\tilde{x}_i=R_{ij}x_j$, so $|\tilde{x}|^2=|x|^2$ and $\tilde{x}_i\tilde{x}_j=R_{ik}R_{jl}x_kx_l$, giving $\tilde{I}_{ij}=R_{ik}R_{jl}I_{kl}$ — exactly the $(0,2)$ tensor transformation law. ✓</div>
+</div>`},
+
+{id:"1.2",title:"Vector Spaces & Dual Spaces",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 1 · Foundations</div>
+<h1 class="ltitle">Vector Spaces &amp; Dual Spaces</h1>
+<p class="lintro">The interplay between a vector space $V$ and its dual $V^*$ is the algebraic engine driving all of tensor calculus. The natural pairing $\langle\alpha,v\rangle$ requires no metric and is the prototype of all tensor contractions.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>Define $V^*=\mathrm{Hom}(V,\mathbb{R})$ and the natural pairing</li>
+<li>Construct the dual basis satisfying $e^i(e_j)=\delta^i_j$</li>
+<li>Prove the canonical isomorphism $V\cong V^{**}$</li>
+<li>Distinguish the metric-dependent iso $V\cong V^*$ from the canonical one</li>
+</ul></div>
+<div class="ls"><h2>1. The Dual Space</h2>
+<p>Let $V$ be $n$-dimensional over $\mathbb{R}$. The <strong>dual space</strong> is:</p>
+<div class="md">$$V^* = \mathrm{Hom}(V,\mathbb{R}) = \{\alpha:V\to\mathbb{R}\mid\alpha\text{ linear}\}$$</div>
+<p>Addition and scaling: $(\alpha+\beta)(v)=\alpha(v)+\beta(v)$, $(c\alpha)(v)=c\alpha(v)$. One shows $\dim V^*=\dim V=n$, so they are abstractly isomorphic — but the isomorphism is <em>not canonical</em> (it depends on a choice of basis).</p>
+<h3>The Natural Pairing</h3>
+<div class="md">$$\langle\cdot,\cdot\rangle:V^*\times V\to\mathbb{R},\qquad\langle\alpha,v\rangle=\alpha(v)$$</div>
+<p>This is bilinear and non-degenerate; it requires no inner product or metric. It is the prototype of all tensor contractions (Lesson 1.4).</p>
+</div>
+<div class="ls"><h2>2. Dual Basis</h2>
+<p>Given a basis $\{e_i\}_{i=1}^n$ of $V$, the <strong>dual basis</strong> $\{e^i\}$ of $V^*$ is uniquely defined by:</p>
+<div class="md">$$e^i(e_j)=\delta^i_j=\begin{cases}1&i=j\\0&i\neq j\end{cases}$$</div>
+<p>Every $\alpha\in V^*$ decomposes as $\alpha=\alpha_i e^i$ with $\alpha_i=\alpha(e_i)$. Every $v\in V$ as $v=v^i e_i$ with $v^i=e^i(v)$. The pairing becomes $\langle\alpha,v\rangle=\alpha_i v^i$.</p>
+<div class="ex"><div class="elbl">Example — Non-Orthogonal Basis in $\mathbb{R}^2$</div>
+<p>Take $e_1=(1,0)^T$, $e_2=(1,1)^T$. Then $e^1=(1,-1)$ (row), $e^2=(0,1)$ (row). Verify: $e^1(e_2)=1\cdot1+(-1)\cdot1=0$ ✓. For the vector $v=(3,2)^T$: $v^1=e^1(v)=3-2=1$, $v^2=e^2(v)=2$, so $v=1\cdot e_1+2\cdot e_2=(1,0)+(2,2)=(3,2)$ ✓.</p>
+</div>
+</div>
+<div class="ls"><h2>3. Double Dual and Canonical Isomorphism</h2>
+<div class="thm"><div class="tlbl">Theorem — Double Dual</div>
+<p>For finite-dimensional $V$, the evaluation map $\iota:V\to V^{**}$, $\iota(v)(\alpha)=\alpha(v)$, is a canonical isomorphism (independent of any basis or metric). In infinite dimensions this fails, which is why functional analysis is harder.</p></div>
+<h3>The Metric Isomorphism $V\cong V^*$ (Index Lowering)</h3>
+<p>Given an inner product $g:V\times V\to\mathbb{R}$, define $\flat:V\to V^*$ by $v^\flat(w)=g(v,w)$, i.e. $(v^\flat)_i=g_{ij}v^j$. Its inverse $\sharp:V^*\to V$ gives $(\alpha^\sharp)^i=g^{ij}\alpha_j$. This is the physics operation of raising/lowering indices — it is <em>not canonical</em>, it depends on $g$.</p>
+</div>
+<div class="ls"><h2>4. Change of Basis</h2>
+<p>If $\tilde{e}_i=A^j{}_i e_j$ is a new basis (columns of $A$), then the dual basis transforms as $\tilde{e}^i=(A^{-1})^i{}_j e^j$. Consequently:</p>
+<div class="md">$$\tilde{v}^i = (A^{-1})^i{}_j v^j\;\text{(contravariant)},\qquad\tilde{\alpha}_i = A^j{}_i\alpha_j\;\text{(covariant)}$$</div>
+<div class="ip"><div class="iptitle">Dual Basis under Shear</div>
+<canvas id="dv" width="740" height="280"></canvas>
+<div class="cr">
+<span class="clbl">shear θ:</span>
+<input type="range" id="dang" min="0" max="60" value="25" oninput="drawDual(this.value)">
+<span class="clbl" id="dangv">25°</span>
+</div>
+<p style="font-size:11px;color:var(--text3);margin-top:7px">Blue = basis vectors $e_i$ (covariant, follow the transformation). Orange = dual basis $e^i$ (contravariant, transform by $A^{-T}$).</p>
+</div>
+</div>
+<div class="qb"><div class="qnum">Exercise 1.2.a</div>
+<p>Prove that if $\{f_i\}$ is a basis of $V$ and $f^i$ is its dual basis, then $\mathrm{id}_V = e_i\otimes e^i$ (sum over $i$) in the sense that applying the $(1,1)$-tensor $\sum_i e_i\otimes e^i$ to any $v\in V$ gives $v$. How does this relate to the trace?</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">$(\sum_i e_i\otimes e^i)(v)=\sum_i e_i(e^i(v))=\sum_i v^i e_i=v$. ✓ The trace of the identity is $\sum_i e^i(e_i)=\sum_i\delta^i_i=n=\dim V$, consistent with $\mathrm{tr}(\mathrm{id}_V)=n$.</div>
+</div>`},
+
+{id:"1.3",title:"Tensor Products",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 1 · Foundations</div>
+<h1 class="ltitle">Tensor Products</h1>
+<p class="lintro">The tensor product $V\otimes W$ is the universal solution to linearizing bilinear maps. Its exponential dimension growth is simultaneously the source of expressivity and computational cost in tensor computing.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>Construct $V\otimes W$ via the universal property</li>
+<li>Identify elementary tensors and understand why most tensors are not elementary</li>
+<li>Compute dimensions and bases of tensor product spaces</li>
+<li>Apply key isomorphisms: $(V\otimes W)^*\cong V^*\otimes W^*$, $V^*\otimes W\cong\mathrm{Hom}(V,W)$</li>
+</ul></div>
+<div class="ls"><h2>1. Universal Property</h2>
+<div class="thm"><div class="tlbl">Universal Property of Tensor Product</div>
+<p>There exists a vector space $V\otimes W$ and a bilinear map $\otimes:V\times W\to V\otimes W$ such that for every vector space $U$ and bilinear map $B:V\times W\to U$, there exists a unique linear $\tilde{B}:V\otimes W\to U$ with $B=\tilde{B}\circ\otimes$. The pair $(V\otimes W,\otimes)$ is unique up to unique isomorphism.</p></div>
+<h3>Explicit Construction</h3>
+<p>Let $F(V\times W)$ be the free vector space on the set $V\times W$, and $R$ the subspace generated by all bilinearity relations: $(v_1+v_2,w)-(v_1,w)-(v_2,w)$, $(\lambda v,w)-\lambda(v,w)$, and likewise for $W$. Then $V\otimes W = F(V\times W)/R$, with $v\otimes w$ the image of $(v,w)$.</p>
+</div>
+<div class="ls"><h2>2. Dimension and Basis</h2>
+<p>If $\{e_i\}_{i=1}^m$ is a basis of $V$ and $\{f_j\}_{j=1}^n$ is a basis of $W$, then $\{e_i\otimes f_j\}_{i,j}$ is a basis of $V\otimes W$:</p>
+<div class="md">$$\dim(V\otimes W) = \dim V\cdot\dim W$$</div>
+<p>More generally, $\dim(V_1\otimes\cdots\otimes V_k)=\prod_{l=1}^k\dim V_l$. This exponential growth in order is the central computational challenge of tensor methods. Storage for a dense order-$d$ tensor over dimension $n$ is $O(n^d)$.</p>
+<div class="ip"><div class="iptitle">Dimension Growth Explorer</div>
+<canvas id="tpv" width="740" height="190"></canvas>
+<div class="cr">
+<span class="clbl">dim(V)=</span>
+<select id="tpd" onchange="drawTP()"><option>2</option><option>3</option><option>4</option><option>8</option></select>
+<span class="clbl">order=</span>
+<select id="tpo" onchange="drawTP()"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+</div></div>
+</div>
+<div class="ls"><h2>3. Key Isomorphisms</h2>
+<table>
+<tr><th>Isomorphism</th><th>Interpretation</th></tr>
+<tr><td>$(V\otimes W)^*\cong V^*\otimes W^*$</td><td>Dual of product = product of duals</td></tr>
+<tr><td>$V^*\otimes W\cong\mathrm{Hom}(V,W)$</td><td>Linear maps as $(1,1)$-tensors</td></tr>
+<tr><td>$V^*\otimes V\cong\mathrm{End}(V)$</td><td>Endomorphisms = $(1,1)$-tensors</td></tr>
+<tr><td>$V\otimes W\cong W\otimes V$</td><td>Commutativity (up to isomorphism)</td></tr>
+<tr><td>$(V\otimes W)\otimes U\cong V\otimes(W\otimes U)$</td><td>Associativity (up to isomorphism)</td></tr>
+</table>
+<div class="ex"><div class="elbl">Example — Linear Maps as Tensors</div>
+<p>A matrix $A\in\mathbb{R}^{m\times n}$ corresponds to a $(1,1)$-tensor $A^i{}_j\,e_i\otimes e^j\in\mathbb{R}^m\otimes(\mathbb{R}^n)^*$. Matrix multiplication $AB$ corresponds to tensor contraction: $(AB)^i{}_k=A^i{}_j B^j{}_k$. In einsum notation: <code>ij,jk->ik</code>.</p>
+</div>
+</div>
+<div class="qb"><div class="qnum">Exercise 1.3.a</div>
+<p>A weight tensor in a neural network has shape $[512,512,3,3]$ (conv layer). How many parameters is this? If you could represent it as an elementary tensor (rank-1 in all 4 modes), how many parameters would it require? What compression ratio is this?</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">Dense: $512\times512\times3\times3=2{,}359{,}296$. Elementary (rank-1): $512+512+3+3=1{,}030$ parameters. Ratio: $\approx 2{,}290\times$. Of course the actual weights are not rank-1, so this is the theoretical maximum — in practice Tucker and CP decompositions achieve more modest but still significant compression.</div>
+</div>`},
+
+{id:"1.4",title:"Einstein Summation Convention",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 1 · Foundations</div>
+<h1 class="ltitle">Einstein Summation Convention</h1>
+<p class="lintro">A repeated upper-lower index means sum over all values. Introduced by Einstein in 1916, this convention collapses pages of sums into compact expressions — and maps directly to the <code>einsum</code> API in every major tensor library.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>Apply the Einstein convention: repeated upper-lower index = sum</li>
+<li>Identify free vs. dummy indices and their roles</li>
+<li>Express all standard matrix operations in index notation</li>
+<li>Connect to NumPy/PyTorch/JAX einsum syntax</li>
+</ul></div>
+<div class="ls"><h2>1. The Convention</h2>
+<div class="def"><div class="dlbl">Einstein Summation Convention</div>
+<p>Any index appearing exactly twice in a term — once up, once down — is summed over $1,\ldots,n$. The result does not depend on the name of the dummy index.</p></div>
+<div class="md">$$A^i{}_j B^j{}_k \equiv \sum_{j=1}^n A^i{}_j B^j{}_k = C^i{}_k$$</div>
+<p><strong>Rules:</strong> (1) A dummy index appears exactly twice: once up, once down. (2) A free index appears once on each side of an equation. (3) Never contract two upper or two lower indices without a metric. (4) An equation with free index $i$ holds for each value of $i$ separately.</p>
+</div>
+<div class="ls"><h2>2. Standard Operations</h2>
+<table>
+<tr><th>Operation</th><th>Index notation</th><th>einsum string</th></tr>
+<tr><td>Matrix multiply $C=AB$</td><td>$C^i{}_k=A^i{}_j B^j{}_k$</td><td><code>ij,jk->ik</code></td></tr>
+<tr><td>Trace $\mathrm{tr}(A)$</td><td>$A^i{}_i$</td><td><code>ii-></code></td></tr>
+<tr><td>Dot product $a\cdot b$</td><td>$a_i b^i$</td><td><code>i,i-></code></td></tr>
+<tr><td>Outer product $a\otimes b$</td><td>$a^i b^j$</td><td><code>i,j->ij</code></td></tr>
+<tr><td>Frobenius inner product</td><td>$A_{ij}B^{ij}$</td><td><code>ij,ij-></code></td></tr>
+<tr><td>Transpose</td><td>$A^j{}_i$</td><td><code>ij->ji</code></td></tr>
+<tr><td>Bilinear form $v^TAw$</td><td>$A_{ij}v^i w^j$</td><td><code>ij,i,j-></code></td></tr>
+<tr><td>Batch matmul</td><td>$C^b{}_{ik}=A^b{}_{ij}B^b{}_{jk}$</td><td><code>bij,bjk->bik</code></td></tr>
+<tr><td>Mode-$n$ product</td><td>$\mathcal{T}_{i_1\cdots j\cdots i_N}M_{ji_n}$</td><td><code>ijk,lj->ilk</code> (n=2)</td></tr>
+</table>
+<div class="cb"><div class="clng">Python — einsum examples</div>
+<pre><span class="kw">import</span> torch
+
+A = torch.<span class="fn">randn</span>(<span class="num">3</span>,<span class="num">4</span>); B = torch.<span class="fn">randn</span>(<span class="num">4</span>,<span class="num">5</span>)
+C = torch.<span class="fn">einsum</span>(<span class="st">'ij,jk->ik'</span>, A, B)       <span class="cm"># matmul</span>
+
+T = torch.<span class="fn">randn</span>(<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>); M = torch.<span class="fn">randn</span>(<span class="num">6</span>,<span class="num">4</span>)
+R = torch.<span class="fn">einsum</span>(<span class="st">'ijk,lj->ilk'</span>, T, M)     <span class="cm"># mode-2 product</span>
+
+T3 = torch.<span class="fn">randn</span>(<span class="num">4</span>,<span class="num">4</span>,<span class="num">4</span>)
+s  = torch.<span class="fn">einsum</span>(<span class="st">'iii->'</span>, T3)             <span class="cm"># super-trace</span>
+
+<span class="cm"># Optimal ordering matters enormously for performance</span>
+<span class="kw">import</span> opt_einsum <span class="kw">as</span> oe
+path, info = oe.<span class="fn">contract_path</span>(<span class="st">'ij,jk,kl,li->'</span>,A,B,C,R,optimize=<span class="st">'optimal'</span>)
+print(info.opt_cost)  <span class="cm"># see Lesson 5.3</span></pre></div>
+</div>
+<div class="ls"><h2>3. Index Gymnastics (with Metric)</h2>
+<p>With a metric $g_{ij}$ and its inverse $g^{ij}$ (so $g^{ik}g_{kj}=\delta^i_j$):</p>
+<div class="md">$$v_i=g_{ij}v^j\;(\text{lower}),\qquad v^i=g^{ij}v_j\;(\text{raise})$$</div>
+<p>In Euclidean space with orthonormal frames, $g_{ij}=\delta_{ij}$ and all positions are equivalent, which is why introductory texts use only subscripts. In general relativity or non-orthogonal frames, tracking upper vs. lower is essential.</p>
+<div class="ip"><div class="iptitle">einsum Operation Visualizer</div>
+<canvas id="ev" width="740" height="210"></canvas>
+<div class="cr">
+<select id="eop" onchange="drawEinsum(this.value)">
+<option value="mm">Matrix Multiply ij,jk→ik</option>
+<option value="op">Outer Product i,j→ij</option>
+<option value="tr">Trace ii→</option>
+<option value="hm">Hadamard ij,ij→ij</option>
+<option value="bm">Batch MatMul bij,bjk→bik</option>
+</select>
+</div></div>
+</div>
+<div class="qb"><div class="qnum">Exercise 1.4.a</div>
+<p>Express (a) $\mathbf{u}\cdot(A\mathbf{v})$, (b) $\mathrm{tr}(AB)$, (c) $\|A\|_F^2$ in Einstein notation. Identify all free and dummy indices in each case.</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">(a) $u_i A^i{}_j v^j$. Free: none (scalar). Dummy: $i,j$.<br>(b) $(AB)^i{}_i = A^i{}_j B^j{}_i$. Free: none. Dummy: $i,j$.<br>(c) $A_{ij}A^{ij}=A_{ij}A_{kl}g^{ik}g^{jl}$; in orthonormal frame simply $A_{ij}A_{ij}$. Dummy: $i,j$.</div>
+</div>`},
+
+{id:"1.5",title:"Metric Tensor & Covariant Derivative",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 1 · Foundations</div>
+<h1 class="ltitle">Metric Tensor &amp; Covariant Derivative</h1>
+<p class="lintro">The metric tensor encodes inner products; the covariant derivative encodes how tensors change along curves on a manifold. Together they give the Riemannian geometry underlying general relativity, robotics, and information geometry.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>Define the Riemannian metric and compute index raising/lowering</li>
+<li>Derive Christoffel symbols from the metric</li>
+<li>Compute covariant derivatives of vector and tensor fields</li>
+<li>Apply information geometry (Fisher metric, natural gradient) to optimization</li>
+</ul></div>
+<div class="ls"><h2>1. Riemannian Metric</h2>
+<div class="def"><div class="dlbl">Definition — Riemannian Metric</div>
+<p>A Riemannian metric on a manifold $M$ is a smooth field of inner products $g_p:T_pM\times T_pM\to\mathbb{R}$ at each point, with components $g_{ij}(p)$ satisfying symmetry ($g_{ij}=g_{ji}$) and positive-definiteness ($g_{ij}v^iv^j>0$ for $v\neq 0$).</p></div>
+<p>The inverse metric $g^{ij}$ satisfies $g^{ik}g_{kj}=\delta^i_j$. Line element: $ds^2=g_{ij}dx^idx^j$. In Euclidean space with Cartesian coordinates: $g_{ij}=\delta_{ij}$.</p>
+</div>
+<div class="ls"><h2>2. Levi-Civita Connection</h2>
+<p>The Levi-Civita connection is the unique connection on $TM$ that is (1) <em>metric-compatible</em>: $\nabla_k g_{ij}=0$, and (2) <em>torsion-free</em>: $\Gamma^k_{ij}=\Gamma^k_{ji}$.</p>
+<div class="thm"><div class="tlbl">Christoffel Symbols (First Kind Formula)</div>
+<p>$$\Gamma^k_{ij}=\frac{1}{2}g^{kl}\!\left(\partial_i g_{jl}+\partial_j g_{il}-\partial_l g_{ij}\right)$$</p></div>
+<p>In Cartesian coordinates on flat space all $\Gamma^k_{ij}=0$. In polar, spherical, or on curved manifolds they are non-trivial.</p>
+</div>
+<div class="ls"><h2>3. Covariant Derivative</h2>
+<p>The covariant derivative $\nabla$ generalises $\partial$ to tensor fields while respecting the transformation law:</p>
+<div class="md">$$\nabla_j V^i = \partial_j V^i + \Gamma^i_{jk}V^k,\qquad\nabla_j\omega_i=\partial_j\omega_i-\Gamma^k_{ji}\omega_k$$</div>
+<div class="md">$$\nabla_k T^i{}_j = \partial_k T^i{}_j + \Gamma^i_{kl}T^l{}_j - \Gamma^l_{kj}T^i{}_l$$</div>
+<p><em>Mnemonic:</em> each upper index gets $+\Gamma$, each lower index gets $-\Gamma$.</p>
+<div class="ex"><div class="elbl">Application — Fisher Information Metric &amp; Natural Gradient</div>
+<p>For a parametric model $p(x;\theta)$, the Fisher information matrix $F_{ij}(\theta)=\mathbb{E}[\partial_i\log p\;\partial_j\log p]$ defines a Riemannian metric on parameter space. The natural gradient (Amari 1998) is $\tilde{\nabla}_\theta L = F^{-1}(\theta)\nabla_\theta L$ — the covariant gradient — correcting for the curvature of the statistical manifold. This is equivalent to Newton's method in information geometry and gives faster convergence for models like softmax classifiers. The Fisher metric is a type $(0,2)$ tensor field on $\Theta$.</p>
+</div>
+</div>
+<div class="qb"><div class="qnum">Exercise 1.5.a</div>
+<p>On the 2-sphere $S^2$ with coordinates $(\theta,\phi)$ and metric $g_{\theta\theta}=1$, $g_{\phi\phi}=\sin^2\theta$, all others zero: (a) compute all non-zero Christoffel symbols, (b) write $\nabla_\theta V^\phi$ for a tangent vector field $V$.</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">(a) Non-zero: $\Gamma^\theta_{\phi\phi}=-\sin\theta\cos\theta$, $\Gamma^\phi_{\theta\phi}=\Gamma^\phi_{\phi\theta}=\cot\theta$.<br>(b) $\nabla_\theta V^\phi=\partial_\theta V^\phi+\Gamma^\phi_{\theta\phi}V^\phi=\partial_\theta V^\phi+(\cot\theta)V^\phi$ (since $\Gamma^\phi_{\theta\theta}=0$).</div>
+</div>`}
+]},
+
+{id:2,title:"Tensor Algebra & Decompositions",color:"#818CF8",lessons:[
+{id:"2.1",title:"Tensor Operations",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 2 · Algebra</div>
+<h1 class="ltitle">Tensor Operations</h1>
+<p class="lintro">Outer products, mode products, contractions, unfoldings — these are the elementary operations of numerical tensor computing. Each has a geometric meaning, a computational cost, and an einsum string.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>Define outer product, Hadamard product, and Kronecker product precisely</li>
+<li>Compute mode-$n$ products and relate them to Tucker decomposition</li>
+<li>Unfold (matricize) a tensor along any mode</li>
+<li>Derive the mixed-product property of Kronecker products</li>
+</ul></div>
+<div class="ls"><h2>1. Products</h2>
+<h3>Outer (Tensor) Product</h3>
+<div class="md">$$(\mathbf{a}\circ\mathbf{b})_{i_1 i_2}=a_{i_1}b_{i_2},\quad\text{generalizes to }\mathbf{a}^{(1)}\circ\cdots\circ\mathbf{a}^{(N)}\text{ with entries }\prod_k a^{(k)}_{i_k}$$</div>
+<h3>Mode-$n$ Product</h3>
+<p>For $\mathcal{T}\in\mathbb{R}^{I_1\times\cdots\times I_N}$ and $M\in\mathbb{R}^{J\times I_n}$:</p>
+<div class="md">$$(\mathcal{T}\times_n M)_{i_1\cdots i_{n-1}\;j\;i_{n+1}\cdots i_N}=\sum_{i_n=1}^{I_n}\mathcal{T}_{i_1\cdots i_N}M_{j\,i_n}$$</div>
+<p>The $n$-th mode dimension changes from $I_n$ to $J$; all other modes unchanged. Cost: $O(J\prod_k I_k)$. Key identity: $(\mathcal{T}\times_n M)_{(n)}=M\cdot T_{(n)}$ (unfolding).</p>
+<h3>Kronecker Product</h3>
+<div class="md">$$A\otimes B=\begin{pmatrix}a_{11}B&\cdots&a_{1n}B\\\vdots&&\vdots\\a_{m1}B&\cdots&a_{mn}B\end{pmatrix}\in\mathbb{R}^{mp\times nq}$$</div>
+<p>Mixed-product property: $(A\otimes B)(C\otimes D)=AC\otimes BD$. Eigenvectors: if $Ax=\lambda x$ and $Bv=\mu v$ then $(A\otimes B)(x\otimes v)=\lambda\mu(x\otimes v)$. Used to block-diagonalize systems with tensor product structure.</p>
+</div>
+<div class="ls"><h2>2. Tensor Unfolding (Matricization)</h2>
+<p>The mode-$n$ unfolding $T_{(n)}\in\mathbb{R}^{I_n\times(I_1\cdots\hat{I}_n\cdots I_N)}$ maps index $i_n$ to rows and all remaining indices (in a fixed canonical order) to columns. This is the bridge between tensor and matrix algorithms.</p>
+<div class="ex"><div class="elbl">Example — 3-Tensor Unfolding</div>
+<p>$\mathcal{T}\in\mathbb{R}^{3\times4\times5}$: mode-1 unfolding $T_{(1)}\in\mathbb{R}^{3\times20}$, mode-2 $T_{(2)}\in\mathbb{R}^{4\times15}$, mode-3 $T_{(3)}\in\mathbb{R}^{5\times12}$. HOSVD (Lesson 2.3) applies SVD to each $T_{(n)}$ separately.</p>
+</div>
+<div class="ip"><div class="iptitle">Tensor Operation Visualizer</div>
+<canvas id="opv" width="740" height="230"></canvas>
+<div class="cr">
+<select id="opsel" onchange="drawOp(this.value)">
+<option value="outer">Outer Product: a∘b</option>
+<option value="mm">Mode-2 Product: T×₂M</option>
+<option value="kron">Kronecker: A⊗B</option>
+</select>
+</div></div>
+</div>`},
+
+{id:"2.2",title:"Symmetric & Antisymmetric Tensors",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 2 · Algebra</div>
+<h1 class="ltitle">Symmetric &amp; Antisymmetric Tensors</h1>
+<p class="lintro">Symmetry and antisymmetry under index permutation dramatically reduce the dimension of tensor spaces and give rise to the symmetric algebra (polynomials) and exterior algebra (differential forms, determinants).</p>
+</div>
+<div class="ls"><h2>1. Symmetrization and Antisymmetrization</h2>
+<div class="md">$$T_{(i_1\cdots i_p)}=\frac{1}{p!}\sum_{\sigma\in S_p}T_{i_{\sigma(1)}\cdots i_{\sigma(p)}},\qquad T_{[i_1\cdots i_p]}=\frac{1}{p!}\sum_{\sigma\in S_p}\mathrm{sgn}(\sigma)\,T_{i_{\sigma(1)}\cdots i_{\sigma(p)}}$$</div>
+<table>
+<tr><th>Space</th><th>Symmetry</th><th>Dimension</th><th>Example</th></tr>
+<tr><td>$S^p(V^*)$</td><td>Fully symmetric</td><td>$\binom{n+p-1}{p}$</td><td>Symmetric matrices: $\binom{n+1}{2}$</td></tr>
+<tr><td>$\Lambda^p(V^*)$</td><td>Fully antisymmetric</td><td>$\binom{n}{p}$</td><td>3D cross product: $\binom{3}{2}=3$ components</td></tr>
+</table>
+<p>$\Lambda^p(V^*)=0$ for $p>n$, so no non-zero $p$-form exists on an $n$-manifold when $p>n$.</p>
+</div>
+<div class="ls"><h2>2. Exterior Algebra</h2>
+<p>The wedge product $\alpha\wedge\beta=\frac{(p+q)!}{p!\,q!}\alpha\otimes_{[\cdot]}\beta$ for $\alpha\in\Lambda^p$, $\beta\in\Lambda^q$ satisfies $\alpha\wedge\beta=(-1)^{pq}\beta\wedge\alpha$. The exterior algebra $\Lambda(V^*)=\bigoplus_{p=0}^n\Lambda^p(V^*)$ has total dimension $2^n$.</p>
+<div class="thm"><div class="tlbl">Determinant via Exterior Algebra</div>
+<p>For $A\in\mathrm{End}(V)$: $A^*(e^1\wedge\cdots\wedge e^n)=\det(A)\,(e^1\wedge\cdots\wedge e^n)$. The determinant is precisely the action of $A$ on the top exterior power $\Lambda^n(V^*)$ (a 1-dimensional space).</p></div>
+<div class="ex"><div class="elbl">Application — Differential Forms in Robotics</div>
+<p>Configuration spaces of robots are manifolds; forces are 1-forms, work is the natural pairing $\langle F,\delta q\rangle$. The Jacobian $J$ maps joint velocities $\dot{q}$ to end-effector velocities: $\dot{x}=J\dot{q}$. Its transpose $J^T$ maps Cartesian forces to joint torques: $\tau=J^T f$ — this is the covector transformation law in disguise.</p>
+</div>
+</div>
+<div class="qb"><div class="qnum">Exercise 2.2.a</div>
+<p>Show that for a $2\times2$ matrix $A$, the identity $\det(A)=\frac{1}{2}\varepsilon^{ij}\varepsilon_{kl}A^k{}_iA^l{}_j$ holds, where $\varepsilon^{ij}$ is the Levi-Civita symbol ($\varepsilon^{12}=-\varepsilon^{21}=1$, else 0).</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">Expand: $\frac{1}{2}\varepsilon^{ij}\varepsilon_{kl}A^k{}_iA^l{}_j=\frac{1}{2}(\varepsilon^{12}\varepsilon_{kl}A^k{}_1A^l{}_2+\varepsilon^{21}\varepsilon_{kl}A^k{}_2A^l{}_1)=\frac{1}{2}(\varepsilon_{12}A^1{}_1A^2{}_2+\varepsilon_{21}A^2{}_1A^1{}_2)-\ldots=\frac{1}{2}(A^1{}_1A^2{}_2-A^2{}_1A^1{}_2+A^1{}_1A^2{}_2-A^2{}_1A^1{}_2)=A^1{}_1A^2{}_2-A^2{}_1A^1{}_2=\det A$. ✓</div>
+</div>`},
+
+{id:"2.3",title:"Tensor Decompositions",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 2 · Algebra</div>
+<h1 class="ltitle">Tensor Decompositions</h1>
+<p class="lintro">CP, Tucker, and Tensor Train decompose a high-order tensor into structured low-parameter families — generalising matrix SVD. Each makes different trade-offs between expressivity, compression, and computational tractability.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>Define CP/PARAFAC and understand ALS as its fitting algorithm</li>
+<li>Formulate Tucker decomposition and derive HOSVD</li>
+<li>Construct Tensor Train/MPS representations with their linear storage</li>
+<li>Compare storage costs and choose the appropriate format</li>
+</ul></div>
+<div class="ls"><h2>1. CP (CANDECOMP / PARAFAC)</h2>
+<div class="def"><div class="dlbl">CP Decomposition</div>
+<p>$\mathcal{T}\approx\sum_{r=1}^R\lambda_r\,\mathbf{a}^{(1)}_r\circ\mathbf{a}^{(2)}_r\circ\cdots\circ\mathbf{a}^{(N)}_r$ where $\lambda_r\in\mathbb{R}$, $\mathbf{a}^{(n)}_r\in\mathbb{R}^{I_n}$ unit. The minimal exact $R$ is the CP rank. Storage: $R(\sum I_n+1)$.</p></div>
+<p><strong>ALS algorithm:</strong> Fix all factor matrices except $A^{(n)}$; update $A^{(n)}=(T_{(n)}Z^\dagger)$ where $Z=A^{(N)}\odot\cdots\odot A^{(n+1)}\odot A^{(n-1)}\odot\cdots\odot A^{(1)}$ is the Khatri-Rao product. Iterate. Does <em>not</em> guarantee global optimum; CP rank is NP-hard to compute.</p>
+<p><strong>Note:</strong> for $N=2$, CP is exactly the truncated SVD.</p>
+</div>
+<div class="ls"><h2>2. Tucker Decomposition</h2>
+<div class="def"><div class="dlbl">Tucker Decomposition</div>
+<p>$\mathcal{T}\approx\mathcal{G}\times_1 U^{(1)}\times_2 U^{(2)}\cdots\times_N U^{(N)}$ where $\mathcal{G}\in\mathbb{R}^{R_1\times\cdots\times R_N}$ is the core tensor and $U^{(n)}\in\mathbb{R}^{I_n\times R_n}$ are factor matrices (often orthogonal). Storage: $\prod R_n+\sum I_nR_n$.</p></div>
+<p><strong>HOSVD</strong> (de Lathauwer 2000): Take $U^{(n)}$ = leading $R_n$ left singular vectors of $T_{(n)}$, then $\mathcal{G}=\mathcal{T}\times_1(U^{(1)})^T\cdots\times_N(U^{(N)})^T$. Fast, not globally optimal but quasi-optimal (within $\sqrt{N}$ of best).</p>
+</div>
+<div class="ls"><h2>3. Tensor Train / Matrix Product State</h2>
+<div class="def"><div class="dlbl">Tensor Train (TT) Decomposition</div>
+<p>$\mathcal{T}_{i_1\cdots i_d}=G^{(1)}[i_1]\,G^{(2)}[i_2]\cdots G^{(d)}[i_d]$ where $G^{(k)}[i_k]\in\mathbb{R}^{r_{k-1}\times r_k}$, $r_0=r_d=1$. Storage: $O(dIr^2)$ vs $O(I^d)$ — linear in dimension $d$!</p></div>
+<p><strong>TT-SVD:</strong> sequential SVD on reshapings. Exact for any tensor; approximate by truncating singular values. Used in quantum many-body physics (MPS), LLM weight compression (TT-layers), high-dimensional PDE solvers (quantized TT).</p>
+<table>
+<tr><th>Format</th><th>Storage</th><th>Pros</th><th>Cons</th></tr>
+<tr><td>Dense</td><td>$\prod I_n$</td><td>Exact, fast random access</td><td>Exponential in order</td></tr>
+<tr><td>CP</td><td>$R\sum I_n$</td><td>Minimal parameters</td><td>Rank NP-hard; ALS unstable</td></tr>
+<tr><td>Tucker</td><td>$\prod R_n+\sum I_nR_n$</td><td>HOSVD easy; flexible</td><td>Core exponential in $N$</td></tr>
+<tr><td>TT/MPS</td><td>$dIr^2$</td><td>Linear in $d$; TT-SVD exact</td><td>High rank for entangled tensors</td></tr>
+</table>
+<div class="ip"><div class="iptitle">CP Rank Explorer</div>
+<canvas id="cpv" width="740" height="190"></canvas>
+<div class="cr">
+<span class="clbl">CP Rank R =</span>
+<input type="range" id="cpr" min="1" max="8" value="3" oninput="drawCP(this.value)">
+<span class="clbl" id="cprv">3</span>
+</div></div>
+</div>`},
+
+{id:"2.4",title:"Tensor Norms & Inner Products",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 2 · Algebra</div>
+<h1 class="ltitle">Tensor Norms &amp; Inner Products</h1>
+<p class="lintro">Norms quantify approximation error and guide optimisation. Unlike matrices, tensor norms present subtle hardness — computing the spectral or nuclear norm is NP-hard in general, yet practically useful relaxations exist.</p>
+</div>
+<div class="ls"><h2>1. Frobenius Norm</h2>
+<div class="md">$$\langle\mathcal{S},\mathcal{T}\rangle=\sum_{i_1,\ldots,i_N}\mathcal{S}_{i_1\cdots i_N}\mathcal{T}_{i_1\cdots i_N},\qquad\|\mathcal{T}\|_F=\sqrt{\langle\mathcal{T},\mathcal{T}\rangle}=\|T_{(n)}\|_F$$</div>
+<p>This is the $\ell^2$ norm of vectorized entries. It equals $\|T_{(n)}\|_F$ for any unfolding $n$. Invariant under orthogonal factor matrix transformations. Gives the error metric for Tucker/CP approximation.</p>
+<h3>HOSVD Pythagorean Property</h3>
+<p>If $\hat{\mathcal{T}}$ is the best Tucker-$(R_1,\ldots,R_N)$ approximation with orthogonal projectors $P_n$:</p>
+<div class="md">$$\|\mathcal{T}-\hat{\mathcal{T}}\|_F^2=\|\mathcal{T}\|_F^2-\|\hat{\mathcal{T}}\|_F^2=\sum_n\sum_{k>R_n}\sigma_{k,n}^2$$</div>
+<p>where $\sigma_{k,n}$ are the singular values of the mode-$n$ unfolding.</p>
+</div>
+<div class="ls"><h2>2. Spectral and Nuclear Norms</h2>
+<div class="md">$$\|\mathcal{T}\|_\sigma=\max_{\|x^{(n)}\|=1}\mathcal{T}_{i_1\cdots i_N}x^{(1)}_{i_1}\cdots x^{(N)}_{i_N}$$</div>
+<p>Computing this is NP-hard in general (Hillar &amp; Lim 2013, "Most Tensor Problems Are NP-Hard"). The nuclear norm $\|\mathcal{T}\|_*$ (dual of spectral norm) is also NP-hard. For matrices: spectral norm = largest singular value, nuclear norm = sum of singular values.</p>
+<h3>Convex Relaxation for Tensor Completion</h3>
+<p>Replace NP-hard nuclear norm by the <em>sum of nuclear norms</em> of unfoldings: $\sum_n\|T_{(n)}\|_*$. This is the convex surrogate used in tensor completion (e.g. recovering a Netflix-style 3D rating tensor from sparse observations via nuclear norm minimization on each mode).</p>
+</div>
+<div class="qb"><div class="qnum">Exercise 2.4.a</div>
+<p>Let $\mathcal{I}_{ijk}=\mathbf{1}[i=j=k]$ be the $3\times3\times3$ super-diagonal tensor. Compute $\|\mathcal{I}\|_F$, show $\|\mathcal{I}\|_\sigma=1$, and determine its CP rank.</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">$\|\mathcal{I}\|_F=\sqrt{3}$ (3 entries each equal 1). Spectral: $\mathcal{I}(x,x,x)=\sum_i x_i^3\leq(\max|x_i|)\sum_i x_i^2\leq\|x\|^2\|x\|_\infty\leq 1$ for $\|x\|=1$, with equality at $x=e_k$, so $\|\mathcal{I}\|_\sigma=1$. CP rank: $\mathcal{I}=e_1\circ e_1\circ e_1+e_2\circ e_2\circ e_2+e_3\circ e_3\circ e_3$ gives rank $\leq3$. Lower bound: mode-1 unfolding has rank $3$, and CP rank $\geq$ matrix rank of any unfolding. So CP rank $=3$. ∎</div>
+</div>`}
+]},
+
+{id:3,title:"Kernel Methods",color:"#F472B6",lessons:[
+{id:"3.1",title:"Feature Maps & The Kernel Trick",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 3 · Kernels</div>
+<h1 class="ltitle">Feature Maps &amp; The Kernel Trick</h1>
+<p class="lintro">The kernel trick converts a linear method in a potentially infinite-dimensional Hilbert space into an algorithm using only pairwise similarity evaluations. The Representer Theorem is the key: optimal solutions always lie in the data span.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>State and prove the Representer Theorem</li>
+<li>Derive the kernelised dual from an infinite-dimensional primal</li>
+<li>Compute the explicit feature map for polynomial kernels</li>
+<li>Formulate kernel ridge regression and kernel SVM in dual form</li>
+</ul></div>
+<div class="ls"><h2>1. Primal Formulation</h2>
+<p>Regularised risk minimisation in feature space: find $\mathbf{w}\in\mathcal{H}$ minimising:</p>
+<div class="md">$$\min_{\mathbf{w}\in\mathcal{H}}\frac{1}{n}\sum_{i=1}^n\ell\!\left(\langle\mathbf{w},\phi(x_i)\rangle_\mathcal{H},y_i\right)+\lambda\|\mathbf{w}\|_\mathcal{H}^2$$</div>
+<p>When $\mathcal{H}$ is infinite-dimensional (e.g. Gaussian RKHS), this is intractable in primal form.</p>
+</div>
+<div class="ls"><h2>2. Representer Theorem</h2>
+<div class="thm"><div class="tlbl">Representer Theorem (Schölkopf, Kimeldorf–Wahba)</div>
+<p>For any loss $\ell$ and strictly increasing regulariser $\Omega(\|\mathbf{w}\|)$, every minimiser satisfies $\mathbf{w}^*=\sum_{i=1}^n\alpha_i\phi(x_i)$.</p></div>
+<p>Substituting: prediction $f(x)=\sum_i\alpha_i\langle\phi(x_i),\phi(x)\rangle_\mathcal{H}=\sum_i\alpha_i k(x_i,x)$. We only ever need $k(x_i,x_j)=\langle\phi(x_i),\phi(x_j)\rangle$ — never $\phi$ itself.</p>
+<p><strong>Kernel Ridge Regression:</strong> minimise $\|K\alpha-y\|^2+\lambda\alpha^TK\alpha$ over $\alpha\in\mathbb{R}^n$. Solution: $\alpha=(K+\lambda I)^{-1}y$, prediction $f(x)=k(x,X)(K+\lambda I)^{-1}y$. Cost $O(n^3)$ for full dense kernel matrix.</p>
+</div>
+<div class="ls"><h2>3. Polynomial Kernel — Explicit Feature Map</h2>
+<p>$k(x,x')=(x\cdot x'+c)^d$ with $x\in\mathbb{R}^p$. By multinomial expansion:</p>
+<div class="md">$$(x\cdot x'+c)^d=\sum_{|\alpha|\leq d}\binom{d}{\alpha_0,\alpha_1,\ldots}c^{\alpha_0}\prod_j(x_jx'_j)^{\alpha_j}=\langle\phi(x),\phi(x')\rangle$$</div>
+<p>Feature map: $\phi(x)_\alpha=\sqrt{\binom{d}{\alpha}}c^{\alpha_0/2}\prod_j x_j^{\alpha_j}$. Dimension: $\binom{p+d}{d}$ — grows polynomially in $p,d$. Computing $k(x,x')$ costs $O(p)$; computing $\phi(x)$ costs $O(p^d)$. The kernel trick gives an exponential speedup in feature dimension.</p>
+<div class="ip"><div class="iptitle">Kernel Values $k(0,x)$ vs Distance</div>
+<canvas id="kv" width="740" height="250"></canvas>
+<div class="cr">
+<span class="clbl">Kernel:</span>
+<select id="kt" onchange="drawKernel(this.value)">
+<option value="lin">Linear</option><option value="p2">Poly d=2</option>
+<option value="p3">Poly d=3</option><option value="rbf" selected>RBF</option>
+<option value="lap">Laplacian</option><option value="rq">Rational Quad</option>
+</select>
+<span class="clbl">σ/ℓ:</span>
+<input type="range" id="ks" min="2" max="25" value="10" oninput="drawKernel(document.getElementById('kt').value)">
+<span class="clbl" id="ksv">1.0</span>
+</div></div>
+</div>`},
+
+{id:"3.2",title:"Reproducing Kernel Hilbert Spaces",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 3 · Kernels</div>
+<h1 class="ltitle">Reproducing Kernel Hilbert Spaces</h1>
+<p class="lintro">An RKHS is a Hilbert space of functions where evaluation is a continuous linear functional. By Riesz representation, every evaluation is an inner product with a kernel function — which uniquely determines and is uniquely determined by the space.</p>
+</div>
+<div class="obj"><div class="objlbl">Learning Objectives</div><ul>
+<li>State the reproducing property and derive its consequences</li>
+<li>Prove the Moore-Aronszajn theorem: PSD kernels $\leftrightarrow$ RKHSs</li>
+<li>Characterize function-space regularity from the kernel</li>
+<li>Compute the RKHS norm in concrete examples</li>
+</ul></div>
+<div class="ls"><h2>1. Definition</h2>
+<div class="def"><div class="dlbl">Reproducing Kernel Hilbert Space</div>
+<p>A Hilbert space $\mathcal{H}$ of functions $f:\mathcal{X}\to\mathbb{R}$ is an RKHS if the evaluation functional $\delta_x:f\mapsto f(x)$ is bounded for every $x\in\mathcal{X}$. By Riesz, $\exists\,k_x\in\mathcal{H}$ with $f(x)=\langle f,k_x\rangle_\mathcal{H}$ for all $f$. The reproducing kernel is $k(x,x')=\langle k_x,k_{x'}\rangle_\mathcal{H}$.</p></div>
+<p>The reproducing property: $\langle f,k(x,\cdot)\rangle_\mathcal{H}=f(x)$. Applying this to $f=k(x',\cdot)$: $\langle k(x',\cdot),k(x,\cdot)\rangle_\mathcal{H}=k(x,x')$. The kernel "is" its own feature map: $\phi(x)=k(x,\cdot)\in\mathcal{H}$.</p>
+</div>
+<div class="ls"><h2>2. Moore-Aronszajn Theorem</h2>
+<div class="thm"><div class="tlbl">Moore-Aronszajn (1950)</div>
+<p>There is a bijection between PSD kernels $k:\mathcal{X}\times\mathcal{X}\to\mathbb{R}$ and RKHSs $\mathcal{H}_k$. Given PSD $k$, the RKHS is the completion of $\{\sum_i\alpha_i k(x_i,\cdot)\}$ under $\langle\sum_i\alpha_ik(x_i,\cdot),\sum_j\beta_jk(x_j,\cdot)\rangle=\sum_{ij}\alpha_i\beta_j k(x_i,x_j)$.</p></div>
+<p>A kernel $k$ is PSD iff for all $n,x_i,\alpha_i$: $\sum_{i,j}\alpha_i\alpha_jk(x_i,x_j)\geq0$, i.e. the Gram matrix $K_{ij}=k(x_i,x_j)$ is positive semi-definite.</p>
+</div>
+<div class="ls"><h2>3. RKHS Norm and Regularity</h2>
+<p>The RKHS norm $\|f\|_{\mathcal{H}_k}$ encodes function regularity relative to $k$. For kernels in the Matérn family the RKHS is a Sobolev space:</p>
+<div class="md">$$\mathcal{H}_{\text{Mat\'ern-}\nu}\cong W^{\nu+d/2,2}(\mathbb{R}^d)\quad(\text{functions with }\nu+d/2\text{ sq-int weak derivatives})$$</div>
+<p>Choosing $\nu\to\infty$ recovers the Gaussian kernel (RKHS = $C^\infty$ functions); $\nu=1/2$ gives the Laplacian kernel (RKHS = Sobolev $W^{1/2+d/2,2}$, non-differentiable sample paths). The kernel encodes exactly how smooth you expect the unknown function to be.</p>
+</div>
+<div class="qb"><div class="qnum">Exercise 3.2.a</div>
+<p>Show that for the linear kernel $k(x,x')=x^Tx'$ on $\mathbb{R}^d$, the RKHS is $\mathbb{R}^d$ with feature map $\phi(x)=x$ and inner product $\langle f,g\rangle_\mathcal{H}=f^Tg$ (where functions $f$ are identified with vectors via $f(x)=f^Tx$).</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">Functions of the form $f(x)=w^Tx$ for $w\in\mathbb{R}^d$ form a Hilbert space under $\langle w,v\rangle=w^Tv$. Evaluation: $\delta_x(f)=f(x)=w^Tx=\langle w,x\rangle$. By Riesz, the representer of $\delta_x$ is $k_x=x\in\mathbb{R}^d$, so $k(x,x')=\langle x,x'\rangle=x^Tx'$. ✓ This is bounded iff $|f(x)|=|w^Tx|\leq\|w\|\|x\|<\infty$. ✓</div>
+</div>`},
+
+{id:"3.3",title:"Mercer's Theorem",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 3 · Kernels</div>
+<h1 class="ltitle">Mercer's Theorem</h1>
+<p class="lintro">Mercer's theorem provides the spectral decomposition of a PSD kernel — giving an explicit (possibly infinite-dimensional) feature map and connecting kernel methods to functional analysis and operator theory.</p>
+</div>
+<div class="ls"><h2>1. The Integral Operator</h2>
+<p>For compact $(\mathcal{X},\mu)$, define the integral operator $T_k:L^2(\mathcal{X},\mu)\to L^2(\mathcal{X},\mu)$:</p>
+<div class="md">$$(T_kf)(x)=\int_\mathcal{X}k(x,x')f(x')\,d\mu(x')$$</div>
+<p>If $k$ is continuous and PSD, $T_k$ is compact, self-adjoint, and positive semi-definite as an operator on $L^2$. By the spectral theorem for compact self-adjoint operators, it has a countable non-negative discrete spectrum.</p>
+<div class="thm"><div class="tlbl">Mercer's Theorem</div>
+<p>Let $k:\mathcal{X}\times\mathcal{X}\to\mathbb{R}$ be continuous PSD on compact $\mathcal{X}$. Then $T_k$ has non-negative eigenvalues $\{\lambda_i\}$ with $\sum_i\lambda_i<\infty$ and $L^2$-orthonormal eigenfunctions $\{\phi_i\}$ such that:</p></div>
+<div class="md">$$k(x,x')=\sum_{i=1}^\infty\lambda_i\phi_i(x)\phi_i(x')$$</div>
+<p>convergence absolute and uniform on $\mathcal{X}\times\mathcal{X}$.</p>
+</div>
+<div class="ls"><h2>2. The Mercer Feature Map</h2>
+<div class="md">$$\phi:\mathcal{X}\to\ell^2,\qquad\phi(x)=\bigl(\sqrt{\lambda_1}\phi_1(x),\sqrt{\lambda_2}\phi_2(x),\ldots\bigr)$$</div>
+<p>Then $k(x,x')=\langle\phi(x),\phi(x')\rangle_{\ell^2}$. For the Gaussian kernel all $\lambda_i>0$ and infinitely many are non-zero — confirming the infinite-dimensional feature space. The Mercer expansion is the analytic basis for random Fourier features (Lesson 3.4).</p>
+<h3>Nyström Approximation</h3>
+<p>Choose $m$ inducing points $\{u_1,\ldots,u_m\}\subset\mathcal{X}$. Approximate $k(x,x')\approx\sum_{i=1}^m\hat\lambda_i\hat\phi_i(x)\hat\phi_i(x')$ using the empirical eigendecomposition of the $m\times m$ kernel matrix $K_{mm}$. Approximate feature map: $\hat\phi(x)=K_{mm}^{-1/2}[k(u_1,x),\ldots,k(u_m,x)]^T$. Storage $O(nm)$; computation $O(nm^2)$. Standard for large-scale kernel regression and Gaussian processes.</p>
+</div>
+<div class="qb"><div class="qnum">Exercise 3.3.a</div>
+<p>For the kernel $k(x,x')=\min(x,x')$ on $[0,1]$ with Lebesgue measure, show that $T_k$ is compact and find its eigenfunctions (hint: they are related to Fourier sine series).</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">$(T_kf)(x)=\int_0^1\min(x,x')f(x')dx'=\int_0^x(x-x')f(x')dx'+\int_x^1xf(x')dx'+\ldots$. Differentiating twice: $(T_kf)''(x)=-f(x)$ with boundary conditions $(T_kf)(0)=0$, $(T_kf)'(1)=0$. So eigenfunctions satisfy $-\phi_n''=\lambda_n^{-1}\phi_n$ with $\phi_n(0)=0,\phi_n'(1)=0$, giving $\phi_n(x)=\sqrt{2}\sin\!\left(\frac{(2n-1)\pi x}{2}\right)$, $\lambda_n=\left(\frac{2}{(2n-1)\pi}\right)^2$. This is the Brownian motion covariance kernel, and the eigenfunctions are the Fourier sine basis.</div>
+</div>`},
+
+{id:"3.4",title:"Common Kernels & Composition",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 3 · Kernels</div>
+<h1 class="ltitle">Common Kernels &amp; Composition</h1>
+<p class="lintro">Each kernel encodes a different smoothness prior. The algebra of PSD kernels — closed under sum, product, composition — lets you build structured kernels for structured data by composing simpler pieces.</p>
+</div>
+<div class="ls"><h2>1. Kernel Catalogue</h2>
+<table>
+<tr><th>Kernel</th><th>Formula ($r=\|x-x'\|$)</th><th>RKHS</th></tr>
+<tr><td>Linear</td><td>$x^Tx'$</td><td>$\mathbb{R}^d$ (primal=dual)</td></tr>
+<tr><td>Polynomial</td><td>$(x^Tx'+c)^d$</td><td>Polys of degree $\leq d$</td></tr>
+<tr><td>Gaussian/RBF</td><td>$\exp(-r^2/2\ell^2)$</td><td>$C^\infty$, universal</td></tr>
+<tr><td>Laplacian</td><td>$\exp(-r/\ell)$</td><td>$W^{1/2+d/2,2}$</td></tr>
+<tr><td>Matérn $\nu$</td><td>$\frac{2^{1-\nu}}{\Gamma(\nu)}\!\left(\frac{\sqrt{2\nu}r}{\ell}\right)^\nu K_\nu\!\left(\frac{\sqrt{2\nu}r}{\ell}\right)$</td><td>$W^{\nu+d/2,2}$</td></tr>
+<tr><td>Periodic</td><td>$\exp\!\left(-\frac{2\sin^2(\pi r/p)}{\ell^2}\right)$</td><td>Periodic fns</td></tr>
+<tr><td>Rational Quadratic</td><td>$\left(1+\frac{r^2}{2\alpha\ell^2}\right)^{-\alpha}$</td><td>Mix of RBF scales</td></tr>
+</table>
+</div>
+<div class="ls"><h2>2. Kernel Algebra</h2>
+<div class="thm"><div class="tlbl">Closure Properties</div>
+<p>If $k_1,k_2$ are PSD kernels on $\mathcal{X}$, so are: $k_1+k_2$, $k_1\cdot k_2$ (Schur/Hadamard), $c\cdot k_1$ ($c>0$), $k_0(f(x),f(x'))$ for any $f$, $\sum_{d\geq0}a_d k_1^d$ ($a_d\geq0$), and the tensor product kernel $k_1(x_1,x_1')\cdot k_2(x_2,x_2')$.</p></div>
+<p>Examples: $\exp(k_\text{linear})=\exp(x^Tx')$ (arc-cosine limit); $k_\text{periodic}\cdot k_\text{RBF}$ = locally periodic; $k_1(t,t')\cdot k_2(s,s')$ = spatio-temporal (Lesson 4.1).</p>
+<h3>Bochner's Theorem — Spectral Kernels</h3>
+<div class="md">$$k(\tau)=\int_{\mathbb{R}^d}e^{2\pi i\omega^T\tau}\,dS(\omega)\quad\Longleftrightarrow\quad k\text{ is stationary PSD}$$</div>
+<p><strong>Random Fourier Features (Rahimi &amp; Recht 2007):</strong> sample $\omega_j\sim S$, use $z(x)=\frac{1}{\sqrt{m}}[\cos(2\pi\omega_j^Tx),\sin(2\pi\omega_j^Tx)]_j$ as an $O(m)$-dimensional approximate feature map. By LLN: $z(x)^Tz(x')\to k(x,x')$ as $m\to\infty$. Reduces kernel regression from $O(n^2)$ to $O(nm)$.</p>
+<div class="ip"><div class="iptitle">Kernel Comparison (stationarity $k(r)$ vs distance)</div>
+<canvas id="kc" width="740" height="240"></canvas>
+<div class="cr">
+<span class="clbl">length scale ℓ:</span>
+<input type="range" id="kcs" min="2" max="30" value="12" oninput="drawKC(this.value)">
+<span class="clbl" id="kcsv">1.2</span>
+</div></div>
+</div>`}
+]},
+
+{id:4,title:"Tensor Kernels",color:"#34D399",lessons:[
+{id:"4.1",title:"Tensor Product Kernels",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 4 · Tensor Kernels</div>
+<h1 class="ltitle">Tensor Product Kernels</h1>
+<p class="lintro">When data lives in a product space — images, videos, multi-sensor arrays — tensor product kernels provide a natural, computationally efficient prior that factorizes over input dimensions, enabling Kronecker-structured linear algebra.</p>
+</div>
+<div class="ls"><h2>1. Definition and Feature Map</h2>
+<div class="def"><div class="dlbl">Tensor Product Kernel</div>
+<p>For $\mathcal{X}=\mathcal{X}_1\times\mathcal{X}_2$ with kernels $k_1,k_2$: $k((x_1,x_2),(x_1',x_2'))=k_1(x_1,x_1')\cdot k_2(x_2,x_2')$ with feature map $\phi(x_1,x_2)=\phi_1(x_1)\otimes\phi_2(x_2)\in\mathcal{H}_1\otimes\mathcal{H}_2$.</p></div>
+<p>PSD-ness follows from the closure property (product of PSD kernels is PSD). The RKHS is the tensor product Hilbert space $\mathcal{H}_{k_1}\otimes\mathcal{H}_{k_2}$.</p>
+</div>
+<div class="ls"><h2>2. Gram Matrix Factorization</h2>
+<p>For data on a grid $x_{ij}=(s_i,t_j)$ with $n=n_1n_2$ points, the Gram matrix factors as:</p>
+<div class="md">$$K=K_1\otimes K_2\in\mathbb{R}^{n_1n_2\times n_1n_2}$$</div>
+<p>Eigendecomposition: $K=(U_1\otimes U_2)(\Lambda_1\otimes\Lambda_2)(U_1\otimes U_2)^T$. Solving $(K+\lambda I)\alpha=y$ costs $O(n_1^3+n_2^3)$ via separate eigendecompositions, vs $O((n_1n_2)^3)$ for a dense system. <em>Exponential speedup in $d$ for $d$-dimensional product grids.</em></p>
+<div class="ex"><div class="elbl">Application — Spatio-Temporal Gaussian Processes</div>
+<p>Model environmental sensor readings $f(s,t)$ with kernel $k((s,t),(s',t'))=k_\text{Mat}(s,s')\cdot k_\text{period}(t,t')$. On a grid of $S$ stations $\times T$ time-steps: Gram matrix $K=K_S\otimes K_T$ is $ST\times ST$. Inference cost $O(S^3+T^3)$ instead of $O(S^3T^3)$. Used in climate modelling (Saatçi 2012).</p>
+</div>
+</div>
+<div class="ls"><h2>3. Multi-Task Kernels</h2>
+<p>Matrix-valued kernel $K:\mathcal{X}\times\mathcal{X}\to\mathbb{R}^{T\times T}$ for $T$ tasks (intrinsic coregionalization):</p>
+<div class="md">$$K(x,x')=B\cdot k_0(x,x'),\quad B\in\mathbb{R}^{T\times T}\text{ PSD}$$</div>
+<p>Feature map: $\phi(x)=b\otimes\phi_0(x)$ for rank-1 $B=bb^T$. The matrix $B$ encodes inter-task correlations; $k_0$ the within-input correlations. Used in multi-output GP regression, transfer learning, and multi-fidelity modelling.</p>
+</div>`},
+
+{id:"4.2",title:"Neural Tangent Kernel",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 4 · Tensor Kernels</div>
+<h1 class="ltitle">Neural Tangent Kernel</h1>
+<p class="lintro">In the infinite-width limit, a neural network trained by gradient descent becomes equivalent to kernel regression with a fixed, deterministic kernel — the NTK — determined entirely at initialisation.</p>
+</div>
+<div class="ls"><h2>1. Definition</h2>
+<div class="def"><div class="dlbl">Neural Tangent Kernel (Jacot et al. 2018)</div>
+<p>For $f(x;\theta):\mathbb{R}^d\times\mathbb{R}^P\to\mathbb{R}$: $\Theta(x,x';\theta)=\langle\nabla_\theta f(x;\theta),\nabla_\theta f(x';\theta)\rangle_{\mathbb{R}^P}=J_\theta f(x)^TJ_\theta f(x')$</p></div>
+<p><strong>Infinite-width limit:</strong> As width $\to\infty$, $\Theta(x,x';\theta)\to\Theta^\infty(x,x')$ deterministically, independent of $\theta$. This is proved by showing that (1) the network output at init converges to a Gaussian process, and (2) the kernel stays approximately constant during training.</p>
+</div>
+<div class="ls"><h2>2. NTK Recursion for MLP</h2>
+<p>For depth-$L$ MLP with activation $\sigma$, define two kernel sequences:</p>
+<div class="md">$$\Sigma^{(0)}(x,x')=\frac{x^Tx'}{d},\qquad\Sigma^{(h)}(x,x')=\mathbb{E}_{(u,v)\sim\mathcal{N}\!\left(0,\begin{pmatrix}\Sigma^{(h-1)}_{xx}&\Sigma^{(h-1)}_{xx'}\\\Sigma^{(h-1)}_{x'x}&\Sigma^{(h-1)}_{x'x'}\end{pmatrix}\right)}\![\sigma(u)\sigma(v)]$$</div>
+<div class="md">$$\Theta^\infty(x,x')=\sum_{h=1}^L\Sigma^{(h)}(x,x')\prod_{h'=h+1}^L\dot\Sigma^{(h')}(x,x')$$</div>
+<p>where $\dot\Sigma^{(h)}$ uses $\sigma'$ instead of $\sigma$. For ReLU, $\Sigma^{(h)}$ are arc-cosine kernels (Lesson 4.3).</p>
+</div>
+<div class="ls"><h2>3. Lazy Training and Kernel Regression</h2>
+<p>Under gradient descent on MSE loss with learning rate $\eta$:</p>
+<div class="md">$$\frac{d}{dt}f(x;\theta(t))=-\Theta^\infty(x,X)\bigl(f(X;\theta(t))-y\bigr)$$</div>
+<p>Solution: $f(X;\theta(t))-y=e^{-\Theta_{XX}t}(f(X;\theta_0)-y)$ where $\Theta_{XX}=((\Theta^\infty(x_i,x_j)))$. At convergence ($t\to\infty$, assuming $\Theta_{XX}\succ0$):</p>
+<div class="md">$$f_\infty(x)=\Theta^\infty(x,X)\Theta_{XX}^{-1}y$$</div>
+<p>— exactly kernel regression with kernel $\Theta^\infty$. The "lazy" regime: weights barely move from init, but the loss converges to zero.</p>
+</div>
+<div class="qb"><div class="qnum">Exercise 4.2.a</div>
+<p>For a 1-hidden-layer network with linear activations $\sigma(z)=z$ and widths $n_0=d$, $n_1\to\infty$, $n_2=1$ (with appropriate $1/n_1$ scaling), compute $\Theta^\infty(x,x')$ and show it equals $x^Tx'/d$, so NTK regression is OLS.</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">$f(x;\theta)=\frac{1}{\sqrt{n_1}}\mathbf{a}^TW^{(1)}x$ with $W^{(1)}\in\mathbb{R}^{n_1\times d}$, $\mathbf{a}\in\mathbb{R}^{n_1}$. Gradients: $\nabla_{W^{(1)}_{rj}}f=\frac{a_r}{\sqrt{n_1}}x_j$, $\nabla_{a_r}f=\frac{(W^{(1)}x)_r}{\sqrt{n_1}}$. So $\Theta(x,x')=\frac{1}{n_1}\sum_r a_r^2(x^Tx')+\frac{1}{n_1}\sum_r(W^{(1)}x)_r(W^{(1)}x')_r$. As $n_1\to\infty$ with $\mathbb{E}[a_r^2]=1$ and $W^{(1)}_{rj}\sim\mathcal{N}(0,1/d)$: first term $\to x^Tx'/d$, second term $\to x^T\mathbb{E}[w_rw_r^T]x'=x^Tx'/d$. Total: $\Theta^\infty=2x^Tx'/d$. NTK regression: $f(x)=\frac{2}{d}x^TX(K+\lambda I)^{-1}y$ with $K_{ij}=2x_i^Tx_j/d$ — proportional to linear kernel regression = OLS. ✓</div>
+</div>`},
+
+{id:"4.3",title:"Arc-Cosine & Deep Kernels",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 4 · Tensor Kernels</div>
+<h1 class="ltitle">Arc-Cosine &amp; Deep Kernels</h1>
+<p class="lintro">Arc-cosine kernels are the kernels induced by a single ReLU layer. Iterating them gives the exact covariance of an infinite-width deep network — making depth's effect on the kernel geometry explicit.</p>
+</div>
+<div class="ls"><h2>1. Arc-Cosine Kernels</h2>
+<p>The order-$q$ arc-cosine kernel (Cho &amp; Saul 2009):</p>
+<div class="md">$$k_q(x,x')=\frac{1}{\pi}\|x\|^q\|x'\|^q J_q(\theta),\qquad\theta=\arccos\!\left(\frac{x^Tx'}{\|x\|\|x'\|}\right)\in[0,\pi]$$</div>
+<div class="md">$$J_0(\theta)=\pi-\theta,\quad J_1(\theta)=\sin\theta+(\pi-\theta)\cos\theta,\quad J_n=(2n-1)J_{n-1}-(n-2)J_{n-2}$$</div>
+<p>$q=0$: Heaviside activation. $q=1$: ReLU. $q=2$: softplus-like. These are PSD kernels.</p>
+<div class="ex"><div class="elbl">Random Feature Interpretation</div>
+<p>$k_q(x,x')=\mathbb{E}_{w\sim\mathcal{N}(0,I)}[\max(w^Tx,0)^q\cdot\max(w^Tx',0)^q]$. Each random half-space $w$ contributes a rank-1 outer product of activations; the kernel integrates over all half-spaces. This is the basis of random ReLU features.</p>
+</div>
+</div>
+<div class="ls"><h2>2. Deep (Iterated) Kernels — NNGP</h2>
+<p>The Neural Network Gaussian Process (NNGP) kernel for a $L$-layer ReLU network:</p>
+<div class="md">$$K^{(0)}(x,x')=\frac{x^Tx'}{d},\qquad K^{(l)}(x,x')=\mathbb{E}_{(u,v)\sim\mathcal{N}\!\left(0,\begin{pmatrix}K^{(l-1)}_{xx}&K^{(l-1)}_{xx'}\\K^{(l-1)}_{x'x}&K^{(l-1)}_{x'x'}\end{pmatrix}\right)}[\text{ReLU}(u)\cdot\text{ReLU}(v)]$$</div>
+<p>This is exactly the arc-cosine recursion. As $L\to\infty$, inputs with the same direction converge in kernel value; inputs with different angles separate — depth compresses the angular structure of the input space.</p>
+<h3>NNGP vs NTK</h3>
+<p>The NTK $\Theta=\sum_{l=1}^L K^{(l)}\prod_{l'>l}\dot K^{(l')}$ sums contributions from each layer, weighted by the derivative kernels. For a 1-layer net: $\Theta=K^{(1)}$. For deep nets: NTK $\neq$ NNGP, and their predictions differ. NTK corresponds to gradient-descent training; NNGP corresponds to Bayesian inference with a weight prior.</p>
+</div>
+<div class="qb"><div class="qnum">Exercise 4.3.a</div>
+<p>Show that for $q=0$ the arc-cosine kernel gives $k_0(x,x')=1-\theta/\pi$ where $\theta$ is the angle between $x$ and $x'$, and that $k_0(x,x')=\Pr_{w\sim\mathcal{N}(0,I)}[w^Tx\geq0\text{ and }w^Tx'\geq0]$.</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">$J_0(\theta)=\pi-\theta$, so $k_0=\frac{\pi-\theta}{\pi}=1-\theta/\pi$. Probabilistic interpretation: $w^Tx\geq0$ iff $w$ lies in the half-space defined by $x$. $\Pr[w^Tx\geq0\cap w^Tx'\geq0]=\Pr[\text{both activations positive}]$. By symmetry of $\mathcal{N}(0,I)$, this is the fraction of the sphere on the same side of both hyperplanes $=(\pi-\theta)/(2\pi)\cdot2=(\pi-\theta)/\pi=k_0$. ✓ (The factor of 2 accounts for both half-spheres.)</div>
+</div>`}
+]},
+
+{id:5,title:"Tensor Computing",color:"#FBBF24",lessons:[
+{id:"5.1",title:"Hardware Architecture",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 5 · Computing</div>
+<h1 class="ltitle">Hardware Architecture for Tensor Computing</h1>
+<p class="lintro">Modern deep learning hardware is designed around one primitive: the matrix multiply-accumulate (MMA). Understanding this architecture enables algorithmic design that saturates peak FLOP/s rather than stalling on memory bandwidth.</p>
+</div>
+<div class="ls"><h2>1. NVIDIA Tensor Cores</h2>
+<p>Introduced in Volta (2017), Tensor Cores perform $D=A\times B+C$ where tiles of $A,B,C,D$ are small matrices. The key innovation: one instruction computes 128–512 FLOPs in a single cycle at reduced precision.</p>
+<table>
+<tr><th>Architecture</th><th>Precision</th><th>Peak TFLOPS</th><th>Tile (MMA)</th></tr>
+<tr><td>Volta V100</td><td>FP16</td><td>125</td><td>16×16×16</td></tr>
+<tr><td>Ampere A100</td><td>BF16/TF32</td><td>312</td><td>16×16×16</td></tr>
+<tr><td>Hopper H100</td><td>FP8</td><td>3958</td><td>WGMMA async</td></tr>
+<tr><td>Blackwell B200</td><td>FP4/FP6</td><td>~9000</td><td>TMA + async</td></tr>
+</table>
+<p>The WGMMA (Warpgroup MMA) instruction in Hopper enables asynchronous execution — overlapping compute and memory transfers to keep tensor cores fully occupied. This is the key to FlashAttention's efficiency (Lesson 5.2).</p>
+</div>
+<div class="ls"><h2>2. Google TPU: Systolic Array</h2>
+<p>The TPU MXU (Matrix Multiply Unit) is an $n\times n$ systolic array (typically $128\times128$ or $256\times256$). Data flows through the array like water through pipes — each cell multiplies its local data and passes the result to neighbours. Key property: weight matrices stay stationary in the array while activations stream through, minimising weight reloads. Peak efficiency for large-batch inference.</p>
+</div>
+<div class="ls"><h2>3. Roofline Model</h2>
+<div class="md">$$\text{Attainable performance}=\min\!\left(\text{Peak FLOP/s},\;I\times\text{Memory BW}\right)$$</div>
+<p>where $I=\text{FLOPs}/\text{Bytes}$ is the <strong>arithmetic intensity</strong>. Operations to the left of the "ridge point" $I^*=\text{Peak FLOP/s}/\text{BW}$ are memory-bound; to the right are compute-bound. Large GEMM: $I=O(n)$ — compute bound. Softmax: $I=O(1)$ — memory bound. FlashAttention re-designs attention to be more compute-bound (Lesson 5.2).</p>
+<div class="ip"><div class="iptitle">Roofline: A100 GPU</div>
+<canvas id="rl" width="740" height="260"></canvas>
+<div class="cr">
+<select id="rlop" onchange="drawRoofline(this.value)">
+<option value="gemm">Large GEMM (compute-bound)</option>
+<option value="ew">Elementwise ops</option>
+<option value="sm">Softmax</option>
+<option value="ln">LayerNorm</option>
+<option value="att">Naïve Attention ($O(n^2)$ memory)</option>
+<option value="fa">FlashAttention (IO-aware)</option>
+</select>
+</div></div>
+</div>`},
+
+{id:"5.2",title:"Memory Layouts & Cache Efficiency",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 5 · Computing</div>
+<h1 class="ltitle">Memory Layouts &amp; Cache Efficiency</h1>
+<p class="lintro">The same mathematical tensor operation can vary by 100× in wall time depending on memory layout. Row-major vs. column-major, cache blocking, and IO-aware algorithms are not micro-optimisations — they are the difference between roofline and the floor.</p>
+</div>
+<div class="ls"><h2>1. Storage Orders</h2>
+<p><strong>Row-major (C/NumPy):</strong> $A[i][j]$ at address $\text{base}+i\cdot n+j$. Rows are contiguous. Good for row-wise operations.<br>
+<strong>Column-major (Fortran/BLAS):</strong> $A[i][j]$ at $\text{base}+j\cdot m+i$. Columns contiguous. LAPACK, Julia, MATLAB use this.<br>
+<strong>Blocked/tiled:</strong> Divide into $b\times b$ sub-blocks, store sequentially. Each block fits in L1/L2 cache. Used in BLIS and cuBLAS.<br>
+<strong>Morton Z-order:</strong> Interleave bits of indices. Achieves 2D spatial locality in a 1D array; used in cache-oblivious algorithms.</p>
+<h3>Cache Miss Analysis</h3>
+<p>Naïve triple-loop GEMM with row-major $A$, $B$: $O(n^3/B)$ cache misses. Blocked GEMM with block size $b\leq\sqrt{M}$ (cache size): $O(n^3/(bB))$ misses — factor $b$ reduction. Bandwidth cost: $O(n^3/\sqrt{M})$ for cache-optimal blocked GEMM.</p>
+<div class="cb"><div class="clng">Python — Layout Effects on Performance</div>
+<pre><span class="kw">import</span> numpy <span class="kw">as</span> np, time
+
+n = <span class="num">2048</span>
+A_C = np.<span class="fn">random.randn</span>(n,n)            <span class="cm"># row-major (C)</span>
+A_F = np.<span class="fn">asfortranarray</span>(A_C)          <span class="cm"># col-major (F)</span>
+
+<span class="cm"># Column sum: contiguous in F-order → faster</span>
+t0 = time.<span class="fn">perf_counter</span>()
+_ = A_C.<span class="fn">sum</span>(axis=<span class="num">0</span>)
+print(<span class="st">f"C-order col sum: {time.perf_counter()-t0:.4f}s"</span>)
+
+t0 = time.<span class="fn">perf_counter</span>()
+_ = A_F.<span class="fn">sum</span>(axis=<span class="num">0</span>)
+print(<span class="st">f"F-order col sum: {time.perf_counter()-t0:.4f}s"</span>)
+<span class="cm"># F-order typically 3-8x faster for column-wise ops</span></pre></div>
+</div>
+<div class="ls"><h2>2. FlashAttention: IO-Aware Algorithm Design</h2>
+<p>Standard attention $\text{Attn}(Q,K,V)=\text{softmax}(QK^T/\sqrt{d})V$ requires materialising the $n\times n$ attention matrix in GPU HBM: $O(n^2)$ memory. FlashAttention (Dao et al. 2022) tiles the computation into SRAM-sized blocks, fusing the softmax and value accumulation, never storing the full matrix:</p>
+<div class="md">$$\text{HBM accesses: }O(n^2d/M)\text{ vs naive }O(nd+n^2),\quad M=\text{SRAM size}$$</div>
+<p>Same mathematical output, $4\times$ speedup in practice from memory-awareness. Generalised in FlashAttention-2 (2023) and FlashAttention-3 (2024, H100 tensor core async). This is the canonical example of trading FLOPs for IO: the algorithm does more floating-point work but touches HBM exponentially less.</p>
+</div>`},
+
+{id:"5.3",title:"Tensor Contraction & einsum Optimization",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 5 · Computing</div>
+<h1 class="ltitle">Tensor Contraction &amp; einsum Optimization</h1>
+<p class="lintro">The order in which a sequence of tensor contractions is performed can change FLOP count by orders of magnitude. Optimal contraction ordering is NP-hard in general — but dynamic programming and hypergraph partitioning make it tractable in practice.</p>
+</div>
+<div class="ls"><h2>1. Pairwise Contraction Cost</h2>
+<p>Contracting $\mathcal{A}$ (indices $S_A$) with $\mathcal{B}$ (indices $S_B$) over shared indices:</p>
+<div class="md">$$\text{FLOPs}=2\prod_{k\in S_A\cup S_B}d_k,\qquad\text{Output indices}=S_A\cup S_B\setminus(S_A\cap S_B)$$</div>
+<div class="ex"><div class="elbl">Example — Matrix Chain</div>
+<p>$A:(m\times k)$, $B:(k\times n)$, $C:(n\times p)$. Two orderings:<br>
+$(AB)C$: $2mkn + 2mnp$ FLOPs. $A(BC)$: $2knp + 2mkp$ FLOPs.<br>
+For $m=1,k=n=p=1000$: $(AB)C=2\times10^6+2\times10^3$; $A(BC)=2\times10^9+2\times10^3$. 1000× difference.</p>
+</div>
+</div>
+<div class="ls"><h2>2. Optimal Ordering Algorithms</h2>
+<p><strong>Dynamic programming (opt_einsum):</strong> $O(N^3 2^N)$ for $N$ tensors. Exact; practical for $N\leq30$.<br>
+<strong>Cotengra (Gray &amp; Vidal 2021):</strong> Hypergraph partitioning; handles networks of hundreds of tensors. Used in quantum circuit simulation where optimal ordering directly determines simulation feasibility.</p>
+<div class="cb"><div class="clng">Python — Optimized einsum</div>
+<pre><span class="kw">import</span> opt_einsum <span class="kw">as</span> oe, numpy <span class="kw">as</span> np
+
+A = np.<span class="fn">randn</span>(<span class="num">100</span>,<span class="num">200</span>); B = np.<span class="fn">randn</span>(<span class="num">200</span>,<span class="num">300</span>)
+C = np.<span class="fn">randn</span>(<span class="num">300</span>,<span class="num">400</span>); D = np.<span class="fn">randn</span>(<span class="num">400</span>,<span class="num">100</span>)
+
+path, info = oe.<span class="fn">contract_path</span>(<span class="st">'ij,jk,kl,li->'</span>, A, B, C, D,
+                                optimize=<span class="st">'optimal'</span>)
+print(f<span class="st">"Optimal FLOPs: {info.opt_cost:.2e}"</span>)
+print(f<span class="st">"Naive FLOPs:   {info.naive_cost:.2e}"</span>)
+
+result = oe.<span class="fn">contract</span>(<span class="st">'ij,jk,kl,li->'</span>, A, B, C, D, optimize=path)
+
+<span class="cm"># JAX with XLA compilation also finds good paths</span>
+<span class="kw">import</span> jax.numpy <span class="kw">as</span> jnp
+result_jax = jnp.<span class="fn">einsum</span>(<span class="st">'ij,jk,kl,li->'</span>, A, B, C, D,
+                          optimize=<span class="st">'optimal'</span>)</pre></div>
+</div>
+<div class="ls"><h2>3. Operation Fusion</h2>
+<p>Beyond ordering, modern compilers fuse sequences of operations to avoid repeated HBM round-trips. GEMM + bias + activation: fused as a single kernel. LayerNorm + GEMM: fused in transformer blocks. Triton (OpenAI) and XLA (Google) auto-generate fused GPU kernels; PyTorch 2.0 <code>torch.compile</code> applies this automatically. Key insight: memory bandwidth, not FLOPs, is usually the bottleneck for non-GEMM ops.</p>
+</div>`},
+
+{id:"5.4",title:"Decomposition for Acceleration",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 5 · Computing</div>
+<h1 class="ltitle">Tensor Decomposition for Compression &amp; Acceleration</h1>
+<p class="lintro">Neural network weights are high-order tensors. Replacing them with low-rank decompositions compresses parameter counts, reduces inference FLOPs, and can even improve generalisation by imposing inductive structure.</p>
+</div>
+<div class="ls"><h2>1. Tucker Decomposition of Convolutional Layers</h2>
+<p>A conv weight $\mathcal{W}\in\mathbb{R}^{C_{out}\times C_{in}\times K_H\times K_W}$ via Tucker rank $(R_1,R_2,R_3,R_4)$:</p>
+<div class="md">$$\mathcal{W}\approx\mathcal{G}\times_1 U^{(1)}\times_2 U^{(2)}\times_3 U^{(3)}\times_4 U^{(4)}$$</div>
+<p>This corresponds to: $1\times1$ conv ($C_{in}\to R_2$) $\to$ separable conv ($R_2,K_H,K_W\to R_1$) $\to$ $1\times1$ conv ($R_1\to C_{out}$). Speed-up: $O(C_{in}C_{out}K^2)\to O(C_{in}R_2K^2+R_1R_2K^2+R_1C_{out})$. Lebedev et al. 2015 achieved $4.5\times$ speedup on VGG with minimal accuracy loss.</p>
+</div>
+<div class="ls"><h2>2. Tensor Train for Fully-Connected Layers</h2>
+<p>Reshape weight $W\in\mathbb{R}^{M\times N}$ as $M=\prod m_k$, $N=\prod n_k$. Tensor view $\mathcal{W}\in\mathbb{R}^{m_1n_1\times\cdots\times m_dn_d}$. Apply TT:</p>
+<div class="md">$$\mathcal{W}_{(i_1,j_1)\cdots(i_d,j_d)}=G^{(1)}[(i_1,j_1)]\cdots G^{(d)}[(i_d,j_d)]$$</div>
+<p>Storage: $O(d\cdot\max(mn)\cdot r^2)$ vs $O(MN)$. Novikov et al. 2015: $>200{,}000\times$ compression on FC layers with negligible accuracy loss. The TT format is now used for LLM weight compression — a 7B-parameter model's attention projections compressed $10$–$50\times$ with careful rank selection.</p>
+</div>
+<div class="ls"><h2>3. Quantization + Decomposition</h2>
+<p>Combining low-rank decomposition with integer quantization compounds the compression. For an LLM weight $W\in\mathbb{R}^{4096\times4096}$: Tucker-INT8 ($R=512$, 8-bit factor matrices) achieves $\approx32\times$ compression with $<1\%$ perplexity increase. QLoRA (Dettmers 2023) extends this: freeze INT4-quantized base weights, train low-rank $\Delta W=BA$ adapters in full precision. This is tensor decomposition of the update: $W_\text{new}=W_\text{frozen}+AB$ where $A\in\mathbb{R}^{d\times r}$, $B\in\mathbb{R}^{r\times k}$, $r\ll\min(d,k)$.</p>
+</div>`},
+
+{id:"5.5",title:"Autodiff & Tensor Calculus",content:String.raw`
+<div class="lhero">
+<div class="ltag">Module 5 · Computing</div>
+<h1 class="ltitle">Autodiff &amp; Tensor Calculus</h1>
+<p class="lintro">Automatic differentiation is applied tensor calculus. JVPs are pushforwards of tangent vectors; VJPs are pullbacks of cotangent vectors. Both are applications of the chain rule to the computational graph, expressed in the language of tensor fields.</p>
+</div>
+<div class="ls"><h2>1. Jacobians as $(1,1)$-Tensors</h2>
+<p>For $f:\mathbb{R}^m\to\mathbb{R}^n$, the Jacobian $J_f(x)\in\mathbb{R}^{n\times m}$ with $(J_f)^i{}_j=\partial f^i/\partial x^j$ is a $(1,1)$-tensor. Chain rule: $(J_{g\circ f})^i{}_k=(J_g)^i{}_j(J_f)^j{}_k$ — matrix multiplication = tensor contraction.</p>
+<h3>Forward Mode (JVP)</h3>
+<p>Push a tangent vector $\dot x\in\mathbb{R}^m$ forward: $\dot f=J_f(x)\dot x$. Dual number arithmetic: evaluate $f(x+\epsilon\dot x)$, keep terms linear in $\epsilon$. Cost: one pass per direction. Efficient when $m\ll n$ (Jacobian is tall).</p>
+<h3>Reverse Mode (VJP / Backpropagation)</h3>
+<p>Pull a cotangent $\bar f\in(\mathbb{R}^n)^*$ back: $\bar x=J_f(x)^T\bar f$. Requires storing activations on the forward pass ("tape"). Cost: one forward + one backward for full gradient $\nabla_x L\in(\mathbb{R}^m)^*$. Efficient when $n\ll m$ (scalar loss: $n=1$, any $m$).</p>
+</div>
+<div class="ls"><h2>2. Higher-Order Derivatives as Tensors</h2>
+<p>The Hessian $H_f(x)_{ij}=\partial^2f/\partial x^i\partial x^j$ is a symmetric $(0,2)$-tensor. Full Hessian costs $O(m)$ backward passes. Hessian-vector product $Hv$: forward-over-reverse (JVP of VJP), cost $O(1)$ extra passes.</p>
+<p>The $p$-th derivative $D^pf(x)$ is a symmetric $(0,p)$-tensor. Taylor expansion:</p>
+<div class="md">$$f(x+h)=\sum_{k=0}^p\frac{1}{k!}D^kf(x)[\underbrace{h,\ldots,h}_k]+O(\|h\|^{p+1})$$</div>
+<div class="cb"><div class="clng">JAX — JVP, VJP, Hessian</div>
+<pre><span class="kw">import</span> jax, jax.numpy <span class="kw">as</span> jnp
+
+<span class="kw">def</span> <span class="fn">f</span>(x): <span class="kw">return</span> jnp.<span class="fn">sum</span>(x**<span class="num">3</span> - <span class="num">2</span>*x**<span class="num">2</span>)
+
+x = jnp.<span class="fn">array</span>([<span class="num">1.0</span>, <span class="num">2.0</span>, <span class="num">3.0</span>])
+v = jnp.<span class="fn">ones</span>(<span class="num">3</span>)
+
+<span class="cm"># Forward mode: JVP</span>
+val, jvp = jax.<span class="fn">jvp</span>(f, (x,), (v,))
+
+<span class="cm"># Reverse mode: VJP / gradient</span>
+g = jax.<span class="fn">grad</span>(f)(x)          <span class="cm"># [3x²-4x]</span>
+
+<span class="cm"># Hessian-vector product (forward-over-reverse)</span>
+hvp = <span class="kw">lambda</span> x,v: jax.<span class="fn">jvp</span>(jax.<span class="fn">grad</span>(f), (x,), (v,))[<span class="num">1</span>]
+Hv = <span class="fn">hvp</span>(x, v)
+
+<span class="cm"># Full Hessian (O(n) passes internally via vmap)</span>
+H = jax.<span class="fn">hessian</span>(f)(x)</pre></div>
+<h3>KFAC — Kronecker-Factored Approximate Curvature</h3>
+<p>For a linear layer $f(x)=Wx$, the Fisher/Hessian block is $F_W=A\otimes G$ where $A=\mathbb{E}[xx^T]$ (input covariance) and $G=\mathbb{E}[\nabla_f L\nabla_f L^T]$ (output gradient covariance). Inverting: $F_W^{-1}=A^{-1}\otimes G^{-1}$. KFAC (Martens &amp; Grosse 2015) exploits this Kronecker structure to compute the natural gradient in $O(d^3)$ per layer instead of $O(d^6)$.</p>
+</div>
+<div class="qb"><div class="qnum">Exercise 5.5.a</div>
+<p>For $f(W)=\mathrm{tr}(W^TAW)$ with $W\in\mathbb{R}^{n\times k}$, $A\in\mathbb{R}^{n\times n}$ symmetric: (a) compute $\nabla_Wf$ using index notation, (b) derive the matrix formula, (c) verify for $A=I$.</p>
+<button class="rbtn" onclick="tog(this)">Show Answer</button>
+<div class="ans">(a) $f=W_{ia}A_{ij}W_{ja}$. Differentiate: $\partial f/\partial W_{kl}=A_{kj}W_{jl}+(A^T)_{ki}W_{il}=(AW)_{kl}+(A^TW)_{kl}$.<br>(b) $\nabla_Wf=(A+A^T)W$.<br>(c) For $A=I$: $\nabla_Wf=2W$ ✓ (since $f=\mathrm{tr}(W^TW)=\|W\|_F^2$).</div>
+</div>`}
+]}
+];
+
+// ═══════════════════════════════════════════
+//  STATE & NAVIGATION
+// ═══════════════════════════════════════════
+let mi=0,li=0;
+const done=new Set();
+
+function flat(){return C.flatMap((m,mi)=>m.lessons.map((l,li)=>({m:mi,l:li})))}
+function curFlat(){let i=0;for(let m=0;m<C.length;m++){for(let l=0;l<C[m].lessons.length;l++){if(m===mi&&l===li)return i;i++;}}return 0;}
+
+function buildSidebar(){
+  const el=document.getElementById('mlist');
+  el.innerHTML='';
+  C.forEach((mod,m)=>{
+    const sec=document.createElement('div');sec.className='msec';
+    const hdr=document.createElement('div');hdr.className='mhdr';
+    const num=document.createElement('div');num.className='mnum'+(m===mi?' act':'');
+    num.textContent=mod.id;
+    if(m===mi){num.style.background=mod.color;num.style.color='#06091A';}
+    hdr.appendChild(num);
+    const t=document.createElement('span');t.textContent=mod.title;hdr.appendChild(t);
+    sec.appendChild(hdr);
+    const ll=document.createElement('div');ll.className='llist';
+    mod.lessons.forEach((les,l)=>{
+      const key=`${m}-${l}`;
+      const it=document.createElement('div');
+      it.className='litem'+(m===mi&&l===li?' act':'')+(done.has(key)?' done':'');
+      it.textContent=les.title;
+      it.onclick=()=>{mi=m;li=l;showLesson();};
+      ll.appendChild(it);
+    });
+    sec.appendChild(ll);el.appendChild(sec);
+  });
+}
+
+function showLesson(){
+  const mod=C[mi],les=mod.lessons[li];
+  document.getElementById('bcm').textContent=`Module ${mod.id}: ${mod.title}`;
+  document.getElementById('bcl').textContent=les.title;
+  document.getElementById('lc').innerHTML=les.content;
+  const key=`${mi}-${li}`;
+  const btn=document.getElementById('mdbtn');
+  btn.className='mdbtn'+(done.has(key)?' done':'');
+  btn.textContent=done.has(key)?'✓ Completed':'Mark Complete';
+  const f=flat(),ci=curFlat();
+  document.getElementById('pbtn').disabled=ci===0;
+  document.getElementById('nbtn').disabled=ci===f.length-1;
+  buildSidebar();
+  updateProgress();
+  setTimeout(()=>{
+    renderMathInElement(document.getElementById('lc'),{
+      delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],
+      throwOnError:false,strict:false
+    });
+    initInteractive();
+  },60);
+  window.scrollTo(0,0);
+}
+
+function markDone(){
+  done.add(`${mi}-${li}`);
+  showLesson();
+}
+
+function nav(d){
+  const f=flat(),ci=curFlat()+d;
+  if(ci<0||ci>=f.length)return;
+  const {m,l}=f[ci];mi=m;li=l;showLesson();
+}
+
+function updateProgress(){
+  const tot=flat().length,pct=Math.round(done.size/tot*100);
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('plabel').textContent=`${done.size} / ${tot} lessons complete`;
+}
+
+function tog(btn){
+  const b=btn.nextElementSibling;
+  b.classList.toggle('vis');
+  btn.textContent=b.classList.contains('vis')?'Hide Answer':'Show Answer';
+  if(b.classList.contains('vis'))renderMathInElement(b,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+}
+
+// ═══════════════════════════════════════════
+//  CANVAS UTILITIES
+// ═══════════════════════════════════════════
+const D={bg:'#06091A',bg2:'#0B1128',bg3:'#101830',surf:'#0F1E38',
+  border:'#1C2E50',border2:'#263E6A',text:'#E4EDFF',text2:'#7A9ACA',
+  text3:'#3D5880',sky:'#38BDF8',ind:'#818CF8',pink:'#F472B6',
+  green:'#34D399',amber:'#FBBF24'};
+
+function rgb(h){
+  const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+  return`${r},${g},${b}`;
+}
+function fill(ctx,c,canvas){ctx.fillStyle=c;ctx.fillRect(0,0,canvas.width,canvas.height);}
+function arrow(ctx,x1,y1,x2,y2,col,lw=2){
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy)||1;
+  const ux=dx/len,uy=dy/len,s=9;
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-s*ux+s*.5*uy,y2-s*uy-s*.5*ux);
+  ctx.lineTo(x2-s*ux-s*.5*uy,y2-s*uy+s*.5*ux);
+  ctx.closePath();ctx.fill();
+}
+
+// ═══════════════════════════════════════════
+//  INTERACTIVE ELEMENTS
+// ═══════════════════════════════════════════
+function initInteractive(){
+  const id=C[mi].lessons[li].id;
+  const map={
+    '1.1':()=>{const c=document.getElementById('tv');if(c)setOrd.c=c,setOrd(0);},
+    '1.2':()=>{const c=document.getElementById('dv');if(c)drawDual.c=c,drawDual(25);},
+    '1.3':()=>{const c=document.getElementById('tpv');if(c)drawTP.c=c,drawTP();},
+    '1.4':()=>{const c=document.getElementById('ev');if(c)drawEinsum.c=c,drawEinsum('mm');},
+    '2.1':()=>{const c=document.getElementById('opv');if(c)drawOp.c=c,drawOp('outer');},
+    '2.3':()=>{const c=document.getElementById('cpv');if(c)drawCP.c=c,drawCP(3);},
+    '3.1':()=>{const c=document.getElementById('kv');if(c)drawKernel.c=c,drawKernel('rbf');},
+    '3.4':()=>{const c=document.getElementById('kc');if(c)drawKC.c=c,drawKC(12);},
+    '5.1':()=>{const c=document.getElementById('rl');if(c)drawRoofline.c=c,drawRoofline('gemm');}
+  };
+  if(map[id])map[id]();
+}
+
+// --- Tensor Order ---
+function setOrd(order){
+  const c=setOrd.c;if(!c)return;
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);fill(ctx,D.bg2,c);
+  ctx.font='bold 14px Inter,sans-serif';ctx.fillStyle=D.sky;ctx.textAlign='left';
+  ctx.fillText(['Rank-0: Scalar','Rank-1: Vector','Rank-2: Matrix','Rank-3: 3-Tensor'][order],18,32);
+  const cx=W/2,cy=H/2+20;
+  if(order===0){
+    ctx.beginPath();ctx.arc(cx,cy,28,0,Math.PI*2);
+    ctx.fillStyle=D.sky;ctx.fill();
+    ctx.fillStyle=D.bg;ctx.font='bold 20px JetBrains Mono,monospace';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('s',cx,cy);
+    ctx.fillStyle=D.text2;ctx.font='13px Inter';ctx.textBaseline='alphabetic';
+    ctx.fillText('0 indices. 1 component. nⁿ=1',cx,cy+60);
+  } else if(order===1){
+    const n=6,gap=44,sx=cx-(n-1)*gap/2;
+    for(let i=0;i<n;i++){
+      const x=sx+i*gap;
+      ctx.fillStyle=`rgba(${rgb(D.ind)},${0.25+0.6*i/n})`;
+      ctx.beginPath();ctx.roundRect(x-16,cy-17,32,34,4);ctx.fill();
+      ctx.fillStyle=D.text;ctx.font='bold 11px JetBrains Mono';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(`v${i+1}`,x,cy);
+    }
+    ctx.fillStyle=D.text2;ctx.font='13px Inter';ctx.textBaseline='alphabetic';
+    ctx.fillText(`n=${n} components. 1 free index i. vⁱ`,cx,cy+56);
+  } else if(order===2){
+    const n=5,cw=34,ch=28,ox=cx-n*cw/2,oy=cy-n*ch/2;
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+      const a=0.12+0.65*(i*n+j)/(n*n);
+      ctx.fillStyle=`rgba(${rgb(D.pink)},${a})`;
+      ctx.fillRect(ox+j*cw+1,oy+i*ch+1,cw-2,ch-2);
+    }
+    ctx.strokeStyle=D.pink;ctx.lineWidth=1.5;ctx.strokeRect(ox,oy,n*cw,n*ch);
+    ctx.fillStyle=D.text2;ctx.font='13px Inter';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    ctx.fillText(`n²=${n*n} components. 2 indices i,j. Tⁱʲ`,cx,oy+n*ch+26);
+  } else {
+    const n=4,cw=22,ch=18,offs=[{x:0,y:0},{x:16,y:-12},{x:32,y:-24}];
+    for(let l=2;l>=0;l--){
+      const ox=cx-n*cw/2+offs[l].x,oy=cy-n*ch/2+offs[l].y;
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+        const a=0.1+0.25*l/2+0.4*(i*n+j)/(n*n);
+        ctx.fillStyle=`rgba(${rgb(D.green)},${a})`;
+        ctx.fillRect(ox+j*cw+1,oy+i*ch+1,cw-2,ch-2);
+      }
+      ctx.strokeStyle=`rgba(${rgb(D.green)},${0.4+0.4*l/2})`;ctx.lineWidth=1;ctx.strokeRect(ox,oy,n*cw,n*ch);
+    }
+    ctx.fillStyle=D.text2;ctx.font='13px Inter';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    ctx.fillText(`n³=${n**3} components. 3 indices. Tⁱʲᵏ (3 slices shown)`,cx,cy+n*ch/2+offs[0].y+36);
+  }
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+}
+
+// --- Dual Basis ---
+function drawDual(ang){
+  const c=drawDual.c;if(!c)return;
+  const ctx=c.getContext('2d');fill(ctx,D.bg2,c);
+  ang=parseFloat(ang);
+  document.getElementById('dangv').textContent=`${ang}°`;
+  const t=ang*Math.PI/180,sc=85,cx=210,cy=155;
+  // grid
+  ctx.strokeStyle=D.border;ctx.lineWidth=.5;
+  for(let i=-3;i<=3;i++){
+    ctx.beginPath();ctx.moveTo(cx+i*sc,cy-280);ctx.lineTo(cx+i*sc,cy+280);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-280,cy+i*sc);ctx.lineTo(cx+280,cy+i*sc);ctx.stroke();
+  }
+  // shear A: [[1, tan(t)],[0, 1]]
+  const A=[[Math.cos(t),-Math.sin(t)],[Math.sin(t),Math.cos(t)]];
+  const Ainvt=[[Math.cos(t),Math.sin(t)],[-Math.sin(t),Math.cos(t)]];
+  const vecs=[[1,0],[0,1]];
+  function arrowV(v,col,lbl){
+    arrow(ctx,cx,cy,cx+v[0]*sc,cy-v[1]*sc,col,2.5);
+    ctx.fillStyle=col;ctx.font='bold 13px JetBrains Mono';ctx.textAlign='left';
+    ctx.fillText(lbl,cx+v[0]*sc+6,cy-v[1]*sc-4);
+  }
+  vecs.forEach((v,i)=>{arrowV(v,D.sky,['e₁','e₂'][i]);});
+  vecs.forEach((v,i)=>{
+    const tv=[A[0][0]*v[0]+A[0][1]*v[1],A[1][0]*v[0]+A[1][1]*v[1]];
+    arrowV(tv,D.amber,['Ae₁','Ae₂'][i]);
+  });
+  vecs.forEach((v,i)=>{
+    const dv=[Ainvt[0][0]*v[0]+Ainvt[0][1]*v[1],Ainvt[1][0]*v[0]+Ainvt[1][1]*v[1]];
+    arrowV(dv,D.pink,['ẽ¹','ẽ²'][i]);
+  });
+  const lx=430,ly=50;
+  [[D.sky,'eᵢ — original basis'],[D.amber,'Aeᵢ — transformed (covariant)'],[D.pink,'ẽⁱ — dual (contravariant, A⁻ᵀ)']].forEach(([col,txt],i)=>{
+    ctx.fillStyle=col;ctx.fillRect(lx,ly+i*26,22,3);
+    ctx.fillStyle=D.text2;ctx.font='12px Inter';ctx.textAlign='left';
+    ctx.fillText(txt,lx+28,ly+i*26+5);
+  });
+  ctx.textAlign='left';
+}
+
+// --- Tensor Product ---
+function drawTP(){
+  const c=drawTP.c;if(!c)return;
+  const ctx=c.getContext('2d');fill(ctx,D.bg2,c);
+  const d=parseInt(document.getElementById('tpd').value)||3;
+  const ord=parseInt(document.getElementById('tpo').value)||3;
+  const tot=Math.pow(d,ord);
+  ctx.fillStyle=D.sky;ctx.font='bold 15px Inter';ctx.textAlign='center';
+  ctx.fillText(`V^{⊗${ord}} with dim(V) = ${d}`,c.width/2,32);
+  ctx.fillStyle=D.text2;ctx.font='14px Inter';
+  ctx.fillText(`dim = ${d}^${ord} = ${tot} components`,c.width/2,56);
+  const N=Math.min(tot,80),cols=Math.ceil(Math.sqrt(N)),rows=Math.ceil(N/cols);
+  const bw=28,bh=22,gap=3,sx=c.width/2-cols*(bw+gap)/2,sy=72;
+  for(let i=0;i<N;i++){
+    const col=i%cols,row=Math.floor(i/cols);
+    ctx.fillStyle=`rgba(${rgb(D.ind)},${0.15+0.7*i/N})`;
+    ctx.beginPath();ctx.roundRect(sx+col*(bw+gap),sy+row*(bh+gap),bw,bh,2);ctx.fill();
+  }
+  if(tot>N){ctx.fillStyle=D.text3;ctx.font='11.5px Inter';ctx.textAlign='center';ctx.fillText(`(first ${N} of ${tot} shown)`,c.width/2,sy+rows*(bh+gap)+18);}
+  ctx.textAlign='left';
+}
+
+// --- einsum ---
+function drawEinsum(op){
+  const c=drawEinsum.c;if(!c)return;
+  const ctx=c.getContext('2d');fill(ctx,D.bg2,c);
+  const ops={
+    mm:{lab:'Matrix Multiply: Cᵢₖ = Σⱼ Aᵢⱼ Bⱼₖ',str:'ij,jk→ik',
+      tensors:[{sh:[4,5],col:D.sky,nm:'A'},{sh:[5,6],col:D.ind,nm:'B'},{sh:[4,6],col:D.green,nm:'C'}]},
+    op:{lab:'Outer Product: Tᵢⱼ = aᵢ bⱼ',str:'i,j→ij',
+      tensors:[{sh:[5],col:D.sky,nm:'a'},{sh:[6],col:D.ind,nm:'b'},{sh:[5,6],col:D.green,nm:'a⊗b'}]},
+    tr:{lab:'Trace: s = Σᵢ Aⁱᵢ',str:'ii→',
+      tensors:[{sh:[5,5],col:D.ind,nm:'A'},{sh:[1],col:D.green,nm:'s'}]},
+    hm:{lab:'Hadamard: Cᵢⱼ = Aᵢⱼ Bᵢⱼ',str:'ij,ij→ij',
+      tensors:[{sh:[4,5],col:D.sky,nm:'A'},{sh:[4,5],col:D.pink,nm:'B'},{sh:[4,5],col:D.green,nm:'C'}]},
+    bm:{lab:'Batch MatMul: Cᵦᵢₖ = Σⱼ Aᵦᵢⱼ Bᵦⱼₖ',str:'bij,bjk→bik',
+      tensors:[{sh:[2,4,5],col:D.sky,nm:'A'},{sh:[2,5,6],col:D.ind,nm:'B'},{sh:[2,4,6],col:D.green,nm:'C'}]}
+  };
+  const o=ops[op]||ops.mm;
+  ctx.fillStyle=D.sky;ctx.font='bold 14px Inter';ctx.textAlign='center';
+  ctx.fillText(o.lab,c.width/2,32);
+  ctx.fillStyle=D.text3;ctx.font='12.5px JetBrains Mono';
+  ctx.fillText(`einsum: "${o.str}"`,c.width/2,54);
+  const nt=o.tensors.length,sp=c.width/(nt+1);
+  o.tensors.forEach(({sh,col,nm},si)=>{
+    const tx=sp*(si+1),ty=125;
+    const r=sh[sh.length>=2?sh.length-2:0]||(sh.length===1?sh[0]:1);
+    const cc=sh.length>=2?sh[sh.length-1]:1;
+    const cw=20,ch=18,mw=cc*cw,mh=r*ch;
+    const off=sh.length>=3?10:0;
+    if(sh.length>=3){ctx.strokeStyle=`rgba(${rgb(col)},.3)`;ctx.lineWidth=1;ctx.strokeRect(tx-mw/2+off,ty-mh/2-off,mw,mh);}
+    for(let ri=0;ri<r;ri++)for(let ci=0;ci<cc;ci++){
+      ctx.fillStyle=`rgba(${rgb(col)},${0.12+0.55*(ri*cc+ci)/(r*cc)})`;
+      ctx.fillRect(tx-mw/2+ci*cw,ty-mh/2+ri*ch,cw-1,ch-1);
+    }
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(tx-mw/2,ty-mh/2,mw,mh);
+    ctx.fillStyle=col;ctx.font='bold 13px Inter';ctx.textAlign='center';
+    ctx.fillText(nm,tx,ty+mh/2+20);
+    ctx.fillStyle=D.text3;ctx.font='11px Inter';
+    ctx.fillText(`[${sh.join('×')}]`,tx,ty+mh/2+36);
+    if(si<o.tensors.length-1){
+      ctx.fillStyle=D.text3;ctx.font='22px Inter';ctx.textAlign='center';
+      ctx.fillText(si===o.tensors.length-2?'=':'×',tx+sp/2,130);
+    }
+  });
+  ctx.textAlign='left';
+}
+
+// --- Tensor Operation ---
+function drawOp(op){
+  const c=drawOp.c;if(!c)return;
+  const ctx=c.getContext('2d');fill(ctx,D.bg2,c);
+  const labs={outer:'Outer Product: (a∘b)ᵢⱼ = aᵢbⱼ',
+    mm:'Mode-2 Product: (T×₂M)ᵢⱼₖ = ΣₗTᵢₗₖMⱼₗ',kron:'Kronecker Product: (A⊗B)'};
+  ctx.fillStyle=D.ind;ctx.font='bold 14px Inter';ctx.textAlign='center';
+  ctx.fillText(labs[op]||op,c.width/2,30);
+  const cx=c.width/2,cy=c.height/2+10;
+  function box(x,y,rows,cols,col,lbl,cw=22,ch=18){
+    for(let r=0;r<rows;r++)for(let cc=0;cc<cols;cc++){
+      ctx.fillStyle=`rgba(${rgb(col)},${0.12+0.6*(r*cols+cc)/(rows*cols)})`;
+      ctx.fillRect(x+cc*cw,y+r*ch,cw-1,ch-1);
+    }
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(x,y,cols*cw,rows*ch);
+    ctx.fillStyle=col;ctx.font='bold 12px Inter';ctx.textAlign='center';
+    ctx.fillText(lbl,x+cols*cw/2,y+rows*ch+18);
+  }
+  if(op==='outer'){
+    // a:[5], b:[6], a∘b:[5×6]
+    for(let i=0;i<5;i++){ctx.fillStyle=`rgba(${rgb(D.sky)},${0.2+0.6*i/5})`;ctx.fillRect(130,cy-42+i*18,20,17);}
+    ctx.strokeStyle=D.sky;ctx.lineWidth=2;ctx.strokeRect(130,cy-42,20,90);
+    ctx.fillStyle=D.sky;ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillText('a[5]',140,cy+60);
+    ctx.fillStyle=D.text2;ctx.font='22px Inter';ctx.fillText('∘',170,cy+10);
+    for(let j=0;j<6;j++){ctx.fillStyle=`rgba(${rgb(D.ind)},${0.2+0.6*j/6})`;ctx.fillRect(185+j*20,cy-14,19,28);}
+    ctx.strokeStyle=D.ind;ctx.lineWidth=2;ctx.strokeRect(185,cy-14,120,28);
+    ctx.fillStyle=D.ind;ctx.font='bold 12px Inter';ctx.textAlign='center';ctx.fillText('b[6]',245,cy+24);
+    ctx.fillStyle=D.text2;ctx.font='22px Inter';ctx.fillText('=',330,cy+10);
+    box(355,cy-45,5,6,D.green,'a∘b [5×6]',22,18);
+  } else if(op==='mm'){
+    box(80,cy-54,4,6,D.sky,'T [4×6×5]',22,18);
+    ctx.fillStyle=D.text2;ctx.font='22px Inter';ctx.textAlign='center';ctx.fillText('×₂',250,cy+5);
+    box(270,cy-36,3,6,D.ind,'M [3×6]',22,18);
+    ctx.fillStyle=D.text2;ctx.font='22px Inter';ctx.fillText('=',425,cy+5);
+    box(445,cy-36,4,3,D.green,'T×₂M [4×3×5]',26,18);
+  } else {
+    const n=4;
+    box(100,cy-44,n,n,D.sky,'A [4×4]',22,18);
+    ctx.fillStyle=D.text2;ctx.font='22px Inter';ctx.textAlign='center';ctx.fillText('⊗',250,cy+5);
+    box(270,cy-44,n,n,D.ind,'B [4×4]',22,18);
+    ctx.fillStyle=D.text2;ctx.font='22px Inter';ctx.fillText('=',435,cy+5);
+    const bsz=n*n,cw=7,ch=7;
+    for(let r=0;r<bsz;r++)for(let cc=0;cc<bsz;cc++){
+      const br=Math.floor(r/n),bc=Math.floor(cc/n),ir=r%n,ic=cc%n;
+      ctx.fillStyle=`rgba(${rgb(D.green)},${((br*n+bc)/(bsz))*.3+((ir*n+ic)/bsz)*.4+.1})`;
+      ctx.fillRect(455+cc*cw,cy-bsz*ch/2+r*ch,cw-1,ch-1);
+    }
+    ctx.strokeStyle=D.green;ctx.lineWidth=2;ctx.strokeRect(455,cy-bsz*ch/2,bsz*cw,bsz*ch);
+    ctx.fillStyle=D.green;ctx.font='bold 11px Inter';ctx.textAlign='center';ctx.fillText('A⊗B [16×16]',455+bsz*cw/2,cy+bsz*ch/2+18);
+  }
+  ctx.textAlign='left';
+}
+
+// --- CP Decomp ---
+function drawCP(R){
+  const c=drawCP.c;if(!c)return;
+  const ctx=c.getContext('2d');fill(ctx,D.bg2,c);
+  R=parseInt(R);
+  document.getElementById('cprv').textContent=R;
+  const dims=[5,4,6],dn=dims[0]*dims[1]*dims[2];
+  const dp=R*(dims[0]+dims[1]+dims[2]+1);
+  ctx.fillStyle=D.ind;ctx.font='bold 13.5px Inter';ctx.textAlign='center';
+  ctx.fillText(`T ≈ Σᵣ λᵣ a⁽¹⁾ᵣ ∘ a⁽²⁾ᵣ ∘ a⁽³⁾ᵣ   (R = ${R})`,c.width/2,28);
+  ctx.fillStyle=D.text2;ctx.font='12.5px Inter';
+  ctx.fillText(`Storage: dense=${dn} vs CP≈${dp} params  (${Math.round(dn/dp)}× compression)`,c.width/2,50);
+  const cols=[D.sky,D.ind,D.pink,D.green,D.amber,'#a78bfa','#fb923c','#6ee7b7'];
+  const Rshow=Math.min(R,6),sp=(c.width-80)/(Rshow+.5);
+  for(let r=0;r<Rshow;r++){
+    const tx=50+r*sp,col=cols[r];
+    // vector a1 [5]
+    for(let i=0;i<5;i++){ctx.fillStyle=`rgba(${rgb(col)},${.2+.55*Math.random()})`;ctx.fillRect(tx,64+i*16,16,15);}
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.strokeRect(tx,64,16,80);
+    // vector a2 [4]
+    for(let j=0;j<4;j++){ctx.fillStyle=`rgba(${rgb(col)},${.2+.55*Math.random()})`;ctx.fillRect(tx+22+j*18,90,17,16);}
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.strokeRect(tx+22,90,72,16);
+    if(r<Rshow-1){ctx.fillStyle=D.text3;ctx.font='18px Inter';ctx.textAlign='center';ctx.fillText('+',tx+sp/2,115);}
+  }
+  if(R>6){ctx.fillStyle=D.text3;ctx.font='13px Inter';ctx.textAlign='center';ctx.fillText(`+ ${R-6} more…`,50+6*sp+30,110);}
+  ctx.textAlign='left';
+}
+
+// --- Kernel Plot ---
+function drawKernel(type){
+  const c=drawKernel.c;if(!c)return;
+  const ctx=c.getContext('2d');fill(ctx,D.bg2,c);
+  const sig=parseFloat(document.getElementById('ks').value)/10;
+  document.getElementById('ksv').textContent=sig.toFixed(1);
+  const labs={lin:'Linear: k(0,x)=x',p2:'Poly d=2: k(0,x)=(x²+1)²',p3:'Poly d=3: k(0,x)=(x²+1)³',
+    rbf:'RBF: k(0,x)=exp(−x²/2ℓ²)',lap:'Laplacian: k(0,x)=exp(−|x|/ℓ)',rq:'Rational Quad'};
+  ctx.fillStyle=D.pink;ctx.font='bold 13.5px Inter';ctx.textAlign='center';
+  ctx.fillText(labs[type]||type,c.width/2,28);
+  const px=70,py=40,pw=c.width-100,ph=180;
+  ctx.fillStyle=D.bg3;ctx.fillRect(px,py,pw,ph);
+  ctx.strokeStyle=D.border;ctx.lineWidth=1;ctx.strokeRect(px,py,pw,ph);
+  ctx.strokeStyle=D.border;ctx.lineWidth=.7;
+  ctx.beginPath();ctx.moveTo(px,py+ph/2);ctx.lineTo(px+pw,py+ph/2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px+pw/2,py);ctx.lineTo(px+pw/2,py+ph);ctx.stroke();
+  const fns={lin:r=>r,p2:r=>(r*r+1)**2/4,p3:r=>(r*r+1)**3/8,
+    rbf:r=>Math.exp(-r*r/(2*sig*sig)),lap:r=>Math.exp(-Math.abs(r)/sig),
+    rq:r=>(1+r*r/(2*1*sig*sig))**-1};
+  const fn=fns[type]||fns.rbf;
+  ctx.strokeStyle=D.pink;ctx.lineWidth=2.5;ctx.beginPath();
+  for(let pp=0;pp<=pw;pp++){
+    const x=-3+(6)*pp/pw;
+    const y=py+ph/2-fn(x)*(ph/2-4);
+    if(pp===0)ctx.moveTo(px+pp,y);else ctx.lineTo(px+pp,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle=D.text3;ctx.font='11px Inter';ctx.textAlign='center';
+  ctx.fillText('x',px+pw/2,py+ph+16);
+  ctx.fillText('-3',px+8,py+ph/2+16);ctx.fillText('0',px+pw/2,py+ph/2+16);ctx.fillText('3',px+pw-8,py+ph/2+16);
+  ctx.textAlign='left';
+}
+
+// --- Kernel Compare ---
+function drawKC(raw){
+  const c=drawKC.c;if(!c)return;
+  const ctx=c.getContext('2d');fill(ctx,D.bg2,c);
+  const sig=raw/10;
+  document.getElementById('kcsv').textContent=sig.toFixed(1);
+  const px=64,py=28,pw=c.width-100,ph=190;
+  ctx.fillStyle=D.bg3;ctx.fillRect(px,py,pw,ph);
+  ctx.strokeStyle=D.border;ctx.lineWidth=1;ctx.strokeRect(px,py,pw,ph);
+  ctx.strokeStyle=D.border;ctx.lineWidth=.6;
+  ctx.beginPath();ctx.moveTo(px,py+ph/2);ctx.lineTo(px+pw,py+ph/2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px+pw/2,py);ctx.lineTo(px+pw/2,py+ph);ctx.stroke();
+  const ks=[
+    {nm:'RBF',fn:r=>Math.exp(-r*r/(2*sig*sig)),col:D.sky},
+    {nm:'Laplacian',fn:r=>Math.exp(-Math.abs(r)/sig),col:D.pink},
+    {nm:'Rational Quad',fn:r=>(1+r*r/(2*sig*sig))**-1,col:D.green},
+    {nm:'Matérn 3/2',fn:r=>{const t=Math.sqrt(3)*Math.abs(r)/sig;return(1+t)*Math.exp(-t);},col:D.amber},
+  ];
+  ks.forEach(k=>{
+    ctx.strokeStyle=k.col;ctx.lineWidth=2.2;ctx.beginPath();
+    for(let pp=0;pp<=pw;pp++){
+      const x=-3+6*pp/pw,y=py+ph/2-k.fn(x)*(ph/2-5);
+      if(pp===0)ctx.moveTo(px+pp,Math.max(py+2,Math.min(py+ph-2,y)));
+      else ctx.lineTo(px+pp,Math.max(py+2,Math.min(py+ph-2,y)));
+    }ctx.stroke();
+  });
+  // legend
+  ks.forEach((k,i)=>{
+    ctx.strokeStyle=k.col;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(px+8,py+14+i*22);ctx.lineTo(px+32,py+14+i*22);ctx.stroke();
+    ctx.fillStyle=D.text2;ctx.font='12px Inter';ctx.textAlign='left';ctx.fillText(k.nm,px+38,py+18+i*22);
+  });
+  ctx.fillStyle=D.text3;ctx.font='11px Inter';ctx.textAlign='center';ctx.fillText('||x−x\'||',px+pw/2,py+ph+16);
+  ctx.textAlign='left';
+}
+
+// --- Roofline ---
+function drawRoofline(op){
+  const c=drawRoofline.c;if(!c)return;
+  const ctx=c.getContext('2d');fill(ctx,D.bg2,c);
+  const px=80,py=20,pw=560,ph=210;
+  ctx.fillStyle=D.bg3;ctx.fillRect(px,py,pw,ph);
+  ctx.strokeStyle=D.border;ctx.lineWidth=1;ctx.strokeRect(px,py,pw,ph);
+  const peakF=312,bw=2.0,ridge=peakF/bw; // ~156 FLOPs/B
+  const xmin=Math.log10(.08),xmax=Math.log10(5000);
+  const ymin=Math.log10(.5),ymax=Math.log10(1000);
+  function tp(lx,ly){return{x:px+(lx-xmin)/(xmax-xmin)*pw,y:py+ph-(ly-ymin)/(ymax-ymin)*ph};}
+  // roofline
+  ctx.strokeStyle=D.sky;ctx.lineWidth=2.5;ctx.beginPath();
+  for(let i=0;i<=200;i++){
+    const lx=xmin+(xmax-xmin)*i/200,I=Math.pow(10,lx);
+    const {x,y}=tp(lx,Math.log10(Math.min(I*bw,peakF)));
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }ctx.stroke();
+  // ridge
+  const rp=tp(Math.log10(ridge),Math.log10(peakF));
+  ctx.strokeStyle=D.text3;ctx.setLineDash([5,5]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(rp.x,py);ctx.lineTo(rp.x,py+ph);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=D.text3;ctx.font='11px Inter';ctx.textAlign='center';
+  ctx.fillText(`ridge ~${Math.round(ridge)} F/B`,rp.x,py-6);
+  // operations
+  const ops={
+    gemm:{I:200,G:290,lab:'GEMM (large)'},
+    ew:{I:0.4,G:0.8,lab:'Elementwise'},
+    sm:{I:2,G:4,lab:'Softmax'},
+    ln:{I:3,G:6,lab:'LayerNorm'},
+    att:{I:0.7,G:1.4,lab:'Naïve Attention'},
+    fa:{I:20,G:38,lab:'FlashAttention'}
+  };
+  Object.entries(ops).forEach(([k,{I,G,lab}])=>{
+    const {x,y}=tp(Math.log10(I),Math.log10(G));
+    const sel=k===op;
+    ctx.beginPath();ctx.arc(x,y,sel?9:5,0,Math.PI*2);
+    ctx.fillStyle=sel?D.green:D.text3;ctx.fill();
+    if(sel){
+      ctx.fillStyle=D.green;ctx.font='bold 12px Inter';ctx.textAlign='center';
+      ctx.fillText(lab,x,y-14);
+      ctx.fillText(`I=${I} FLOPs/B`,x,y+24);
+    }
+  });
+  ctx.fillStyle=D.sky;ctx.font='12px Inter';ctx.textAlign='right';
+  ctx.fillText('A100 GPU Roofline',px+pw-5,py+16);
+  // axis labels
+  ctx.fillStyle=D.text3;ctx.font='11px Inter';ctx.textAlign='center';
+  ctx.fillText('Arithmetic Intensity (FLOPs/Byte) — log₁₀ scale',px+pw/2,py+ph+18);
+  ctx.save();ctx.translate(px-50,py+ph/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText('Perf. (TFLOPS) — log₁₀',0,0);ctx.restore();
+  // x axis ticks
+  [0.1,1,10,100,1000].forEach(v=>{
+    const {x}=tp(Math.log10(v),ymin);
+    ctx.fillStyle=D.text3;ctx.font='10px Inter';ctx.textAlign='center';
+    ctx.fillText(v,x,py+ph+14);
+    ctx.strokeStyle=D.border;ctx.lineWidth=.5;
+    ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(x,py+ph);ctx.stroke();
+  });
+  ctx.textAlign='left';
+}
+
+// ═══════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════
+buildSidebar();
+showLesson();
+</script>
+</body>
+</html>
