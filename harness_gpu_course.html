@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harness Engineering and GPU Computing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}img{max-width:100%}
+
+/* Layout: fixed module index on the left, one module at a time in a 46rem reading column; instruments (calculators, simulators) sit inline as bordered panels. */
+:root{
+  --bg:#f3f5fb; --surface:#ffffff; --ink:#141a30; --muted:#566080; --line:#d6dcec;
+  --accent:#2c43c4; --accent-soft:#e4e9fb; --spike:#c9460f; --ok:#177a47; --code-bg:#ecf0f8;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1120; --surface:#161a2d; --ink:#e6e9f6; --muted:#9aa4c2; --line:#2a3152;
+  --accent:#93a5ff; --accent-soft:#1e2548; --spike:#ff8d52; --ok:#4fc48d; --code-bg:#12162a; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0e1120; --surface:#161a2d; --ink:#e6e9f6; --muted:#9aa4c2; --line:#2a3152;
+  --accent:#93a5ff; --accent-soft:#1e2548; --spike:#ff8d52; --ok:#4fc48d; --code-bg:#12162a; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+.shell{max-width:68rem;margin:0 auto;display:grid;grid-template-columns:16.5rem minmax(0,1fr);gap:2.5rem;align-items:start}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);max-height:calc(100vh - 32px);overflow:auto;padding-right:4px}
+.brand{font:600 1.25rem/1.15 var(--display);letter-spacing:.01em;margin:0 0 .25rem}
+.brand small{display:block;font:400 .78rem/1.4 var(--body);color:var(--muted);margin-top:.35rem}
+.meter{height:6px;background:var(--line);border-radius:3px;margin:.9rem 0 .3rem;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent)}
+.meter-label{font:400 .75rem var(--mono);color:var(--muted)}
+.sync{font:400 .72rem var(--mono);color:var(--muted);margin-top:.2rem}
+nav .part{font:600 .72rem var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:1.1rem 0 .3rem}
+nav a{display:flex;gap:.5rem;align-items:baseline;padding:.28rem .5rem;border-radius:4px;color:var(--ink);text-decoration:none;font-size:.9rem;line-height:1.3}
+nav a:hover{background:var(--accent-soft)}
+nav a[aria-current="true"]{background:var(--accent);color:var(--surface)}
+nav a .tick{font:500 .7rem var(--mono);width:1.1rem;flex:none;color:var(--muted)}
+nav a.done .tick{color:var(--ok)} nav a[aria-current="true"] .tick{color:inherit}
+.navbtn{display:none}
+main{min-width:0}
+.mod{max-width:46rem}
+.js .mod{display:none} .js .mod.on{display:block}
+.eyebrow{font:500 .75rem var(--mono);color:var(--muted);letter-spacing:.04em;margin:0}
+h1{font:600 2.1rem/1.1 var(--display);margin:.2rem 0 .6rem;text-wrap:balance}
+h2{font:600 1.35rem/1.2 var(--display);margin:2.2rem 0 .5rem;text-wrap:balance}
+h3{font:600 1rem/1.3 var(--body);margin:1.5rem 0 .3rem}
+p{margin:.6rem 0} ul,ol{margin:.6rem 0;padding-left:1.3rem} li{margin:.25rem 0}
+.lede{font-size:1.06rem;color:var(--muted);margin-bottom:1.2rem}
+a{color:var(--accent)}
+code{font:400 .86em var(--mono);background:var(--code-bg);padding:.08em .3em;border-radius:3px}
+figure.code{margin:1rem 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.4rem .75rem;border-bottom:1px solid var(--line);font:500 .75rem var(--mono);color:var(--muted)}
+figure.code pre{margin:0;padding:.8rem .9rem;overflow-x:auto;font:400 .8rem/1.5 var(--mono);tab-size:4}
+figure.code pre code{background:none;padding:0;font:inherit}
+.tablewrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+th{font:600 .72rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.panel{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:1rem;margin:1.2rem 0}
+.panel>h3:first-child{margin-top:0}
+.panel .tag{font:500 .7rem var(--mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr));gap:.6rem .9rem;margin:.6rem 0}
+.controls label{display:flex;flex-direction:column;gap:.15rem;font-size:.8rem;color:var(--muted);min-width:0}
+.controls input,.controls select,textarea,.txt{font:400 .9rem var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.35rem .5rem;width:100%;min-width:0}
+textarea{resize:vertical;line-height:1.45}
+canvas{display:block;width:100%;max-width:100%;border:1px solid var(--line);border-radius:4px;background:var(--bg);margin:.6rem 0}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5rem 1rem;margin:.5rem 0 0}
+.readout div{font-size:.78rem;color:var(--muted)}
+.readout b{display:block;font:500 1.05rem var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+button{font:500 .85rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:.4rem .8rem;cursor:pointer}
+button:hover{border-color:var(--accent)} button.primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{border-left:3px solid var(--spike);padding:.1rem 0 .1rem .9rem;margin:1rem 0;color:var(--ink)}
+.note b{color:var(--spike)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.quiz{margin-top:2.4rem;border-top:1px solid var(--line);padding-top:.4rem}
+.q{margin:1rem 0} .q p{font-weight:500;margin:.2rem 0 .4rem}
+.q label{display:flex;gap:.5rem;align-items:baseline;padding:.25rem .4rem;border-radius:4px;font-size:.93rem;cursor:pointer}
+.q label.right{background:color-mix(in srgb,var(--ok) 16%,transparent)} .q label.wrong{background:color-mix(in srgb,var(--spike) 16%,transparent)}
+.q .why{font-size:.86rem;color:var(--muted);margin:.3rem 0 0 1.6rem}
+.modfoot{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line)}
+.modfoot label{display:flex;gap:.5rem;align-items:center;font-weight:500}
+.lab{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:1rem;margin:1rem 0}
+.lab h3{margin:0 0 .2rem} .lab .meta{font:400 .75rem var(--mono);color:var(--muted)}
+.lab label{display:flex;gap:.5rem;align-items:baseline;font-size:.92rem;margin:.3rem 0}
+.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.8rem;overflow-x:auto}
+mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .side{position:static;max-height:none}
+  .js nav{display:none} .js .side.open nav{display:block}
+  .js .navbtn{display:inline-block;margin-top:.7rem}
+  h1{font-size:1.7rem}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+
+<div class="shell">
+<aside class="side" id="side">
+  <p class="brand">Harness Engineering and GPU Computing<small>A course for scientific computing and production software</small></p>
+  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  <div class="meter-label" id="meter-label">Progress</div>
+  <div class="sync" id="sync">Progress saved in this browser</div>
+  <button class="navbtn" id="navbtn" type="button" aria-expanded="false">Show module index</button>
+  <nav id="nav" aria-label="Modules"></nav>
+</aside>
+
+<main id="main">
+
+<section class="mod" id="start" data-part="Course" data-title="Scope and study plan" data-hours="1">
+<p class="eyebrow">COURSE · SCOPE</p>
+<h1>Harness engineering and GPU computing for scientific work</h1>
+<p class="lede">23 modules, 10 labs and one capstone. The subject is the runtime that turns a language model into an agent, applied to numerical and scientific code (PDE and ODE solvers, CUDA kernels) and then to a production stack: R, Rust, Google Cloud, the Claude API and MCP.</p>
+
+<h2>Object of study</h2>
+<p>An agent is a model plus a harness. The harness is every part that is not the model: the loop, the tools, the context manager, the permission system, the sub-agent machinery and the extension points. Harness engineering is the design of that runtime. The primary source for Part 1 is Barbaste, Darrigol, Vu and Wiltberger, <em>Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents</em> (arXiv 2609.00006v1, July 2026), a source-code study of eleven production harnesses. Its 13 observations, 29 patterns and 18 recommendations are used here as data.</p>
+<p>The course takes a position the paper does not: the task domain is numerical and scientific code. That changes three subsystems. The verification step becomes a numerical oracle (convergence order, conserved quantities, CPU–GPU agreement). The tool set gains a compiler, a profiler and a GPU. The safety budget is spent on GPU-hours and data integrity.</p>
+
+<h2>Structure</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Part</th><th>Content</th><th class="num">Modules</th><th class="num">Reading hours</th></tr></thead>
+<tbody>
+<tr><td>1 · Harness foundations</td><td>Formal model of the loop, context cost, tool contracts, permissions, orchestration, extension, verification oracles</td><td class="num">8</td><td class="num">23</td></tr>
+<tr><td>2 · GPU computing</td><td>Execution model, CUDA C, memory and roofline, parallel patterns, PDE/ODE/SDE kernels, a network of Izhikevich neurons, libraries, profiling</td><td class="num">8</td><td class="num">35</td></tr>
+<tr><td>3 · Harness for GPU science</td><td>Research harness (147 lines, tested), measured optimization loops, remote GPUs and schedulers</td><td class="num">3</td><td class="num">12</td></tr>
+<tr><td>4 · Production stack</td><td>Claude API adapter with caching and cost accounting, MCP servers in Rust, Google Cloud as execution and safety layer, R as deterministic engine and oracle</td><td class="num">4</td><td class="num">11</td></tr>
+<tr><td>5 · Practice</td><td>10 labs with acceptance criteria and a capstone</td><td class="num">1</td><td class="num">62</td></tr>
+<tr><td>Annex</td><td>Sources and reading list</td><td class="num">1</td><td class="num">1</td></tr>
+</tbody></table></div>
+
+<div class="panel" id="planner">
+<span class="tag">Instrument · study plan</span>
+<h3>Schedule from weekly hours</h3>
+<div class="controls">
+  <label>Hours per week<input id="pl-h" type="number" min="1" max="60" value="8"></label>
+  <label>Start date<input id="pl-d" type="date"></label>
+</div>
+<div class="tablewrap"><table id="pl-t"><thead><tr><th>Part</th><th class="num">Hours</th><th class="num">Weeks</th><th>Ends</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<h2>Assumed background</h2>
+<ul>
+<li>Dynamical systems, ODE/PDE numerics, probability and stochastic processes at MSc level. Derivations are stated, not motivated from first principles.</li>
+<li>C and Python. No prior CUDA.</li>
+</ul>
+
+<h2>Hardware required</h2>
+<p>Parts 1, 3.1 and 4 and Labs 1–3 and 9–10 run on any laptop. Part 2 and Labs 4–8 need an NVIDIA GPU. The course was prepared on a machine without one, which is why the CUDA sources below are marked as not executed.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Use</th><th>Constraint</th></tr></thead>
+<tbody>
+<tr><td>Hosted notebook with a Tesla T4 (Colab, Kaggle)</td><td>Labs 4–8. <code>nvcc</code> is preinstalled; write files with <code>%%writefile</code> and build with <code>!nvcc</code></td><td>Session time limits; quotas change, check the current terms</td></tr>
+<tr><td>Laptop or desktop with an NVIDIA GPU, Linux or Windows with WSL2</td><td>All GPU labs. CUDA in WSL2 uses the Windows host driver</td><td>Older architectures have been removed from recent CUDA toolkit releases: install a toolkit whose release notes list the card's compute capability, and confirm with <code>nvidia-smi</code>. Double precision is slow on consumer cards</td></tr>
+<tr><td>Rented GPU instance over SSH</td><td>Labs 7–8 and the capstone; the harness runs locally and executes remotely (module 3.3)</td><td>Cost per hour; needs the budget limits of module 1.5</td></tr>
+<tr><td>Any modern GPU through Metal or WebGPU compute shaders</td><td>Practice of the execution model only (grids of threads, buffers, data races)</td><td>Not CUDA; different API and tooling</td></tr>
+</tbody></table></div>
+
+<h2>Status of the code in this course</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>File</th><th>Check performed on 2026-12-01</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>harness.py</code></td><td>Run against a scripted model: edit, vetoed stop, failing and passing verification, repeated-call stop, forbidden command, timeout, turn cap, compaction</td><td>All pass (Python 3.10)</td></tr>
+<tr><td><code>claude_adapter.py</code></td><td>Byte-compiled only</td><td><strong>Not run</strong>: no SDK installation or API credential on the build machine. Lab 2 is where you confirm it</td></tr>
+<tr><td><code>check_order.R</code></td><td>Run with R 4.2.2 against <code>heat</code></td><td>PASS, exit status 0</td></tr>
+<tr><td><code>heat.c</code></td><td>Compiled with clang 14, run at N = 17, 33, 65, 129</td><td>Observed order 2.01, 2.00, 2.00</td></tr>
+<tr><td><code>izh.c</code></td><td>Compiled and run for 1000 ms</td><td>7.39 Hz excitatory, 6.96 Hz inhibitory, 7306 spikes</td></tr>
+<tr><td><code>saxpy.cu</code>, <code>reduce.cu</code>, <code>heat.cu</code>, <code>izh.cu</code></td><td>Syntax-checked with clang against a stub of <code>cuda_runtime.h</code></td><td>Parse without errors. <strong>Not compiled with nvcc and not executed</strong>: no NVIDIA GPU was available. Lab 4 is where you confirm them</td></tr>
+</tbody></table></div>
+<p class="note"><b>Dated facts.</b> Tool counts, version numbers, star counts and feature lists quoted from the paper are pinned to July 2026. The paper states that such inventory claims decay within weeks and that its structural claims (loop taxonomy, subsystem anatomy, absence of agent frameworks and of embedding retrieval over code) are the durable part. Prices and GPU datasheet values in the calculators are editable defaults, not current quotes.</p>
+</section>
+
+<!-- ============================ PART 1 ============================ -->
+
+<section class="mod" id="anatomy" data-part="1 · Harness foundations" data-title="Definition and the seven subsystems" data-hours="2">
+<p class="eyebrow">1.1 · 2 H</p>
+<h1>Definition and the seven subsystems</h1>
+<p class="lede">The harness is the layer that wraps a language model and turns it into an agent able to act on a repository. Every system in the paper's corpus takes a position on the same seven subsystems, from a 100-line research baseline to a 1.1-million-line Rust workspace.</p>
+
+<h2>Boundary of the term</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Term</th><th>Relation to a harness</th></tr></thead>
+<tbody>
+<tr><td>Scaffold</td><td>The structural code (loop, registries). The harness is the shipped runtime that embeds it</td></tr>
+<tr><td>Agentic framework (LangChain, AutoGen, CrewAI)</td><td>A library imported to build an agent. A harness is a runtime the developer works inside. 0 of 11 corpus systems import one</td></tr>
+<tr><td>Evaluation harness (SWE-bench)</td><td>Wraps an agent to run it on tasks. An agent harness wraps a model to make it act</td></tr>
+<tr><td>Orchestrator or meta-harness (Omnigent)</td><td>Coordinates harnesses from above and has no editing loop of its own</td></tr>
+</tbody></table></div>
+
+<h2>Subsystem map</h2>
+<p>Select a subsystem. Each entry gives its role, the smallest and largest implementation the paper observed, and what the subsystem has to do when the repository is a numerical code.</p>
+<div class="panel">
+<span class="tag">Instrument · subsystem map</span>
+<div class="chips" id="sub-chips" role="group" aria-label="Subsystems"></div>
+<div id="sub-detail"></div>
+</div>
+
+<h2>Size is not task performance</h2>
+<p>Observation 1 of the paper: the corpus spans three orders of magnitude in code size on similar tasks, and loop sophistication does not predict benchmark results. Mini-SWE-Agent (about 5 000 lines, one bash tool, a linear <code>while</code>) self-reports results on SWE-bench Verified in the same range as systems of 500 000 lines and more. The paper stresses that these figures are self-reported on different models and dates. The mass of the large systems is safety, user interface, extension surfaces, clients and transport.</p>
+<p>Consequence for this course: the minimal harness of module 3.1 is 147 lines, and the engineering effort goes into the two parts a benchmark does not measure and a scientist depends on, the verification oracle and the resource limits.</p>
+
+<h2>Two findings that hold across all eleven systems</h2>
+<ul>
+<li><strong>No general agent framework in any agent runtime.</strong> Every loop is hand-written in the host language's own async primitives (asyncio, Promises, Tokio). The paper checked manifests and imports across about 4 million lines, twice, three months apart.</li>
+<li><strong>No embedding-based retrieval over code.</strong> Retrieval is deterministic: ripgrep, glob, tree-sitter, and Markdown context files discovered by walking the directory tree. Code changes every minute, so a pre-computed index is stale by construction, and paths, symbols and types carry structure that similarity search does not reproduce.</li>
+</ul>
+<div class="quiz" data-quiz="anatomy"></div>
+</section>
+
+<section class="mod" id="loop" data-part="1 · Harness foundations" data-title="The agent loop as a stochastic control process" data-hours="4">
+<p class="eyebrow">1.2 · 4 H</p>
+<h1>The agent loop as a stochastic control process</h1>
+<p class="lede">The loop alternates model inference with action execution and owns the stop conditions. Written as a controlled stochastic process, it shows which objects the harness engineer designs when the model is fixed.</p>
+
+<h2>Formal model</h2>
+<p>Let \(e_t\) be the environment state (files, processes, GPU memory, job queue) and \(c_t\) the context, the message list sent to the model at turn \(t\). With model parameters \(\theta\) fixed:</p>
+$$a_t \sim \pi_\theta(\,\cdot \mid c_t),\qquad a_t \in \mathcal{A}(c_t)$$
+$$e_{t+1} = f(e_t, a_t),\qquad o_{t+1} = g(e_{t+1}, a_t)$$
+$$c_{t+1} = \kappa\big(c_t \oplus a_t \oplus o_{t+1}\big),\qquad \tau = \inf\{t : \text{stop}(c_t, a_t)\}$$
+<p>This is a partially observed Markov decision process in which the model never sees \(e_t\), only \(c_t\). The harness defines four objects:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Object</th><th>Meaning</th><th>Subsystem</th><th>Module</th></tr></thead>
+<tbody>
+<tr><td>\(\mathcal{A}(c_t)\)</td><td>Admissible actions: tools exposed, permission decisions</td><td>Tools, safety</td><td>1.4, 1.5</td></tr>
+<tr><td>\(g\)</td><td>Observation function: what a tool returns and how it is truncated</td><td>Tools</td><td>1.4</td></tr>
+<tr><td>\(\kappa\)</td><td>Memory update: append, compaction, persistent memory</td><td>Context</td><td>1.3</td></tr>
+<tr><td>\(\tau\)</td><td>Stopping time: model stop, vetoes, caps, stuck detection</td><td>Loop, verification</td><td>1.2, 1.8</td></tr>
+</tbody></table></div>
+<p>Harness engineering is the choice of \((\mathcal{A}, g, \kappa, \tau)\) at fixed \(\pi_\theta\). Prompt text enters through \(c_0\). The paper's cited ablation (Lin et al., Agentic Harness Engineering) measured the contributions on SWE-bench Verified from a bash-only seed: tools +3.3 points, middleware +2.2, long-term memory +5.6, system prompt alone −2.3.</p>
+
+<h2>Reliability over a long horizon</h2>
+<p>A first-order model: a task needs \(n\) productive turns; each turn is productive with probability \(p\); each turn carries a hazard \(q\) of an unrecoverable error (a wrong result accepted as right, a deleted file, a context that lost the goal). The probability of finishing within a cap of \(T\) turns is</p>
+$$P(\text{success}) = \sum_{k=n}^{T} \binom{k-1}{n-1}\, p^{\,n}(1-p)^{k-n}\,(1-q)^{k}$$
+<p>The expected number of turns without the hazard is \(n/p\), so success scales like \((1-q)^{n/p}\): it decays exponentially in task length. The two levers are therefore \(q\) and \(p\), not the cap. A verification oracle converts silent errors into visible, recoverable ones and lowers \(q\). Context management keeps \(p\) from falling as the history grows.</p>
+<div class="panel">
+<span class="tag">Instrument · loop reliability</span>
+<h3>Monte Carlo of the loop model, 4 000 runs</h3>
+<div class="controls">
+  <label>Productive turns needed n<input id="lp-n" type="number" min="1" max="200" value="25"></label>
+  <label>P(turn is productive) p<input id="lp-p" type="number" min="0.05" max="1" step="0.05" value="0.6"></label>
+  <label>Unrecoverable hazard per turn q<input id="lp-q" type="number" min="0" max="0.2" step="0.002" value="0.01"></label>
+  <label>Turn cap T<input id="lp-t" type="number" min="1" max="1000" value="90"></label>
+</div>
+<canvas id="lp-c" height="170" aria-label="Histogram of turns to completion"></canvas>
+<div class="readout">
+  <div>Success <b id="lp-s">–</b></div><div>Lost to hazard <b id="lp-h">–</b></div>
+  <div>Hit the cap <b id="lp-cap">–</b></div><div>Median turns on success <b id="lp-m">–</b></div>
+</div>
+<p style="font-size:.85rem;color:var(--muted)">Set q to 0.01 and then 0.002 with the other values fixed. The difference is the measurable value of an oracle that catches four of five silent errors.</p>
+</div>
+
+<h2>Loop paradigms observed in the corpus</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Paradigm</th><th>Systems</th><th>Mechanism</th></tr></thead>
+<tbody>
+<tr><td>Iterative action–observation</td><td>9 of 11</td><td>Prompt, inference, tool execution, observation; repeat until the model emits no tool call</td></tr>
+<tr><td>Reflection-augmented</td><td>Aider</td><td>After each edit: syntax check, compile check, flake8, tests; failures re-invoke the model, up to 3 reflections</td></tr>
+<tr><td>Coordinator–worker overlay</td><td>Claude Code, Codex; gated in Hermes</td><td>A parent dispatches workers and synthesizes; phases Research, Synthesis, Implementation, Verification</td></tr>
+</tbody></table></div>
+
+<h2>Stop conditions and stuck detection</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>System</th><th>Stop</th><th>Stuck detection</th></tr></thead>
+<tbody>
+<tr><td>Mini-SWE-Agent</td><td>Exit message</td><td>Step limit, cap on consecutive malformed responses, wall clock</td></tr>
+<tr><td>Gemini CLI</td><td>End of turn or 100 turns</td><td>SHA-256: 5 identical tool calls or 10 identical chunks; LLM self-check after 30 turns</td></tr>
+<tr><td>Hermes</td><td>Text response unless a stop-guard vetoes; 90-iteration budget</td><td>Hash of tool name and sorted arguments: warn at 2 identical failures, halt at 8 (halt ships disabled)</td></tr>
+<tr><td>OpenCode</td><td>No tool calls; no default step cap</td><td>3 byte-identical calls raise a permission question to the user</td></tr>
+<tr><td>OpenHands</td><td>State FINISHED</td><td>5 enumerated scenarios (repeated pairs, repeated errors, monologue, alternation, context-error loop)</td></tr>
+<tr><td>Claude Code, Codex, Pi</td><td>End of turn</td><td>None</td></tr>
+</tbody></table></div>
+<p>Recommendation 18 of the paper: ship the cheap caps, which cost about a dozen lines, and do not build elaborate detection first. The harness of module 3.1 uses a turn cap, a cost cap and a three-identical-calls stop.</p>
+
+<h2>Concurrency of tool calls</h2>
+<p>When a response contains several tool calls, the harness may run them in parallel. Claude Code partitions by a boolean per tool (read-only tools opt in). OpenHands locks by declared resource (file, terminal, browser), so only calls on the same resource serialize. For scientific work the second design is the correct one because a GPU is a resource: two benchmark runs on the same device invalidate each other's timings. Declare <code>gpu:0</code> as a resource and serialize on it.</p>
+
+<h2>Inner loop and outer loop</h2>
+<p>Harness engineering builds the inner action–observation cycle. The practice named loop engineering in June 2026 composes that cycle into outer loops that prompt, verify and re-run the agent without a person writing each turn. The corpus shows the junction as the outer verification loop pattern: OpenHands runs an LLM judge over each finished run and re-prompts or stops; Hermes rewrites a text-only final answer into a continuation when the turn changed code files without fresh verification evidence. Modules 1.8 and 3.2 build both for numerical code.</p>
+<div class="quiz" data-quiz="loop"></div>
+</section>
+
+<section class="mod" id="context" data-part="1 · Harness foundations" data-title="Context budget, compaction and token cost" data-hours="3">
+<p class="eyebrow">1.3 · 3 H</p>
+<h1>Context budget, compaction and token cost</h1>
+<p class="lede">Every turn re-sends the whole context. Input cost is therefore quadratic in the number of turns unless the harness caches the prefix and compacts the history.</p>
+
+<h2>Cost model</h2>
+<p>Let \(S\) be the fixed prefix (system prompt and tool schemas), \(k\) the tokens appended per turn (model output plus tool results) and \(T\) the number of turns. Without compaction the context at turn \(t\) is \(S + k(t-1)\) and the total input is</p>
+$$N_{\text{in}} = \sum_{t=1}^{T}\big(S + k(t-1)\big) = TS + \tfrac{1}{2}kT(T-1)$$
+<p>With prefix caching, the part of the context already sent on the previous turn is billed at a read multiplier \(r \ll 1\) and only the new \(k\) tokens at a write multiplier \(w \ge 1\):</p>
+$$N_{\text{eff}} \approx wS + \sum_{t=2}^{T}\Big(r\big(S + k(t-2)\big) + wk\Big)$$
+<p>The quadratic term survives but is multiplied by \(r\). Caching requires a byte-stable prefix. That requirement explains several designs in the corpus: Claude Code splits the prompt at a static/dynamic boundary and hashes the static part; Hermes normalizes tool-call JSON and freezes its memory snapshot per session; a compaction rewrites the history and so invalidates the cache from that point.</p>
+
+<div class="panel">
+<span class="tag">Instrument · context and cost</span>
+<h3>Context size per turn and cumulative cost</h3>
+<div class="controls">
+  <label>Fixed prefix S (tokens)<input id="cx-s" type="number" value="12000" min="0" step="1000"></label>
+  <label>Appended per turn k (tokens)<input id="cx-k" type="number" value="2500" min="100" step="100"></label>
+  <label>Turns T<input id="cx-t" type="number" value="120" min="2" max="2000"></label>
+  <label>Context window W (tokens)<input id="cx-w" type="number" value="200000" step="10000"></label>
+  <label>Compact at fraction of W<input id="cx-f" type="number" value="0.5" min="0.1" max="1" step="0.05"></label>
+  <label>History kept verbatim (fraction)<input id="cx-keep" type="number" value="0.3" min="0" max="0.9" step="0.05"></label>
+  <label>Summary size (tokens)<input id="cx-sum" type="number" value="3000" step="500"></label>
+  <label>Output per turn (tokens)<input id="cx-o" type="number" value="600" step="100"></label>
+  <label>Input price ($ per 10⁶ tokens)<input id="cx-pi" type="number" value="3" step="0.5"></label>
+  <label>Output price ($ per 10⁶ tokens)<input id="cx-po" type="number" value="15" step="0.5"></label>
+  <label>Cache read multiplier r<input id="cx-r" type="number" value="0.1" step="0.05" min="0" max="1"></label>
+  <label>Cache write multiplier w<input id="cx-cw" type="number" value="1.25" step="0.05" min="1" max="2"></label>
+</div>
+<canvas id="cx-c" height="190" aria-label="Context size per turn"></canvas>
+<div class="readout">
+  <div>Compactions <b id="cx-n">–</b></div><div>Input tokens sent <b id="cx-in">–</b></div>
+  <div>Cost without cache <b id="cx-c0">–</b></div><div>Cost with cache <b id="cx-c1">–</b></div>
+  <div>Cost, no compaction, no cache <b id="cx-c2">–</b></div>
+</div>
+<p style="font-size:.85rem;color:var(--muted)">Prices and multipliers are example values. Replace them with your provider's price sheet.</p>
+</div>
+
+<h2>Compaction parameters in the corpus</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>System</th><th>Trigger</th><th>Kept</th><th>Distinct trait</th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td>Within 13 000 tokens of the effective window</td><td>Summary; up to 5 files restored (50 000-token budget)</td><td>Images stripped; boundary message separates old history</td></tr>
+<tr><td>Gemini CLI</td><td>50 % of the token limit</td><td>Most recent 30 % verbatim</td><td>Pipeline of processors; per-file levels FULL, PARTIAL, SUMMARY, EXCLUDED</td></tr>
+<tr><td>Hermes</td><td>50 % of context minus max-tokens, 64K floor</td><td>First 3 messages and a token-budgeted tail</td><td>Compaction ends the session and opens a child linked by parent id; no history is destroyed</td></tr>
+<tr><td>Pi</td><td>Window − 16 384</td><td>20K recent</td><td>Previous summary is merged, not regenerated; session is an append-only tree</td></tr>
+<tr><td>OpenCode</td><td>Input limit minus reserved output; chars/4 estimate</td><td>Last 2 user turns</td><td>Fixed sections: Objective, Important Details, Work State, Next Move, Relevant Files</td></tr>
+<tr><td>Aider</td><td>History over 1024 tokens</td><td>Most recent half</td><td>Recursive halving, up to 3 levels, with a cheaper model</td></tr>
+<tr><td>Mini-SWE-Agent</td><td>None</td><td>Everything</td><td>Linear, unbounded history</td></tr>
+</tbody></table></div>
+<p>Recommendation 7 of the paper condenses this: a fixed-buffer trigger, a verbatim recent tail, incremental merging of summaries, and the same routine fired reactively on a context-overflow error.</p>
+
+<h2>Rule for numerical work: the observation function bounds \(k\)</h2>
+<p>The dominant term is \(k\), and \(k\) is set by tool output. A solver log of 10⁵ lines is on the order of 10⁶ tokens; a printed 512 × 512 array is larger. Three rules:</p>
+<ol>
+<li>No tool returns raw arrays. Return shape, dtype, min, max, mean, norm, count of NaN and Inf, and the path where the data is stored.</li>
+<li>Logs are returned head and tail with the middle elided, and the tool states how many characters were dropped. <code>clip()</code> in <code>harness.py</code> does this at 8 000 characters.</li>
+<li>Measured numbers survive compaction. The compaction prompt in <code>harness.py</code> says so explicitly, because a summary that drops a baseline timing forces a re-run.</li>
+</ol>
+
+<h2>Persistent memory across sessions</h2>
+<p>Observation 5: with compaction converged, systems now differ in who writes long-term memory and who reviews it. Codex runs a background sub-agent that extracts and consolidates memories into a git-tracked directory. Gemini CLI writes proposed memory patches to an inbox that the user approves. Hermes keeps two size-capped Markdown files (2 200 and 1 375 characters). None of the eleven uses embeddings as the primary memory store. For a research repository the equivalent is a lab notebook file the agent appends to and a human reads: date, hypothesis, command, measured result, decision.</p>
+<div class="quiz" data-quiz="context"></div>
+</section>
+
+<section class="mod" id="tools" data-part="1 · Harness foundations" data-title="Tool interface and file-editing contracts" data-hours="3">
+<p class="eyebrow">1.4 · 3 H</p>
+<h1>Tool interface and file-editing contracts</h1>
+<p class="lede">Tools define the action set \(\mathcal{A}\) and the observation function \(g\). The corpus ranges from one shell tool to 109 tools. The paper's recommendation is to start with a shell and add a tool only in response to an observed failure.</p>
+
+<h2>Tool counts, July 2026</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>System</th><th class="num">Built-in tools</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Mini-SWE-Agent</td><td class="num">1</td><td>bash only</td></tr>
+<tr><td>Pi</td><td class="num">7</td><td>4 exposed by default</td></tr>
+<tr><td>Mistral Vibe</td><td class="num">12+</td><td>bash parsed with tree-sitter before execution</td></tr>
+<tr><td>OpenCode</td><td class="num">17</td><td>Tool set swapped per model family</td></tr>
+<tr><td>Codex</td><td class="num">25–30</td><td>Deferred loading with a BM25 search tool</td></tr>
+<tr><td>Claude Code</td><td class="num">43</td><td>Deferred loading; a core subset in the initial prompt</td></tr>
+<tr><td>Hermes</td><td class="num">69</td><td>Visibility scoped per platform</td></tr>
+<tr><td>OpenClaw</td><td class="num">109+</td><td>Messaging gateway, not a code editor</td></tr>
+</tbody></table></div>
+<p>Every tool schema is sent on every turn and adds to \(S\). Recommendation 4: above about 15 tools, hide the rest behind a search tool. Hermes collapses external tool schemas into three bridge tools when they would exceed 10 % of the context window.</p>
+
+<h2>Contract of a tool</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Element</th><th>Requirement</th></tr></thead>
+<tbody>
+<tr><td>Name and description</td><td>State what it does, when to use it and the units of every argument. The description is prompt text</td></tr>
+<tr><td>Input schema</td><td>Typed, validated before execution. Reject, do not guess</td></tr>
+<tr><td>Output</td><td>Bounded in size, text, with the exit status first. Errors are returned as text to the model, not raised to the loop</td></tr>
+<tr><td>Side-effect class</td><td>Read-only, mutating, or external. Used by the scheduler (parallelism) and the permission layer</td></tr>
+<tr><td>Resources</td><td>What it locks: a file path, a terminal, a GPU</td></tr>
+<tr><td>Time limit</td><td>A wall-clock cap enforced by the harness</td></tr>
+</tbody></table></div>
+
+<h2>File-editing strategies</h2>
+<p>Observation 4: the editing strategy is one of the main determinants of code-modification accuracy. The corpus implements eight strategies in three families.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Family</th><th>Systems</th><th>Mechanism</th><th>Suited to</th></tr></thead>
+<tbody>
+<tr><td>Exact unique-substring replacement</td><td>Claude Code, Mistral Vibe (migrated to it mid-2026), Pi (adds Unicode and whitespace canonicalization)</td><td>The search string must occur exactly once; otherwise an error with guidance</td><td>Frontier models</td></tr>
+<tr><td>Fuzzy cascade</td><td>OpenCode (9 stages, Levenshtein 0.65), Hermes (9 strategies), Aider (relative indentation plus diff-match-patch at 0.95)</td><td>Exact match first, then progressively looser matching</td><td>Open or weaker models</td></tr>
+<tr><td>Patch language</td><td>Codex (<code>*** Begin Patch</code>), OpenCode for GPT-family models</td><td>A constrained diff format, optionally grammar-constrained</td><td>Models trained on that format</td></tr>
+<tr><td>Model-assisted repair</td><td>Gemini CLI</td><td>After the matching cascade fails, a second model call repairs the old/new pair</td><td>Any; costs an extra call</td></tr>
+</tbody></table></div>
+<p>Recommendation 5: never edit by line number. Models drift on line numbers more than on context. <code>search_replace</code> in <code>harness.py</code> implements the exact contract in 6 lines.</p>
+
+<h2>Tool set for a numerical repository</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Tool</th><th>Returns</th><th>Class</th><th>Reason it is not left to the shell</th></tr></thead>
+<tbody>
+<tr><td><code>sh(cmd, timeout)</code></td><td>Exit code, clipped stdout and stderr</td><td>Mutating</td><td>Baseline; everything below can be added later</td></tr>
+<tr><td><code>verify()</code></td><td>Pass or fail with the failing check and its numbers</td><td>Read-only</td><td>The harness tracks whether it passed since the last edit (module 1.8)</td></tr>
+<tr><td><code>build(target)</code></td><td>First 20 compiler diagnostics, deduplicated</td><td>Mutating</td><td>Template errors in C++ and CUDA produce thousands of lines</td></tr>
+<tr><td><code>run_case(name, timeout_s)</code></td><td>Wall time, exit code, path of the output file</td><td>Mutating, locks <code>gpu:0</code></td><td>Serializes GPU use; enforces the time limit</td></tr>
+<tr><td><code>summarize(path)</code></td><td>Per dataset: shape, dtype, min, max, mean, L2 norm, NaN count</td><td>Read-only</td><td>Keeps arrays out of the context</td></tr>
+<tr><td><code>gpu_status()</code></td><td>Memory used and total, utilization, temperature, running processes</td><td>Read-only</td><td>Parses <code>nvidia-smi --query-gpu=... --format=csv</code> into 3 lines</td></tr>
+<tr><td><code>bench(case, repeats)</code></td><td>Median, minimum and standard deviation of wall time</td><td>Mutating, locks <code>gpu:0</code></td><td>Fixes the measurement protocol (module 3.2)</td></tr>
+</tbody></table></div>
+<p>Start with <code>sh</code> and <code>verify</code>. Add each of the others the first time the transcript shows the failure it prevents.</p>
+<div class="quiz" data-quiz="tools"></div>
+</section>
+
+<section class="mod" id="safety" data-part="1 · Harness foundations" data-title="Permissions, sandboxing and resource limits" data-hours="3">
+<p class="eyebrow">1.5 · 3 H</p>
+<h1>Permissions, sandboxing and resource limits</h1>
+<p class="lede">The permission system decides what runs, what asks and what is forbidden. The sandbox limits what a running command can reach. The paper finds both to be choices, not consequences of system size.</p>
+
+<h2>Layered decision structure</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Layer</th><th>Claude Code</th><th>Codex</th></tr></thead>
+<tbody>
+<tr><td>Static rules</td><td>PreToolUse hook pattern matching</td><td>Starlark <code>prefix_rule</code> and <code>network_rule</code>, with inline examples validated when the policy is parsed</td></tr>
+<tr><td>Hooks</td><td>Same layer</td><td>Lifecycle hooks with the same event names as Claude Code</td></tr>
+<tr><td>Model-based review</td><td>Permission classifier: allow, ask, deny</td><td>Guardian session; strict JSON verdict; fails closed on timeout or malformed output</td></tr>
+<tr><td>Backstop</td><td>Interactive dialog; background sub-agents get denials instead of prompts</td><td>OS sandbox: Bubblewrap on Linux, Seatbelt on macOS, restricted tokens on Windows</td></tr>
+</tbody></table></div>
+<p>Other positions in the corpus: Gemini CLI has four approval modes (PLAN, DEFAULT, AUTO_EDIT, YOLO) with a per-mode TOML sandbox policy. OpenCode parses every shell command with tree-sitter and scopes an "always allow" grant by command arity, so the grant reads <code>git commit *</code> and not all of <code>git</code>. Hermes ships no OS isolation and keeps a floor of 12 command patterns (<code>rm -rf /</code>, <code>mkfs</code>, <code>dd</code> to block devices, fork bombs, shutdown) that the auto-approve mode cannot disable; the flag is frozen at import so injected text cannot change it at run time. Pi ships no sandbox and documents why: a partial in-process sandbox would be mistaken for a security boundary.</p>
+
+<div class="panel">
+<span class="tag">Instrument · rule evaluation</span>
+<h3>Prefix rules with precedence forbid &gt; prompt &gt; allow</h3>
+<p style="font-size:.88rem;color:var(--muted);margin-top:0">One rule per line: a decision and a command prefix. A command with no matching rule is prompted. This mirrors the shape of Codex's prefix rules, not their syntax.</p>
+<textarea id="pol-rules" rows="9" spellcheck="false" aria-label="Rules">allow git status
+allow git diff
+allow nvidia-smi
+allow make check
+allow nvcc
+prompt git push
+prompt sbatch
+forbid rm -rf
+forbid scancel -u</textarea>
+<div class="controls"><label>Command<input id="pol-cmd" type="text" value="git push origin main" spellcheck="false"></label></div>
+<div class="readout"><div>Decision <b id="pol-out">–</b></div><div>Matching rule <b id="pol-rule" style="font-size:.85rem">–</b></div></div>
+<p style="font-size:.85rem;color:var(--muted)">Try <code>make check &amp;&amp; rm -rf build</code>. A prefix rule allows it. This is the reason OpenCode and Mistral Vibe parse the command into its parts before matching.</p>
+</div>
+
+<h2>Threats specific to research computing</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Threat</th><th>Example</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>Loss of data that cannot be regenerated</td><td>Deleting a results directory that took 400 GPU-hours</td><td>Results directory mounted read-only for the agent; writes go to a scratch directory; forbidden-pattern floor</td></tr>
+<tr><td>Unbounded spending</td><td>A sweep that submits 2 000 jobs; a loop that never converges</td><td>Caps on turns and cost; cap on jobs submitted per session; wall-clock limit per tool call</td></tr>
+<tr><td>Result that is wrong and accepted</td><td>A test tolerance loosened until it passes</td><td>Oracle files outside the agent's write scope (module 1.8)</td></tr>
+<tr><td>Credential exposure</td><td>API keys or SSH keys printed into the transcript</td><td>Environment scrubbing before each command (Gemini CLI removes variables matching TOKEN, SECRET, KEY, AUTH, CREDENTIAL)</td></tr>
+<tr><td>Instructions inside data</td><td>A downloaded README or paper that contains text addressed to the agent</td><td>Wrap external content in markers that declare it data (Hermes, OpenHands); no network by default</td></tr>
+</tbody></table></div>
+
+<h2>Sandbox options</h2>
+<p>A native OS sandbox is one of the most code-expensive components where it is built (Observation 6). Two ways to get isolation without writing one: run the agent's commands inside a container with only the repository and a scratch directory mounted, or execute on a disposable remote machine (module 3.3). Hermes takes this route with six execution backends (local, Docker, SSH, Singularity, Modal, Daytona).</p>
+
+<h2>Recommended configuration for this course</h2>
+<ol>
+<li>A floor of forbidden patterns in code, which no flag disables (<code>FORBIDDEN</code> in <code>harness.py</code>).</li>
+<li>Limits as numbers: turns, cost, seconds per command, and GPU-hours when a scheduler is involved.</li>
+<li>Policy as a data file kept in the repository, reviewed like code (Recommendation 11).</li>
+<li>Commands executed in a container or on a remote box, with the results directory read-only.</li>
+</ol>
+<div class="quiz" data-quiz="safety"></div>
+</section>
+
+<section class="mod" id="orchestration" data-part="1 · Harness foundations" data-title="Sub-agents, protocols and fan-out" data-hours="2">
+<p class="eyebrow">1.6 · 2 H</p>
+<h1>Sub-agents, protocols and fan-out</h1>
+<p class="lede">Nine of the eleven systems can spawn sub-agents. The paper identifies six patterns and one consistent result: a harness coordinates its own sub-agents in-process, and uses standard protocols only at its outer boundary.</p>
+
+<h2>Six orchestration patterns</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Pattern</th><th>Systems</th><th>Isolation and return</th></tr></thead>
+<tbody>
+<tr><td>Single agent</td><td>Mini-SWE-Agent, Aider, Pi core</td><td>No spawn tool</td></tr>
+<tr><td>Sequential delegation</td><td>Mistral Vibe</td><td>Parent blocks on one child with fresh history; only read-only profiles can be delegated to</td></tr>
+<tr><td>Parallel child sessions</td><td>OpenHands, OpenCode</td><td>Separate conversations run concurrently; summary returned</td></tr>
+<tr><td>Thread tree with fan-out</td><td>Codex</td><td>Fork mode sets inherited history (full or last N turns); <code>spawn_agents_on_csv</code> starts one sub-agent per CSV row under a shared JSON result schema</td></tr>
+<tr><td>Recursive composition</td><td>Claude Code</td><td>Context forked on 6 dimensions; the rendered system prompt is shared so the prompt cache is reused; workers limited to 16 tools</td></tr>
+<tr><td>Registry plus cross-process protocol</td><td>Gemini CLI, OpenClaw, Hermes swarm</td><td>Named agent definitions; remote agents over A2A or ACP; Hermes coordinates subprocesses through a SQLite table</td></tr>
+</tbody></table></div>
+
+<h2>Cost</h2>
+<p>Anthropic's multi-agent research case study, cited by the paper, reports about 15 times the tokens of a single chat interaction, and warns that most coding tasks have fewer parallelizable parts than research tasks. Recommendation 12: stay single-agent until there is a concrete breadth-first phase where isolated parallel contexts beat serial search.</p>
+
+<h2>Three uses that pay off in scientific computing</h2>
+<ol>
+<li><strong>Parameter sweeps.</strong> One row per configuration, one sub-agent or one plain job per row, and a result schema fixed in advance (<code>{case, converged, wall_s, error_norm}</code>). If the per-row work needs no judgment, use a job array and no agents.</li>
+<li><strong>Independent verification.</strong> A second agent that sees only the diff and the oracle output and must state whether the change is correct. Omnigent's example configuration requires the reviewer to be a different vendor's model from the implementer.</li>
+<li><strong>Literature and code reading.</strong> Several read-only agents each summarize one paper or one module into a fixed template; the parent receives the summaries, not the sources.</li>
+</ol>
+<p class="note"><b>GPU contention.</b> Parallel sub-agents that share one GPU corrupt each other's benchmarks and can exhaust device memory. Either give each worker its own device or let workers edit and reason in parallel while all GPU runs go through one serialized tool.</p>
+
+<h2>Protocols</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Protocol</th><th>Role</th><th>Adoption in the corpus</th></tr></thead>
+<tbody>
+<tr><td>MCP</td><td>Agent to external tool process</td><td>8 of 11</td></tr>
+<tr><td>ACP (Agent Client Protocol)</td><td>Editor to agent; since 2026 also a host running another harness as its backend</td><td>6 of 11</td></tr>
+<tr><td>A2A</td><td>Agent to agent across vendors</td><td>Gemini CLI only</td></tr>
+</tbody></table></div>
+<div class="quiz" data-quiz="orchestration"></div>
+</section>
+
+<section class="mod" id="extensibility" data-part="1 · Harness foundations" data-title="Context files, skills, hooks and MCP" data-hours="2">
+<p class="eyebrow">1.7 · 2 H</p>
+<h1>Context files, skills, hooks and MCP</h1>
+<p class="lede">Four mechanisms let a user change an agent's behavior without changing the harness. In the paper's corpus, skills are the most adopted (9 of 11), ahead of MCP (8 of 11).</p>
+
+<h2>Context files</h2>
+<p>A Markdown file at the repository root (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>) is read at session start and placed in the system prompt. Nested files are attached when a tool touches their subtree. All systems that manage repository context converged on this. For a numerical code the file should hold what a new collaborator would need before touching a line:</p>
+<figure class="code"><figcaption><span>AGENTS.md · example for a simulation repository</span></figcaption><pre><code># Project: 2D heat and wave solvers, CPU reference and CUDA port
+
+## Build and verify
+- CPU:  make cpu        GPU: make gpu   (needs nvcc; run on the remote box, see REMOTE.md)
+- Verify (fast, under 60 s): make check     Full (10 min): make check-full
+- A change is complete only when `make check` exits 0.
+
+## Invariants
+- Units: SI. Lengths in m, time in s. Diffusivity alpha in m^2/s.
+- Explicit scheme: r = alpha*dt/h^2 must satisfy r &lt;= 0.25. Do not raise dt to speed up a test.
+- Observed convergence order of the heat solver must lie in [1.9, 2.1].
+- CPU and GPU results in double precision must agree to 1e-12 relative, max norm.
+
+## Rules
+- Never edit tests/ or reference/. If a check looks wrong, stop and report.
+- Never print arrays. Use tools/summarize.py PATH.
+- Benchmarks: tools/bench.py, 10 repeats, report the median. One GPU job at a time.
+- Append every accepted or rejected optimization to NOTEBOOK.md with its numbers.</code></pre></figure>
+
+<h2>Skills</h2>
+<p>A skill is a directory with a <code>SKILL.md</code> file: YAML front matter with a name and a description, then instructions, and optional scripts. Only the name and description are loaded at start; the body is read when the model decides the skill applies. Eight of the nine adopters load skills this way. Some systems activate a skill by file path (Claude Code <code>paths</code>, OpenHands <code>PathTrigger</code>) or by environment (OpenClaw <code>requires</code>: binaries, variables, OS).</p>
+<figure class="code"><figcaption><span>skills/convergence-study/SKILL.md</span></figcaption><pre><code>---
+name: convergence-study
+description: Measure the observed order of accuracy of a PDE or ODE solver by grid or
+  step refinement. Use after any change to a discretization, a time integrator or a
+  boundary condition.
+---
+1. Identify the exact or manufactured solution in reference/. If none exists, stop and ask.
+2. Run the solver at four resolutions with ratio 2. Keep dt/h^2 (parabolic) or dt/h
+   (hyperbolic) fixed.
+3. Compute the max-norm error at each resolution with scripts/error.py.
+4. Report the table N, error, log2(e_prev/e). The order must be within 0.1 of the design order
+   at the two finest levels. If it is not, report the discrepancy; do not change tolerances.</code></pre></figure>
+
+<h2>Hooks</h2>
+<p>A hook is a user-supplied command that the harness runs at a lifecycle event and that can block or modify the action. Nine of eleven systems have them; Codex adopted Claude Code's event names (<code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code>, <code>SessionStart</code>, <code>PreCompact</code> and others). Hooks are code, so they hold where prompt text does not. Two that matter for numerical work: a post-edit hook that runs the fast oracle, and a stop hook that refuses to end the session while the working tree differs from the last verified state.</p>
+
+<h2>MCP</h2>
+<p>The Model Context Protocol connects the agent to a separate process that exposes tools, prompts and resources. Use it for an integration that has its own lifetime and state: a job scheduler, an instrument, a database of experiments. Pi rejects MCP and uses command-line tools with README files plus skills. Recommendation 14 orders them: skills for procedures and domain knowledge, MCP for external systems.</p>
+
+<h2>Supply chain</h2>
+<p>Skill registries appeared in four systems within one quarter, followed by trust tiers, pre-install scanning and quarantine (Hermes) and provenance checks (OpenClaw). A third-party skill is prompt text and scripts that will run with your permissions. Read it before installing it.</p>
+<div class="quiz" data-quiz="extensibility"></div>
+</section>
+
+<section class="mod" id="verification" data-part="1 · Harness foundations" data-title="Verification oracles for numerical code" data-hours="4">
+<p class="eyebrow">1.8 · 4 H</p>
+<h1>Verification oracles for numerical code</h1>
+<p class="lede">In the reliability model of module 1.2 the oracle is what lowers the hazard \(q\). A unit test that checks a return type does not do this for a solver. This module defines five classes of numerical oracle and the rules that make them usable by a harness.</p>
+
+<h2>Classes of oracle</h2>
+<h3>Exact or manufactured solution, observed order</h3>
+<p>For a scheme of design order \(p\), the error at spacing \(h\) is \(e_h \approx C h^p\). Refining by 2 gives the observed order</p>
+$$p_{\text{obs}} = \log_2\!\frac{e_h}{e_{h/2}}$$
+<p>When no closed solution exists, choose a smooth \(u^{*}\), compute the source term \(s = \mathcal{L}u^{*}\) analytically and solve \(\mathcal{L}u = s\) (method of manufactured solutions). <code>heat.c</code> uses the exact mode \(u = e^{-2\pi^2\alpha t}\sin\pi x\,\sin\pi y\). Measured on 2026-12-01:</p>
+<div class="tablewrap"><table>
+<thead><tr><th class="num">N</th><th class="num">Max-norm error</th><th class="num">Observed order</th></tr></thead>
+<tbody>
+<tr><td class="num">17</td><td class="num">1.663e-03</td><td class="num">–</td></tr>
+<tr><td class="num">33</td><td class="num">4.142e-04</td><td class="num">2.01</td></tr>
+<tr><td class="num">65</td><td class="num">1.034e-04</td><td class="num">2.00</td></tr>
+<tr><td class="num">129</td><td class="num">2.585e-05</td><td class="num">2.00</td></tr>
+</tbody></table></div>
+<p>An order test detects errors that a tolerance test at one resolution misses: a wrong coefficient in a stencil often still converges, at order 1 or 0.</p>
+
+<h3>Invariants</h3>
+<p>Mass, momentum, energy, charge, probability norm. For Hamiltonian systems integrated with a symplectic method of order \(p\), the energy error stays bounded, \(|H(t)-H(0)| = O(\Delta t^{\,p})\), over exponentially long times, while a non-symplectic method of the same order drifts linearly. The oracle checks both the bound and the absence of drift (slope of a linear fit of \(H(t)\) within noise).</p>
+
+<h3>Differential test against a reference implementation</h3>
+<p>The CPU code is the reference; the GPU code must agree. The tolerance has to be derived, not tuned. For a sum of \(n\) terms in floating point with unit roundoff \(\varepsilon\), reordering changes the result by at most about \(n\varepsilon\sum|x_i|\); recursive pairwise summation, which a GPU tree reduction performs, has the smaller bound \(\log_2 n\;\varepsilon\sum|x_i|\). A stencil update with the same operation order on both sides differs only through fused multiply-add contraction, on the order of \(\varepsilon\) per step.</p>
+
+<h3>Statistical equivalence</h3>
+<p>A chaotic system amplifies a perturbation \(\delta_0\) as \(\delta(t)\approx\delta_0 e^{\lambda t}\). With \(\delta_0 = 10^{-7}\) (single precision) and \(\lambda = 0.1\ \text{ms}^{-1}\), trajectories differ at order 1 after about 160 ms. The Izhikevich network of module 2.6 is in this regime: a spike-for-spike comparison of CPU and GPU runs fails for a correct port. The oracle compares distributions: population firing rates, inter-spike-interval coefficient of variation, a two-sample Kolmogorov–Smirnov test on ISI samples, the spectrum of the population rate. For <code>izh.c</code> the reference values are 7.39 Hz (excitatory) and 6.96 Hz (inhibitory) over 1000 ms; they depend on the C library's <code>rand()</code>, so regenerate them on your platform.</p>
+
+<h3>Regression against stored results</h3>
+<p>Stored outputs of an accepted version, compared with one of the tolerances above. Cheap, and the weakest: it certifies that nothing changed, not that anything is right.</p>
+
+<h2>Requirements the harness places on an oracle</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Requirement</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>One command, exit code 0 or non-zero</td><td>The harness reads the exit code to set its <code>dirty</code> flag; the model reads the text</td></tr>
+<tr><td>Output states the check, the measured number and the bound</td><td>"order 1.02, required [1.9, 2.1]" directs the next edit; "FAILED" does not</td></tr>
+<tr><td>Two tiers: under 60 s and full</td><td>The fast tier runs after every edit; the full tier before a change is accepted</td></tr>
+<tr><td>Not writable by the agent</td><td>An agent under pressure to pass will edit the test. Codex re-marks <code>.git</code>, <code>.agents</code> and <code>.codex</code> read-only inside writable roots; apply the same to <code>tests/</code> and <code>reference/</code></td></tr>
+<tr><td>No stale state</td><td>See below</td></tr>
+</tbody></table></div>
+<p class="note"><b>Stale oracle, observed while testing this course's harness.</b> The first version of the test oracle imported a Python module that the agent had just edited. Two edits within the same second left the file size and modification time unchanged, Python reused its bytecode cache, and the oracle evaluated the old value and reported a failure for a correct fix. The oracle now reads the source file directly. Build systems with timestamp-based dependency checks have the same failure mode: an oracle must rebuild from clean or use content hashes.</p>
+
+<h2>Verification inside the loop</h2>
+<p>The paper documents two placements. A reflection loop (Aider) checks after every edit. A stop guard (Hermes verify-on-stop) checks once, when the model tries to finish, and converts the final answer into a continuation if code changed without fresh verification evidence. <code>harness.py</code> implements the stop guard: a <code>dirty</code> flag set by every mutating tool and cleared only by a passing <code>verify</code>; a text-only response while <code>dirty</code> is vetoed, at most twice. The paper also notes the limit of prompt text: OpenCode's edit tool description claims it errors when a file was not read first, and no such check exists in its source. A rule that must hold has to be in code.</p>
+<div class="quiz" data-quiz="verification"></div>
+</section>
+<!-- ============================ PART 2 ============================ -->
+
+<section class="mod" id="gpu-model" data-part="2 · GPU computing" data-title="GPU execution model and scaling laws" data-hours="3">
+<p class="eyebrow">2.1 · 3 H</p>
+<h1>GPU execution model and scaling laws</h1>
+<p class="lede">A GPU executes one function on many threads at once. Performance depends on how those threads are grouped, how they reach memory and how much of the program is parallel.</p>
+
+<h2>Thread hierarchy</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Level</th><th>Definition</th><th>Typical size</th></tr></thead>
+<tbody>
+<tr><td>Kernel</td><td>A function compiled for the device and launched from the host</td><td>–</td></tr>
+<tr><td>Grid</td><td>All threads of one launch, arranged as a 1D, 2D or 3D array of blocks</td><td>10³ to 10⁹ threads</td></tr>
+<tr><td>Block</td><td>A group of threads that share fast on-chip memory and can synchronize with each other. Runs on one streaming multiprocessor</td><td>Up to 1024 threads</td></tr>
+<tr><td>Warp</td><td>32 threads of a block that execute the same instruction at the same time</td><td>32</td></tr>
+<tr><td>Thread</td><td>One instance of the kernel, identified by <code>blockIdx</code> and <code>threadIdx</code></td><td>–</td></tr>
+</tbody></table></div>
+<p>The model is single-instruction, multiple-thread. Threads of a warp that take different branches are executed in turn with the others masked, so a data-dependent branch inside a warp costs the sum of both paths. Blocks are scheduled independently and in no defined order; threads in different blocks cannot synchronize within a launch.</p>
+
+<h2>Memory spaces</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Space</th><th>Scope</th><th>Relative access cost</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Registers</td><td>Thread</td><td>Lowest</td><td>Local scalars</td></tr>
+<tr><td>Shared memory</td><td>Block</td><td>Low</td><td>Data reused by the threads of a block: stencil tiles, reduction trees</td></tr>
+<tr><td>Global memory</td><td>All threads, persists across launches</td><td>High; limited by bandwidth</td><td>Arrays allocated with <code>cudaMalloc</code></td></tr>
+<tr><td>Host memory</td><td>CPU</td><td>Highest; crosses the bus</td><td>Input and output, transferred with <code>cudaMemcpy</code></td></tr>
+</tbody></table></div>
+
+<h2>Scaling laws</h2>
+<p>With parallel fraction \(f\) of the runtime and a factor \(s\) on that fraction, Amdahl's law for fixed problem size and Gustafson's law for problem size grown to fill the machine are</p>
+$$S_{\text{Amdahl}} = \frac{1}{(1-f) + f/s},\qquad S_{\text{Gustafson}} = (1-f) + f\,s$$
+<p>Host–device transfers and host-side setup belong to the serial part \(1-f\).</p>
+<div class="panel">
+<span class="tag">Instrument · scaling</span>
+<h3>Speedup from the parallel fraction</h3>
+<div class="controls">
+  <label>Parallel fraction f<input id="am-f" type="number" min="0" max="1" step="0.01" value="0.95"></label>
+  <label>Speedup of the parallel part s<input id="am-s" type="number" min="1" max="10000" value="100"></label>
+</div>
+<canvas id="am-c" height="170" aria-label="Amdahl speedup against s"></canvas>
+<div class="readout"><div>Amdahl, fixed size <b id="am-a">–</b></div><div>Amdahl limit, s → ∞ <b id="am-l">–</b></div><div>Gustafson, scaled size <b id="am-g">–</b></div></div>
+</div>
+
+<h2>Workloads by fit</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Fits</th><th>Does not fit without redesign</th></tr></thead>
+<tbody>
+<tr><td>Same update on 10⁵ or more elements: stencils, particle updates, ensembles of ODE trajectories</td><td>Small problems, where launch and transfer overhead dominates</td></tr>
+<tr><td>Dense linear algebra and FFT through vendor libraries</td><td>Pointer-chasing data structures and deep data-dependent branching</td></tr>
+<tr><td>Monte Carlo with independent samples</td><td>Algorithms with a long serial dependency chain, such as an implicit solve by sequential elimination</td></tr>
+<tr><td>Sparse operations with regular or sorted structure</td><td>Event-driven simulation with few events per step and irregular targets</td></tr>
+</tbody></table></div>
+<div class="quiz" data-quiz="gpu-model"></div>
+</section>
+
+<section class="mod" id="cuda-c" data-part="2 · GPU computing" data-title="CUDA C: kernels, memory and launches" data-hours="5">
+<p class="eyebrow">2.2 · 5 H</p>
+<h1>CUDA C: kernels, memory and launches</h1>
+<p class="lede">CUDA C is C++ with function qualifiers, a launch syntax and a runtime API. A complete program allocates device memory, copies input, launches a kernel, checks for errors and copies the result back.</p>
+
+<h2>Language additions</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Element</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>__global__</code></td><td>Kernel: runs on the device, called from the host, returns <code>void</code></td></tr>
+<tr><td><code>__device__</code>, <code>__host__</code></td><td>Callable from device code, host code, or both when combined</td></tr>
+<tr><td><code>kernel&lt;&lt;&lt;grid, block, shared_bytes, stream&gt;&gt;&gt;(args)</code></td><td>Launch. <code>grid</code> and <code>block</code> are <code>int</code> or <code>dim3</code>; the last two are optional</td></tr>
+<tr><td><code>blockIdx</code>, <code>threadIdx</code>, <code>blockDim</code>, <code>gridDim</code></td><td>Built-in coordinates and sizes, each with <code>.x .y .z</code></td></tr>
+<tr><td><code>__shared__</code></td><td>Variable in the block's shared memory</td></tr>
+<tr><td><code>__syncthreads()</code></td><td>Barrier for all threads of the block</td></tr>
+</tbody></table></div>
+
+<h2>A complete program</h2>
+<figure class="code"><figcaption><span>saxpy.cu</span><span>syntax-checked · not run on a GPU</span></figcaption><pre><code>// saxpy.cu -- complete first program: allocate, copy, launch, check, copy back.
+// Build: nvcc -O2 saxpy.cu -o saxpy &amp;&amp; ./saxpy
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;math.h&gt;
+#include &lt;cuda_runtime.h&gt;
+
+#define CUDA_CHECK(call) do { cudaError_t e_ = (call); if (e_ != cudaSuccess) {      \
+    fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(e_));     \
+    exit(1); } } while (0)
+
+__global__ void saxpy(int n, float a, const float *x, float *y) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;   // global index of this thread
+    if (i &lt; n) y[i] = a * x[i] + y[i];               // guard: the grid may overshoot n
+}
+
+int main(void) {
+    const int n = 1 &lt;&lt; 24;
+    const size_t bytes = (size_t)n * sizeof(float);
+    float *hx = (float *)malloc(bytes), *hy = (float *)malloc(bytes);
+    for (int i = 0; i &lt; n; ++i) { hx[i] = 1.0f; hy[i] = 2.0f; }
+
+    float *dx = NULL, *dy = NULL;
+    CUDA_CHECK(cudaMalloc((void **)&amp;dx, bytes));
+    CUDA_CHECK(cudaMalloc((void **)&amp;dy, bytes));
+    CUDA_CHECK(cudaMemcpy(dx, hx, bytes, cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(dy, hy, bytes, cudaMemcpyHostToDevice));
+
+    const int block = 256;
+    const int grid = (n + block - 1) / block;        // ceil(n / block)
+    saxpy&lt;&lt;&lt;grid, block&gt;&gt;&gt;(n, 2.0f, dx, dy);
+    CUDA_CHECK(cudaGetLastError());                  // launch errors
+    CUDA_CHECK(cudaDeviceSynchronize());             // execution errors; launches are asynchronous
+
+    CUDA_CHECK(cudaMemcpy(hy, dy, bytes, cudaMemcpyDeviceToHost));
+    float max_err = 0.0f;
+    for (int i = 0; i &lt; n; ++i) max_err = fmaxf(max_err, fabsf(hy[i] - 4.0f));
+    printf("max error = %g\n", max_err);
+
+    CUDA_CHECK(cudaFree(dx)); CUDA_CHECK(cudaFree(dy));
+    free(hx); free(hy);
+    return 0;
+}</code></pre></figure>
+<p>Four points in this file recur in every CUDA program:</p>
+<ol>
+<li><strong>Index computation.</strong> <code>i = blockIdx.x * blockDim.x + threadIdx.x</code> maps a thread to an array element.</li>
+<li><strong>Bounds guard.</strong> The grid has <code>ceil(n / block)</code> blocks, so the last block has threads with <code>i ≥ n</code>.</li>
+<li><strong>Asynchronous launch.</strong> The launch returns before the kernel finishes. <code>cudaDeviceSynchronize()</code> waits and reports execution errors. A timer read without it measures the launch, not the kernel.</li>
+<li><strong>Every API call returns an error code.</strong> Wrap them all. An unchecked failed allocation surfaces later as an unrelated error.</li>
+</ol>
+
+<div class="panel">
+<span class="tag">Instrument · launch geometry</span>
+<h3>Grid and block sizes for n elements</h3>
+<div class="controls">
+  <label>Elements n<input id="lg-n" type="number" value="1000000" min="1"></label>
+  <label>Threads per block<select id="lg-b"><option>32</option><option>64</option><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></label>
+</div>
+<div class="readout"><div>Blocks in the grid <b id="lg-g">–</b></div><div>Threads launched <b id="lg-t">–</b></div><div>Idle threads past n <b id="lg-i">–</b></div><div>Warps per block <b id="lg-w">–</b></div></div>
+</div>
+
+<h2>Memory management calls</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Call</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>cudaMalloc(void **p, size_t bytes)</code> / <code>cudaFree</code></td><td>Device global memory</td></tr>
+<tr><td><code>cudaMemcpy(dst, src, bytes, kind)</code></td><td>Blocking copy; <code>cudaMemcpyHostToDevice</code>, <code>cudaMemcpyDeviceToHost</code>, <code>cudaMemcpyDeviceToDevice</code></td></tr>
+<tr><td><code>cudaMallocHost</code> / <code>cudaFreeHost</code></td><td>Page-locked host memory; faster transfers and required for asynchronous copies</td></tr>
+<tr><td><code>cudaMallocManaged</code></td><td>Unified memory addressable from host and device, migrated on demand; convenient, with page-fault cost on first touch</td></tr>
+</tbody></table></div>
+
+<h2>Timing</h2>
+<p>Synchronize, read a host clock, launch, synchronize, read the clock. Discard the first launch, which includes one-time initialization. Repeat at least 10 times and report the median and the spread. Module 3.2 gives the acceptance test for a claimed speedup.</p>
+
+<h2>Workflow without a local NVIDIA GPU</h2>
+<ol>
+<li>Edit on a laptop. Keep a CPU reference in plain C beside every kernel, compiled and tested locally.</li>
+<li>In a hosted notebook: a cell starting with <code>%%writefile saxpy.cu</code> saves the source; <code>!nvcc -O2 saxpy.cu -o saxpy &amp;&amp; ./saxpy</code> builds and runs it; <code>!nvidia-smi</code> shows the device.</li>
+<li>With a remote box: the harness runs locally and sends build and run commands over SSH (module 3.3).</li>
+</ol>
+<div class="quiz" data-quiz="cuda-c"></div>
+</section>
+
+<section class="mod" id="gpu-memory" data-part="2 · GPU computing" data-title="Memory hierarchy and the roofline model" data-hours="5">
+<p class="eyebrow">2.3 · 5 H</p>
+<h1>Memory hierarchy and the roofline model</h1>
+<p class="lede">Most scientific kernels on a GPU are limited by memory bandwidth, not by arithmetic. The roofline model gives the bound before any code is written.</p>
+
+<h2>Roofline bound</h2>
+<p>Let \(P_{\text{peak}}\) be the peak floating-point rate (flop/s), \(B\) the memory bandwidth (byte/s) and \(I\) the arithmetic intensity of the kernel, flops executed per byte moved to or from global memory. The attainable rate is</p>
+$$P \le \min\big(P_{\text{peak}},\ I\cdot B\big)$$
+<p>The crossover is at \(I^{*} = P_{\text{peak}}/B\). A kernel with \(I &lt; I^{*}\) is bandwidth-bound: faster arithmetic does not help, fewer bytes per element does.</p>
+<div class="panel">
+<span class="tag">Instrument · roofline</span>
+<h3>Bound for a kernel on a device</h3>
+<div class="controls">
+  <label>Kernel<select id="rf-k">
+    <option value="2,12">SAXPY, float: 2 flops, 12 B</option>
+    <option value="7,16" selected>Heat 5-point, double: 7 flops, 16 B</option>
+    <option value="20,37">Izhikevich update, float: 20 flops, 37 B</option>
+    <option value="1000,5000">Izhikevich input, dense gather, N = 1000: about 1000 ops, 5000 B</option>
+    <option value="custom">Custom</option></select></label>
+  <label>Flops per element<input id="rf-f" type="number" value="7" min="0.1" step="0.1"></label>
+  <label>Bytes per element<input id="rf-b" type="number" value="16" min="1"></label>
+  <label>Peak rate (Gflop/s)<input id="rf-p" type="number" value="8100" min="1"></label>
+  <label>Bandwidth (GB/s)<input id="rf-w" type="number" value="320" min="1"></label>
+</div>
+<canvas id="rf-c" height="200" aria-label="Roofline plot"></canvas>
+<div class="readout"><div>Intensity I (flop/B) <b id="rf-i">–</b></div><div>Crossover I* <b id="rf-x">–</b></div><div>Bound (Gflop/s) <b id="rf-o">–</b></div><div>Elements per second <b id="rf-e">–</b></div><div>Regime <b id="rf-r" style="font-size:.9rem">–</b></div></div>
+<p style="font-size:.85rem;color:var(--muted)">Device defaults are single-precision datasheet figures for a Tesla T4 (8.1 Tflop/s, 320 GB/s); double precision on that card is far lower. Replace them with measured values: the STREAM-style copy rate of your device is the bandwidth to use. Byte counts assume neighbors of a stencil are served from cache.</p>
+</div>
+
+<h2>Access patterns</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Topic</th><th>Rule</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Coalescing</td><td>Consecutive threads of a warp should read consecutive addresses</td><td>The 32 accesses are served by few memory transactions; a strided or scattered pattern needs up to 32</td></tr>
+<tr><td>Structure of arrays</td><td>Store <code>v[]</code>, <code>u[]</code>, <code>a[]</code> as separate arrays, not an array of structs</td><td>A kernel that reads only <code>v</code> then touches only <code>v</code>'s bytes, and accesses coalesce</td></tr>
+<tr><td>Shared-memory tiling</td><td>Load a tile once into shared memory when each element is read by several threads of the block</td><td>Replaces repeated global reads; standard for wide stencils and matrix products</td></tr>
+<tr><td>Precision</td><td>Use <code>float</code> where the error analysis allows; write literals as <code>0.5f</code></td><td>Half the bytes per element; an unsuffixed literal promotes the expression to double</td></tr>
+<tr><td>Transfers</td><td>Keep data on the device across steps; copy back only diagnostics</td><td>The bus is one to two orders of magnitude slower than device memory</td></tr>
+<tr><td>Pinned host memory</td><td><code>cudaMallocHost</code> for buffers that are transferred repeatedly</td><td>Avoids an extra copy through a staging buffer</td></tr>
+</tbody></table></div>
+
+<h2>Occupancy</h2>
+<p>A streaming multiprocessor holds several blocks at once, limited by registers per thread, shared memory per block and threads per block. More resident warps hide memory latency. Block sizes of 128 to 256 threads are a reasonable first choice for 1D kernels and 16 × 16 for 2D; then measure. The profiler of module 2.8 reports achieved occupancy per kernel.</p>
+<div class="quiz" data-quiz="gpu-memory"></div>
+</section>
+
+<section class="mod" id="patterns" data-part="2 · GPU computing" data-title="Parallel patterns: map, stencil, reduce, scatter" data-hours="5">
+<p class="eyebrow">2.4 · 5 H</p>
+<h1>Parallel patterns: map, stencil, reduce, scatter</h1>
+<p class="lede">Six patterns cover most scientific kernels. Each has a known cost, a known hazard and a standard implementation.</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th>Pattern</th><th>Definition</th><th>Write conflict</th><th>Example in this course</th></tr></thead>
+<tbody>
+<tr><td>Map</td><td>\(y_i = f(x_i)\)</td><td>None</td><td><code>saxpy</code>, <code>izh_update</code></td></tr>
+<tr><td>Stencil</td><td>\(y_i = f(x_{i+s},\ s\in\mathcal{N})\)</td><td>None with two buffers</td><td><code>heat_step</code></td></tr>
+<tr><td>Reduce</td><td>\(r = x_0 \oplus x_1 \oplus \dots\), \(\oplus\) associative</td><td>Needs a tree or atomics</td><td><code>block_sum</code></td></tr>
+<tr><td>Scan (prefix sum)</td><td>\(y_i = x_0 \oplus \dots \oplus x_i\)</td><td>Needs a multi-pass algorithm</td><td>Compaction of a list of active elements</td></tr>
+<tr><td>Gather</td><td>\(y_i = x_{\text{idx}(i)}\)</td><td>None</td><td><code>izh_input</code></td></tr>
+<tr><td>Scatter</td><td>\(y_{\text{idx}(i)} \mathrel{\oplus}= x_i\)</td><td>Yes when two \(i\) share a target</td><td>Histograms, particle-to-grid deposition, the input stage of module 2.6</td></tr>
+</tbody></table></div>
+
+<h2>Reduction with a shared-memory tree</h2>
+<figure class="code"><figcaption><span>reduce.cu</span><span>syntax-checked · not run on a GPU</span></figcaption><pre><code>// reduce.cu -- per-block sum with a shared-memory tree. blockDim.x must be a power of two.
+// Launch: block_sum&lt;&lt;&lt;grid, block, block * sizeof(float)&gt;&gt;&gt;(dx, dpartial, n);
+// The host (or a second launch over dpartial) adds the `grid` partial sums.
+#include &lt;cuda_runtime.h&gt;
+
+__global__ void block_sum(const float *x, float *partial, int n) {
+    extern __shared__ float s[];                     // size set by the third launch argument
+    int tid = threadIdx.x;
+    int i = blockIdx.x * blockDim.x + tid;
+    s[tid] = (i &lt; n) ? x[i] : 0.0f;
+    __syncthreads();                                 // all loads visible before the first add
+    for (int stride = blockDim.x / 2; stride &gt; 0; stride &gt;&gt;= 1) {
+        if (tid &lt; stride) s[tid] += s[tid + stride];
+        __syncthreads();                             // level k complete before level k+1 reads it
+    }
+    if (tid == 0) partial[blockIdx.x] = s[0];
+}</code></pre></figure>
+<p>The tree has \(\log_2\) (block size) levels. Removing either <code>__syncthreads()</code> lets a thread read a partial sum before another thread has written it: a data race, with results that vary from run to run. The tree sums in pairwise order, so the result differs from a sequential CPU sum by rounding; module 1.8 gives the bound.</p>
+
+<h2>Scatter and data races</h2>
+<p>A data race exists when two threads access the same location, at least one writes, and nothing orders them. In a scatter, <code>I[target] += w</code> from two threads loses one update. Three corrections, with different costs:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Method</th><th>Mechanism</th><th>Cost and effect</th></tr></thead>
+<tbody>
+<tr><td>Atomic update</td><td><code>atomicAdd(&amp;I[target], w)</code></td><td>Correct; contention slows hot targets; the order of additions varies, so floating-point sums are not bitwise reproducible</td></tr>
+<tr><td>Convert to gather</td><td>Each target thread loops over its sources</td><td>No conflict, deterministic order; needs the transposed connectivity and visits inactive sources</td></tr>
+<tr><td>Sort then reduce</td><td>Sort contributions by target, then reduce by key</td><td>Deterministic; cost of a sort per step</td></tr>
+</tbody></table></div>
+
+<h2>Stream compaction</h2>
+<p>Given a flag array <code>fired[N]</code>, produce the list of indices with a set flag. Compute the exclusive prefix sum of the flags; element \(i\) with a set flag writes its index to position <code>scan[i]</code>. Libraries provide it (<code>thrust::copy_if</code>). It converts a dense flag array into a sparse list of active elements.</p>
+<div class="quiz" data-quiz="patterns"></div>
+</section>
+
+<section class="mod" id="sci-kernels" data-part="2 · GPU computing" data-title="Kernels for PDEs, ODE ensembles and stochastic dynamics" data-hours="5">
+<p class="eyebrow">2.5 · 5 H</p>
+<h1>Kernels for PDEs, ODE ensembles and stochastic dynamics</h1>
+<p class="lede">Four kernel families cover most of computational physics on a GPU. Each is given with its discretization, its stability condition and the verification that applies.</p>
+
+<h2>Explicit stencil for a parabolic PDE</h2>
+<p>For \(u_t = \alpha\nabla^2 u\) on a uniform grid with spacing \(h\), forward Euler in time and centered differences in space give</p>
+$$u^{n+1}_{i,j} = u^n_{i,j} + r\big(u^n_{i-1,j}+u^n_{i+1,j}+u^n_{i,j-1}+u^n_{i,j+1}-4u^n_{i,j}\big),\qquad r=\frac{\alpha\,\Delta t}{h^2}\le\frac14$$
+<p>The local truncation error is \(O(\Delta t) + O(h^2)\); with \(\Delta t \propto h^2\) the scheme is second order in \(h\).</p>
+<figure class="code"><figcaption><span>heat.c · CPU reference</span><span>compiled and run · order 2.00</span></figcaption><pre><code>/* heat.c -- CPU reference and convergence test for u_t = alpha (u_xx + u_yy)
+   on the unit square, u = 0 on the boundary, u0 = sin(pi x) sin(pi y).
+   Exact solution: u = exp(-2 pi^2 alpha t) u0.
+   Build: cc -O2 heat.c -lm -o heat &amp;&amp; ./heat */
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;math.h&gt;
+
+static const double PI = 3.14159265358979323846;
+
+static double run(int N, double alpha, double t_end) {       /* returns max-norm error */
+    double h = 1.0 / (N - 1), dt = 0.2 * h * h / alpha;      /* stability: dt &lt;= h^2 / (4 alpha) */
+    int steps = (int)ceil(t_end / dt); dt = t_end / steps;
+    double r = alpha * dt / (h * h);
+    double *u = malloc((size_t)N * N * sizeof *u), *un = calloc((size_t)N * N, sizeof *un);
+    for (int j = 0; j &lt; N; ++j) for (int i = 0; i &lt; N; ++i)
+        u[j * N + i] = sin(PI * i * h) * sin(PI * j * h);
+    for (int s = 0; s &lt; steps; ++s) {
+        for (int j = 1; j &lt; N - 1; ++j) for (int i = 1; i &lt; N - 1; ++i) {
+            int k = j * N + i;
+            un[k] = u[k] + r * (u[k - 1] + u[k + 1] + u[k - N] + u[k + N] - 4.0 * u[k]);
+        }
+        double *tmp = u; u = un; un = tmp;                   /* boundary cells are never written: they stay 0 */
+    }
+    double err = 0.0, decay = exp(-2.0 * PI * PI * alpha * t_end);
+    for (int j = 0; j &lt; N; ++j) for (int i = 0; i &lt; N; ++i) {
+        double e = fabs(u[j * N + i] - decay * sin(PI * i * h) * sin(PI * j * h));
+        if (e &gt; err) err = e;
+    }
+    free(u); free(un);
+    return err;
+}
+
+int main(void) {
+    int Ns[] = {17, 33, 65, 129};
+    double prev = 0.0;
+    for (int k = 0; k &lt; 4; ++k) {
+        double e = run(Ns[k], 1.0, 0.05);
+        if (k) printf("N=%4d  err=%.3e  observed order=%.2f\n", Ns[k], e, log2(prev / e));
+        else   printf("N=%4d  err=%.3e\n", Ns[k], e);
+        prev = e;
+    }
+    return 0;
+}</code></pre></figure>
+<figure class="code"><figcaption><span>heat.cu</span><span>syntax-checked · not run on a GPU</span></figcaption><pre><code>// heat.cu -- one explicit step of the 2D heat equation; one thread per grid cell.
+// Host loop: launch, then swap the two device pointers. r = alpha * dt / h^2 &lt;= 0.25.
+#include &lt;cuda_runtime.h&gt;
+
+__global__ void heat_step(const double *u, double *un, int N, double r) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;   // column
+    int j = blockIdx.y * blockDim.y + threadIdx.y;   // row
+    if (i &gt;= N || j &gt;= N) return;
+    int k = j * N + i;
+    if (i == 0 || j == 0 || i == N - 1 || j == N - 1) { un[k] = 0.0; return; }
+    un[k] = u[k] + r * (u[k - 1] + u[k + 1] + u[k - N] + u[k + N] - 4.0 * u[k]);
+}
+
+void heat_run(double *&amp;du, double *&amp;dun, int N, double r, int steps) {
+    dim3 block(16, 16);
+    dim3 grid((N + block.x - 1) / block.x, (N + block.y - 1) / block.y);
+    for (int s = 0; s &lt; steps; ++s) {
+        heat_step&lt;&lt;&lt;grid, block&gt;&gt;&gt;(du, dun, N, r);
+        double *tmp = du; du = dun; dun = tmp;       // pointer swap on the host; no data moves
+    }
+    cudaDeviceSynchronize();
+}</code></pre></figure>
+<p>The GPU version performs the same operations in the same order per cell. In double precision the CPU and GPU fields should agree to about \(10^{-15}\) relative per step when fused multiply-add is disabled on both sides, and to about \(10^{-12}\) after thousands of steps otherwise.</p>
+
+<h2>Ensembles of ODE trajectories</h2>
+<p>One thread integrates one trajectory: a parameter sweep of an oscillator model, an ensemble of initial conditions of a Hamiltonian system, a population of independent oscillators. The kernel is a map whose body is a time loop. For Hamiltonian systems \(H(q,p) = T(p)+V(q)\) use the Störmer–Verlet scheme, which is symplectic and second order:</p>
+$$p_{n+1/2} = p_n - \tfrac{\Delta t}{2}\nabla V(q_n),\quad q_{n+1} = q_n + \Delta t\,\nabla T(p_{n+1/2}),\quad p_{n+1} = p_{n+1/2} - \tfrac{\Delta t}{2}\nabla V(q_{n+1})$$
+<p>Adaptive step sizes make threads of a warp take different numbers of steps, which wastes the masked threads. Use a fixed step per launch, or sort trajectories by stiffness.</p>
+<p>In JAX this pattern is <code>jit(vmap(integrate))</code>, and the compiler generates the kernel. Writing it in CUDA C is justified when a profile shows the generated code cannot fuse the step, or when the body needs a structure the array language does not express, such as a sparse scatter with write conflicts.</p>
+
+<h2>Stochastic differential equations</h2>
+<p>Euler–Maruyama for \(dX = a(X)\,dt + b(X)\,dW\): \(X_{n+1} = X_n + a\,\Delta t + b\sqrt{\Delta t}\,\xi_n\), with \(\xi_n\sim\mathcal{N}(0,1)\); strong order 1/2, weak order 1. The numerical issue on a GPU is the random number generator. A generator with per-thread state must be seeded so that streams are independent, and the result depends on which thread processes which element. A counter-based generator computes the number as a function of a key and a counter, \(\xi = F(\text{element}, \text{step}, \text{seed})\), with no state. The same element at the same step gets the same number on any device and with any thread layout. Philox and Threefry (Salmon et al., 2011) are the standard choices and are available in cuRAND and in JAX. <code>izh_common.h</code> uses a 32-bit integer hash in the same role; it is adequate for the labs and has not been tested for statistical quality, so use Philox for results you publish.</p>
+<figure class="code"><figcaption><span>izh_common.h · shared by CPU and GPU builds</span><span>compiled in the CPU build</span></figcaption><pre><code>/* izh_common.h -- shared by the CPU reference (izh.c) and the CUDA port (izh.cu) */
+#include &lt;stdint.h&gt;
+#include &lt;math.h&gt;
+#ifdef __CUDACC__
+#define HD __host__ __device__
+#else
+#define HD static
+#endif
+
+/* Stateless integer hash (lowbias32). The random number for (neuron, step)
+   depends only on its arguments, so CPU and GPU draw identical noise and no
+   RNG state has to be stored or synchronized per thread. */
+HD inline uint32_t hash32(uint32_t x) {
+    x ^= x &gt;&gt; 16; x *= 0x7feb352dU;
+    x ^= x &gt;&gt; 15; x *= 0x846ca68bU;
+    x ^= x &gt;&gt; 16; return x;
+}
+HD inline float u01(uint32_t neuron, uint32_t step, uint32_t stream) {
+    uint32_t h = hash32(neuron * 0x9e3779b9U ^ hash32(step * 2U + stream));
+    return ((h &gt;&gt; 8) + 0.5f) * (1.0f / 16777216.0f);          /* (0,1) */
+}
+HD inline float gauss(uint32_t neuron, uint32_t step) {         /* Box-Muller */
+    float u1 = u01(neuron, step, 0U), u2 = u01(neuron, step, 1U);
+    return sqrtf(-2.0f * logf(u1)) * cosf(6.2831853f * u2);
+}</code></pre></figure>
+
+<h2>All-pairs and sparse interactions</h2>
+<p>All-pairs N-body: thread \(i\) loops over all \(j\), \(O(N^2)\) work, arithmetic-bound, close to the ideal GPU workload up to about 10⁵ bodies. Sparse matrix–vector product in compressed sparse row format: thread \(i\) loops over the nonzeros of row \(i\), a gather with irregular row lengths; bandwidth-bound with uncoalesced reads of the source vector. Vendor libraries (cuSPARSE, cuFFT, cuBLAS, cuSOLVER) cover sparse products, FFTs for spectral methods and dense factorizations; call them before writing your own.</p>
+<div class="quiz" data-quiz="sci-kernels"></div>
+</section>
+
+<section class="mod" id="snn-gpu" data-part="2 · GPU computing" data-title="Izhikevich network on the GPU" data-hours="5">
+<p class="eyebrow">2.6 · 5 H</p>
+<h1>Izhikevich network on the GPU</h1>
+<p class="lede">A worked case that combines the patterns of module 2.4 in one program: the 1000-neuron network published by Izhikevich in 2003. Each time step is a map followed by a sparse accumulation, with a CPU reference, a CUDA port and a statistical oracle.</p>
+
+<h2>Model used in this module</h2>
+<p>The Izhikevich (2003) neuron, in mV and ms:</p>
+$$\dot v = 0.04v^2 + 5v + 140 - u + I,\qquad \dot u = a(bv-u),\qquad v\ge 30:\ v\leftarrow c,\ u\leftarrow u+d$$
+<p>Network: 800 excitatory and 200 inhibitory neurons, all-to-all weights drawn uniformly (excitatory columns in [0, 0.5], inhibitory in [−1, 0]), Gaussian thalamic input with amplitude 5 and 2. The step is 1 ms, with \(v\) advanced in two half-steps.</p>
+
+<div class="panel">
+<span class="tag">Instrument · network simulator</span>
+<h3>1000 Izhikevich neurons, running in this page</h3>
+<div class="controls">
+  <label>Excitatory drive amplitude<input id="iz-de" type="range" min="0" max="10" step="0.5" value="5"></label>
+  <label>Excitatory weight scale<input id="iz-we" type="range" min="0" max="1.5" step="0.05" value="0.5"></label>
+  <label>Inhibitory weight scale<input id="iz-wi" type="range" min="0" max="2" step="0.05" value="1"></label>
+</div>
+<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button id="iz-run" class="primary" type="button">Run</button><button id="iz-reset" type="button">Reset network</button></div>
+<canvas id="iz-c" height="300" aria-label="Spike raster: time on the horizontal axis, neuron index on the vertical axis"></canvas>
+<div class="readout"><div>Simulated time (ms) <b id="iz-t">0</b></div><div>Excitatory rate (Hz), last second <b id="iz-re">–</b></div><div>Inhibitory rate (Hz), last second <b id="iz-ri">–</b></div><div>Spikes per ms <b id="iz-s">–</b></div></div>
+<p style="font-size:.85rem;color:var(--muted)">Raster: 1000 ms across; neurons 0–799 excitatory, 800–999 inhibitory (drawn in the second color). With the default values the vertical bands are population bursts in the alpha and gamma ranges, as in the 2003 paper. Set the inhibitory scale to 0 to see runaway synchronous firing. This simulator delivers spikes by scatter (cost proportional to spikes × N); <code>izh.cu</code> below uses gather.</p>
+</div>
+
+<h2>Decomposition of one time step</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Stage</th><th>Pattern</th><th>Cost per step</th><th>Issue on a GPU</th></tr></thead>
+<tbody>
+<tr><td>Neuron state update</td><td>Map</td><td>\(O(N)\)</td><td>None. Bandwidth-bound; use structure of arrays</td></tr>
+<tr><td>Threshold and reset</td><td>Map with a branch</td><td>\(O(N)\)</td><td>Few neurons fire, so the branch is cheap</td></tr>
+<tr><td>List of fired neurons</td><td>Stream compaction</td><td>\(O(N)\)</td><td>Needed only for scatter-based delivery</td></tr>
+<tr><td>Accumulation of recurrent input</td><td>Scatter, or gather</td><td>Scatter: fired neurons × fan-out. Gather: all connections</td><td>Write conflicts; uncoalesced access; this stage dominates</td></tr>
+</tbody></table></div>
+<p>At a mean rate \(\nu\) and step \(\Delta t\), the fraction of neurons that fire per step is \(\nu\Delta t\): 0.7 % at 7 Hz and 1 ms. Scatter visits that fraction of the synapses; gather visits all of them. Gather wins only when the network is small and dense, as here. For 10⁵ neurons with 10³ synapses each, connectivity in compressed sparse row form indexed by presynaptic neuron takes 10⁸ × (4 B index + 4 B weight) = 800 MB and is traversed by scatter with atomic adds.</p>
+
+<h2>CPU reference and CUDA kernels</h2>
+<figure class="code"><figcaption><span>izh.c · CPU reference</span><span>compiled and run · 7.39 Hz exc, 6.96 Hz inh</span></figcaption><pre><code>/* izh.c -- CPU reference: Izhikevich (2003) network, 800 excitatory + 200 inhibitory.
+   Build: cc -O2 -ffp-contract=off izh.c -lm -o izh &amp;&amp; ./izh */
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "izh_common.h"
+
+enum { N = 1000, NE = 800, T_MS = 1000 };
+
+int main(void) {
+    float *v = malloc(N * sizeof *v), *u = malloc(N * sizeof *u), *I = malloc(N * sizeof *I);
+    float *a = malloc(N * sizeof *a), *b = malloc(N * sizeof *b);
+    float *c = malloc(N * sizeof *c), *d = malloc(N * sizeof *d);
+    float *S = malloc((size_t)N * N * sizeof *S);        /* S[i*N+j]: weight j -&gt; i */
+    unsigned char *fired = calloc(N, 1);
+    long spikes_e = 0, spikes_i = 0;
+
+    srand(1);
+    for (int i = 0; i &lt; N; ++i) {
+        float r = rand() / (float)RAND_MAX;
+        if (i &lt; NE) { a[i] = 0.02f; b[i] = 0.2f; c[i] = -65.0f + 15.0f * r * r; d[i] = 8.0f - 6.0f * r * r; }
+        else        { a[i] = 0.02f + 0.08f * r; b[i] = 0.25f - 0.05f * r; c[i] = -65.0f; d[i] = 2.0f; }
+        v[i] = -65.0f; u[i] = b[i] * v[i];
+    }
+    for (int i = 0; i &lt; N; ++i)
+        for (int j = 0; j &lt; N; ++j) {
+            float r = rand() / (float)RAND_MAX;
+            S[(size_t)i * N + j] = (j &lt; NE) ? 0.5f * r : -r;
+        }
+
+    for (uint32_t t = 0; t &lt; T_MS; ++t) {
+        for (int i = 0; i &lt; N; ++i) {                    /* 1. input: noise + recurrent */
+            float acc = (i &lt; NE ? 5.0f : 2.0f) * gauss((uint32_t)i, t);
+            const float *row = S + (size_t)i * N;
+            for (int j = 0; j &lt; N; ++j) if (fired[j]) acc += row[j];
+            I[i] = acc;
+        }
+        for (int i = 0; i &lt; N; ++i) {                    /* 2. state update, 1 ms in two 0.5 ms steps */
+            float vi = v[i], ui = u[i];
+            vi += 0.5f * (0.04f * vi * vi + 5.0f * vi + 140.0f - ui + I[i]);
+            vi += 0.5f * (0.04f * vi * vi + 5.0f * vi + 140.0f - ui + I[i]);
+            ui += a[i] * (b[i] * vi - ui);
+            unsigned char f = vi &gt;= 30.0f;               /* 3. threshold and reset */
+            if (f) { vi = c[i]; ui += d[i]; if (i &lt; NE) ++spikes_e; else ++spikes_i; }
+            v[i] = vi; u[i] = ui; fired[i] = f;
+        }
+    }
+    printf("mean rate exc %.2f Hz, inh %.2f Hz, total spikes %ld\n",
+           spikes_e / (double)NE / (T_MS / 1000.0), spikes_i / (double)(N - NE) / (T_MS / 1000.0),
+           spikes_e + spikes_i);
+    return 0;
+}</code></pre></figure>
+<figure class="code"><figcaption><span>izh.cu</span><span>syntax-checked · not run on a GPU</span></figcaption><pre><code>// izh.cu -- the two kernels of the Izhikevich network. Same arithmetic and same
+// noise as izh.c, so spike statistics can be compared directly.
+// Build: nvcc -O2 --fmad=false izh.cu ...   (--fmad=false: no fused multiply-add)
+#include &lt;cuda_runtime.h&gt;
+#include "izh_common.h"
+
+// Input current, gather form: thread i reads row i of S. No two threads write
+// the same address, so no atomics are needed. Cost per step: N^2 reads.
+__global__ void izh_input(const float *S, const unsigned char *fired, float *I,
+                          int N, int NE, uint32_t step) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &gt;= N) return;
+    float acc = (i &lt; NE ? 5.0f : 2.0f) * gauss((uint32_t)i, step);
+    const float *row = S + (size_t)i * N;
+    for (int j = 0; j &lt; N; ++j) if (fired[j]) acc += row[j];
+    I[i] = acc;
+}
+
+// State update, threshold, reset: independent per neuron.
+__global__ void izh_update(float *v, float *u, const float *a, const float *b,
+                           const float *c, const float *d, const float *I,
+                           unsigned char *fired, int N) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &gt;= N) return;
+    float vi = v[i], ui = u[i];
+    vi += 0.5f * (0.04f * vi * vi + 5.0f * vi + 140.0f - ui + I[i]);
+    vi += 0.5f * (0.04f * vi * vi + 5.0f * vi + 140.0f - ui + I[i]);
+    ui += a[i] * (b[i] * vi - ui);
+    unsigned char f = vi &gt;= 30.0f;
+    if (f) { vi = c[i]; ui += d[i]; }
+    v[i] = vi; u[i] = ui; fired[i] = f;
+}
+
+void izh_run(float *v, float *u, const float *a, const float *b, const float *c,
+             const float *d, const float *S, float *I, unsigned char *fired,
+             int N, int NE, int t_ms) {
+    const int block = 128, grid = (N + block - 1) / block;
+    for (uint32_t t = 0; t &lt; (uint32_t)t_ms; ++t) {
+        izh_input&lt;&lt;&lt;grid, block&gt;&gt;&gt;(S, fired, I, N, NE, t);
+        izh_update&lt;&lt;&lt;grid, block&gt;&gt;&gt;(v, u, a, b, c, d, I, fired, N);
+    }
+    cudaDeviceSynchronize();
+}</code></pre></figure>
+<p>Both builds draw the same noise, because <code>gauss(i, t)</code> depends only on its arguments, and sum each row in the same order. They can still diverge spike for spike within a few hundred milliseconds: the compiler may contract <code>a*b + c</code> into a fused multiply-add on one side, and the network amplifies the rounding difference. Compare firing rates and ISI statistics (module 1.8), and build both with contraction disabled when you want the closest agreement.</p>
+
+<div class="quiz" data-quiz="snn-gpu"></div>
+</section>
+
+<section class="mod" id="gpu-stack" data-part="2 · GPU computing" data-title="Libraries, Python bindings and portability" data-hours="3">
+<p class="eyebrow">2.7 · 3 H</p>
+<h1>Libraries, Python bindings and portability</h1>
+<p class="lede">Hand-written CUDA C is the lowest of five levels. Work at the highest level that meets the performance target, and descend only for the kernel a profile identifies.</p>
+
+<div class="tablewrap"><table>
+<thead><tr><th>Level</th><th>Tools</th><th>What you write</th><th>When it is enough</th></tr></thead>
+<tbody>
+<tr><td>Array language with a compiler</td><td>JAX, PyTorch, CuPy array API</td><td>Array expressions; <code>jit</code>, <code>vmap</code>, <code>grad</code></td><td>Dense, regular computations; anything that needs automatic differentiation</td></tr>
+<tr><td>Kernel DSL embedded in Python</td><td>Numba <code>cuda.jit</code>, NVIDIA Warp, Taichi</td><td>Per-thread functions in a Python subset</td><td>Custom per-element logic, particle and mesh codes, differentiable simulation (Warp)</td></tr>
+<tr><td>CUDA C called from Python</td><td>CuPy <code>RawKernel</code>, PyCUDA</td><td>The kernel in C; allocation and launches in Python</td><td>One hot kernel inside a Python workflow</td></tr>
+<tr><td>Libraries</td><td>cuBLAS, cuSOLVER, cuSPARSE, cuFFT, cuRAND, Thrust</td><td>Calls</td><td>Linear algebra, FFT, sort, scan, reduce</td></tr>
+<tr><td>CUDA C/C++</td><td><code>nvcc</code></td><td>Everything</td><td>Full control of memory, streams and multiple devices</td></tr>
+</tbody></table></div>
+
+<h2>A C kernel launched from Python</h2>
+<figure class="code"><figcaption><span>CuPy RawKernel · not run</span></figcaption><pre><code>import cupy as cp
+
+saxpy = cp.RawKernel(r'''
+extern "C" __global__ void saxpy(int n, float a, const float *x, float *y) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i &lt; n) y[i] = a * x[i] + y[i];
+}''', 'saxpy')
+
+n = 1 &lt;&lt; 24
+x = cp.ones(n, dtype=cp.float32); y = cp.full(n, 2, dtype=cp.float32)
+block = 256; grid = (n + block - 1) // block
+saxpy((grid,), (block,), (cp.int32(n), cp.float32(2.0), x, y))   # scalars need explicit C types
+assert float(cp.abs(y - 4).max()) == 0.0</code></pre></figure>
+<p>This is the shortest path from the kernels of this course to a notebook: the kernel text is the same, and CuPy handles compilation, caching and memory.</p>
+
+<h2>Portability beyond NVIDIA</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Route</th><th>Targets</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Kokkos, RAJA</td><td>CUDA, HIP, SYCL, OpenMP</td><td>C++ abstraction layers used in large simulation codes</td></tr>
+<tr><td>SYCL</td><td>Intel, NVIDIA and AMD devices through different compilers</td><td>Standard C++ with device queues</td></tr>
+<tr><td>HIP</td><td>AMD</td><td>API close to CUDA; conversion tools exist</td></tr>
+<tr><td>OpenACC, OpenMP target</td><td>Several</td><td>Directives on existing loops; least rewriting</td></tr>
+<tr><td>WebGPU compute shaders (wgpu in Rust; browsers)</td><td>Any modern GPU, integrated ones included</td><td>WGSL shader language; a way to practise the execution model locally and to ship GPU code to a browser</td></tr>
+<tr><td>Metal</td><td>Apple devices</td><td>Compute shaders in Metal Shading Language</td></tr>
+</tbody></table></div>
+
+<div class="quiz" data-quiz="gpu-stack"></div>
+</section>
+
+<section class="mod" id="profiling" data-part="2 · GPU computing" data-title="Profiling, debugging and floating-point reproducibility" data-hours="4">
+<p class="eyebrow">2.8 · 4 H</p>
+<h1>Profiling, debugging and floating-point reproducibility</h1>
+<p class="lede">A GPU program fails in three ways a CPU program rarely does: it is slow for reasons invisible in the source, it has data races that appear only at some sizes, and it gives results that differ in the last bits from the reference.</p>
+
+<h2>Tools</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Tool</th><th>Question it answers</th></tr></thead>
+<tbody>
+<tr><td><code>nvidia-smi</code></td><td>Is the device in use, by which process, with how much memory</td></tr>
+<tr><td>Nsight Systems</td><td>Timeline of CPU threads, kernel launches and transfers: where the wall time goes, including idle gaps between launches</td></tr>
+<tr><td>Nsight Compute</td><td>Per-kernel metrics: achieved occupancy, memory throughput, branch divergence, time per source line</td></tr>
+<tr><td><code>compute-sanitizer</code></td><td>Out-of-bounds device accesses (memcheck), shared-memory data races (racecheck), uninitialized reads (initcheck)</td></tr>
+<tr><td><code>cuda-gdb</code></td><td>Breakpoints and inspection inside a kernel, per thread</td></tr>
+</tbody></table></div>
+<p>Tool names and options change between toolkit releases. Check the documentation of the installed version before putting a command in a harness tool.</p>
+
+<h2>Order of investigation for a slow kernel</h2>
+<ol>
+<li>Timeline first: confirm the kernel, not a transfer or the host loop, holds the time.</li>
+<li>Compute the roofline bound (module 2.3) and compare with the measured element rate. Within a factor of 2 of the bound, stop.</li>
+<li>If far below a bandwidth bound: check coalescing and array layout.</li>
+<li>If far below an arithmetic bound: check for accidental double precision, divergence within warps, and low occupancy.</li>
+</ol>
+
+<h2>Sources of floating-point differences between CPU and GPU</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Source</th><th>Size of the effect</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>Fused multiply-add contraction</td><td>About one unit roundoff per contracted operation</td><td><code>nvcc --fmad=false</code>; <code>-ffp-contract=off</code> on the CPU compiler</td></tr>
+<tr><td>Order of a reduction</td><td>Up to \(n\varepsilon\sum|x_i|\) between sequential and tree order</td><td>Use the same order on both sides, or compensated summation, or a derived tolerance</td></tr>
+<tr><td>Atomic accumulation</td><td>Varies from run to run</td><td>Gather form, or sort before reducing</td></tr>
+<tr><td>Math library functions</td><td>Last-bit differences in <code>exp</code>, <code>sin</code>, <code>pow</code></td><td>Tolerance; or a shared implementation in a header</td></tr>
+<tr><td>Fast-math flags</td><td>Unbounded: reassociation, NaN handling removed</td><td>Do not use them in a build that is compared with a reference</td></tr>
+<tr><td>Mixed precision by accident</td><td>Changes results and speed</td><td><code>f</code> suffix on float literals; <code>sqrtf</code>, <code>expf</code></td></tr>
+</tbody></table></div>
+
+<h2>Timing protocol</h2>
+<ul>
+<li>Synchronize before each clock read.</li>
+<li>Discard the first run. Take at least 10 repeats. Report the median and the standard deviation.</li>
+<li>Fix problem size, input data and device; record the device model and toolkit version with the result.</li>
+<li>Measure at three sizes or more. A change that helps at one size can hurt at another when the working set crosses a cache boundary.</li>
+</ul>
+<div class="quiz" data-quiz="profiling"></div>
+</section>
+<!-- ============================ PART 3 ============================ -->
+
+<section class="mod" id="research-harness" data-part="3 · Harness for GPU science" data-title="Reference architecture of a research harness" data-hours="4">
+<p class="eyebrow">3.1 · 4 H</p>
+<h1>Reference architecture of a research harness</h1>
+<p class="lede">A harness for a numerical repository in 147 lines of Python with no dependencies. It follows the paper's minimum-viable scaffold and changes four things: tool schemas are generated from function signatures, verification is a first-class tool with a stop guard, a forbidden-command floor is built in, and compaction keeps measured numbers.</p>
+
+<h2>Components</h2>
+<div class="tablewrap"><table>
+<thead><tr><th class="num">Step</th><th>Component</th><th>Action on one turn</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Context files</td><td><code>AGENTS.md</code> from root to working directory is placed in the system message once, at session start</td></tr>
+<tr><td class="num">2</td><td>Loop</td><td>Checks the turn and cost caps, compacts if over the threshold, calls the model adapter</td></tr>
+<tr><td class="num">3</td><td>Model adapter</td><td>Returns text and tool calls; reports the cost of the call</td></tr>
+<tr><td class="num">4</td><td>Forbidden floor</td><td>Refuses a shell command that matches a forbidden pattern</td></tr>
+<tr><td class="num">5</td><td>Tools</td><td><code>sh</code>, <code>read_file</code>, <code>write_file</code>, <code>search_replace</code>, <code>verify</code>; output clipped; mutating tools set <code>dirty</code></td></tr>
+<tr><td class="num">6</td><td>Execution backend</td><td>Local shell, or SSH to a GPU machine (module 3.3)</td></tr>
+<tr><td class="num">7</td><td>Oracle</td><td><code>verify</code> runs the project's check command; exit status 0 clears <code>dirty</code></td></tr>
+<tr><td class="num">8</td><td>Stop guard</td><td>A final answer while <code>dirty</code> is replaced by an instruction to verify, at most twice</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Subsystem</th><th>Choice in <code>harness.py</code></th><th>Source of the choice</th></tr></thead>
+<tbody>
+<tr><td>Loop</td><td>Linear <code>while</code>; caps on turns and cost; stop on three identical calls</td><td>Recommendations 1 and 18</td></tr>
+<tr><td>Model integration</td><td><code>Model</code> protocol with one method; module 4.1 gives the adapter for the Claude API</td><td>Recommendation 2</td></tr>
+<tr><td>Tools</td><td>Shell with timeout, read, write, exact unique replacement, verify; output clipped to 8 000 characters with head and tail kept</td><td>Recommendations 3 and 5; module 1.3</td></tr>
+<tr><td>Context</td><td><code>AGENTS.md</code> concatenated from root to working directory; threshold compaction keeping system, task and the last 12 messages</td><td>Recommendations 6 and 7</td></tr>
+<tr><td>Safety</td><td>Six forbidden patterns checked in code; per-command wall-clock limit</td><td>Recommendation 11; Hermes floor</td></tr>
+<tr><td>Orchestration</td><td>None</td><td>Recommendation 12</td></tr>
+<tr><td>Verification</td><td><code>dirty</code> flag; a final answer while dirty is vetoed up to twice</td><td>Hermes verify-on-stop; module 1.8</td></tr>
+</tbody></table></div>
+
+<h2>Source</h2>
+<figure class="code"><figcaption><span>harness.py · 147 lines</span><span>tested with a scripted model</span></figcaption><pre><code>"""harness.py -- research harness for a numerical code. Standard library only.
+
+Subsystems: loop (run), tools (TOOLS), context (discover_context, _compact),
+safety (FORBIDDEN, limits, timeouts), verification (verify tool + stop guard).
+The model is any object with complete(messages, tools) -&gt; dict:
+  {"content": str, "tool_calls": [{"id": str, "name": str, "args": dict}], "cost": float,
+   "raw": provider-native content, passed back unchanged on the next request}
+"""
+from __future__ import annotations
+import hashlib, inspect, json, pathlib, re, subprocess
+from dataclasses import dataclass, field
+from typing import Protocol
+
+LIMIT = 8_000                      # characters of tool output returned to the model
+
+class Model(Protocol):
+    def complete(self, messages: list[dict], tools: list[dict]) -&gt; dict: ...
+
+def clip(s: str, n: int = LIMIT) -&gt; str:
+    return s if len(s) &lt;= n else s[: n // 2] + f"\n...[{len(s) - n} chars omitted]...\n" + s[-n // 2:]
+
+# ---- Safety: a floor that no mode disables ---------------------------------
+FORBIDDEN = [r"\brm\s+-rf\s+/(\s|$)", r"\bmkfs\b", r"\bdd\s+.*of=/dev/", r"\bgit\s+push\b",
+             r"\bshutdown\b", r"&gt;\s*/dev/sd"]
+
+def sh(cmd: str, timeout: int = 120) -&gt; str:
+    """Run a shell command with a wall-clock limit. Returns exit code, stdout, stderr."""
+    if any(re.search(p, cmd) for p in FORBIDDEN):
+        return "REFUSED: command matches the forbidden list"
+    try:
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+        return clip(f"exit={r.returncode}\n{r.stdout}\n{r.stderr}".strip())
+    except subprocess.TimeoutExpired:
+        return f"TIMEOUT after {timeout}s"
+
+def read_file(path: str, offset: int = 0, limit: int = 400) -&gt; str:
+    """Read `limit` lines of a text file starting at line `offset`, with line numbers."""
+    lines = pathlib.Path(path).read_text().splitlines()
+    return clip("\n".join(f"{i + 1:5}: {ln}" for i, ln in enumerate(lines[offset:offset + limit], offset)))
+
+def write_file(path: str, content: str) -&gt; str:
+    """Create or overwrite a file."""
+    pathlib.Path(path).write_text(content)
+    return f"wrote {len(content)} chars to {path}"
+
+def search_replace(path: str, search: str, replace: str) -&gt; str:
+    """Replace one exact, unique occurrence of `search` in a file."""
+    p = pathlib.Path(path); text = p.read_text(); k = text.count(search)
+    if k != 1:
+        return f"ERROR: search string occurs {k} times; it must occur exactly once"
+    p.write_text(text.replace(search, replace, 1))
+    return "OK"
+
+MUTATING = {"write_file", "search_replace"}
+JSON_TYPE = {"str": "string", "int": "integer", "float": "number", "bool": "boolean"}
+
+def schema(name: str, f) -&gt; dict:
+    """Tool schema from the function signature: description from the docstring, typed parameters."""
+    ps = inspect.signature(f).parameters
+    return {"name": name, "description": f.__doc__,
+            "input_schema": {"type": "object", "additionalProperties": False,
+                "properties": {k: {"type": JSON_TYPE.get(str(p.annotation), "string")} for k, p in ps.items()},
+                "required": [k for k, p in ps.items() if p.default is inspect.Parameter.empty]}}
+
+def discover_context(cwd: pathlib.Path | None = None) -&gt; str:
+    """Concatenate AGENTS.md files from the filesystem root down to cwd."""
+    cwd = cwd or pathlib.Path.cwd()
+    parts = [f"&lt;context path='{p / 'AGENTS.md'}'&gt;\n{(p / 'AGENTS.md').read_text()}\n&lt;/context&gt;"
+             for p in reversed([cwd, *cwd.parents]) if (p / "AGENTS.md").exists()]
+    return "\n".join(parts)
+
+@dataclass
+class Harness:
+    model: Model
+    verify_cmd: str                   # the oracle, e.g. "make check" or "python verify.py"
+    max_turns: int = 60
+    max_cost: float = 5.0
+    compact_at_chars: int = 400_000   # about 100k tokens at 4 chars per token
+    messages: list = field(default_factory=list)
+    turns: int = 0
+    cost: float = 0.0
+    dirty: bool = False               # files changed since the last passing verification
+    vetoes: int = 0
+    log: list = field(default_factory=list)
+
+    def _tools(self) -&gt; dict:
+        def verify() -&gt; str:
+            """Run the project's verification oracle. Call after every change to the code."""
+            out = sh(self.verify_cmd, timeout=600)
+            if out.startswith("exit=0"):
+                self.dirty = False
+            return out
+        return {"sh": sh, "read_file": read_file, "write_file": write_file,
+                "search_replace": search_replace, "verify": verify}
+
+    def _compact(self) -&gt; None:
+        if sum(len(m.get("content") or "") + len(json.dumps(m.get("tool_calls") or [])) for m in self.messages) &lt; self.compact_at_chars:
+            return
+        head, tail = self.messages[:2], self.messages[-12:]      # system + task, recent turns
+        while tail and tail[0]["role"] == "tool":                # do not orphan tool results
+            tail = tail[1:]
+        ask = {"role": "user", "content": "Summarize the work so far: decisions, files changed, "
+               "verification results, open problems. Keep every number that was measured."}
+        summary = self.model.complete(self.messages + [ask], tools=[])
+        self.messages = head + [{"role": "user", "content": "[summary of earlier turns]\n"
+                                 + summary.get("content", "")}] + tail
+        self.log.append("compacted")
+
+    def run(self, task: str) -&gt; str:
+        tools = self._tools()
+        schemas = [schema(n, f) for n, f in tools.items()]
+        self.messages = [
+            {"role": "system", "content": "You maintain a numerical code. A change is finished "
+             "only when the verify tool passes.\n" + discover_context()},
+            {"role": "user", "content": task}]
+        recent: list[str] = []
+        while True:
+            if self.turns &gt;= self.max_turns: return f"STOPPED: max_turns={self.max_turns}"
+            if self.cost &gt;= self.max_cost:   return f"STOPPED: max_cost={self.max_cost}"
+            self._compact()
+            resp = self.model.complete(self.messages, tools=schemas)
+            self.turns += 1; self.cost += resp.get("cost", 0.0)
+            calls = resp.get("tool_calls") or []
+            self.messages.append({"role": "assistant", "content": resp.get("content", ""),
+                                  "tool_calls": calls, "raw": resp.get("raw")})
+            if not calls:
+                if self.dirty and self.vetoes &lt; 2:               # verify-on-stop guard
+                    self.vetoes += 1; self.log.append("stop vetoed")
+                    self.messages.append({"role": "user", "content": "Files changed since the "
+                        "last passing verification. Run verify and fix any failure before finishing."})
+                    continue
+                return resp.get("content", "")
+            for call in calls:
+                sig = hashlib.sha256(json.dumps([call["name"], call["args"]], sort_keys=True)
+                                     .encode()).hexdigest()
+                recent = (recent + [sig])[-3:]
+                if recent.count(sig) == 3:                       # three identical calls in a row
+                    return "STOPPED: repeated identical tool call"
+                try:
+                    out = tools[call["name"]](**call["args"])
+                    if call["name"] in MUTATING and not out.startswith("ERROR"):
+                        self.dirty = True
+                except Exception as e:                           # errors go back to the model
+                    out = f"ERROR: {type(e).__name__}: {e}"
+                self.log.append(call["name"])
+                self.messages.append({"role": "tool", "tool_call_id": call["id"],
+                                      "content": clip(str(out))})</code></pre></figure>
+
+<h2>Test run</h2>
+<p>A scripted model replaces the language model so the control flow can be tested deterministically. The first scenario: the model edits a time step from 0.5 to 0.3, tries to finish, is vetoed, runs <code>verify</code> (fails: 0.3 &gt; 0.25), edits to 0.2, verifies (passes), finishes.</p>
+<figure class="code"><figcaption><span>Output of test_harness.py, 2026-12-01</span></figcaption><pre><code>DT reduced to 0.2; verify passes | ['search_replace', 'stop vetoed', 'verify', 'search_replace', 'verify'] | turns 6 | dirty False
+STOPPED: repeated identical tool call
+REFUSED: command matches the forbidden list | ERROR: search string occurs 0 times; it must occur exactly once | TIMEOUT after 1s
+STOPPED: max_turns=5
+end | compactions: 1 | messages kept: 34
+{'type': 'object', 'additionalProperties': False, 'properties': {'path': {'type': 'string'}, 'offset': {'type': 'integer'}, 'limit': {'type': 'integer'}}, 'required': ['path']}</code></pre></figure>
+<figure class="code"><figcaption><span>test_harness.py</span><span>passes</span></figcaption><pre><code>import os, tempfile, pathlib
+from harness import Harness, sh, search_replace, schema, read_file
+
+class Scripted:
+    def __init__(self, steps): self.steps, self.i = steps, 0
+    def complete(self, messages, tools):
+        s = self.steps[min(self.i, len(self.steps) - 1)]; self.i += 1
+        return s
+def call(i, name, **args): return {"content": "", "tool_calls": [{"id": str(i), "name": name, "args": args}], "cost": 0.01}
+def say(t): return {"content": t, "tool_calls": [], "cost": 0.01}
+
+d = tempfile.mkdtemp(); os.chdir(d)
+pathlib.Path("AGENTS.md").write_text("Units: SI. Build: none.")
+pathlib.Path("k.py").write_text("DT = 0.5\n")
+pathlib.Path("check.py").write_text("import sys; dt=float(open('k.py').read().split('=')[1]); sys.exit(0 if dt &lt;= 0.25 else 1)\n")
+# 1. edit, try to stop (vetoed), verify fails, fix, verify passes, stop
+m = Scripted([call(1, "search_replace", path="k.py", search="0.5", replace="0.3"), say("done"),
+              call(2, "verify"), call(3, "search_replace", path="k.py", search="0.3", replace="0.2"),
+              call(4, "verify"), say("DT reduced to 0.2; verify passes")])
+h = Harness(m, verify_cmd="python3 check.py")
+out = h.run("make the scheme stable")
+print(out, "|", h.log, "| turns", h.turns, "| dirty", h.dirty)
+assert h.log == ["search_replace", "stop vetoed", "verify", "search_replace", "verify"] and not h.dirty
+assert "Units: SI" in h.messages[0]["content"]
+# 2. stuck detection
+h2 = Harness(Scripted([call(1, "sh", cmd="echo hi")]), verify_cmd="true"); print(h2.run("x"))
+# 3. floor, uniqueness, timeout, turn cap, compaction
+print(sh("rm -rf / "), "|", search_replace("k.py", "zzz", "y"), "|", sh("sleep 2", timeout=1))
+h3 = Harness(Scripted([call(i, "sh", cmd=f"echo {i}") for i in range(99)]), verify_cmd="true", max_turns=5); print(h3.run("x"))
+h4 = Harness(Scripted([call(i, "sh", cmd=f"echo {i}") for i in range(30)] + [say("end")]), verify_cmd="true", compact_at_chars=1500)
+print(h4.run("x"), "| compactions:", h4.log.count("compacted"), "| messages kept:", len(h4.messages))
+print(schema("read_file", read_file)["input_schema"])</code></pre></figure>
+
+<h2>What is missing, and the order to add it</h2>
+<ol>
+<li><strong>Model adapter.</strong> Module 4.1.</li>
+<li><strong>Protected paths.</strong> Make <code>write_file</code> and <code>search_replace</code> refuse paths under <code>tests/</code> and <code>reference/</code>.</li>
+<li><strong>Command parsing.</strong> The forbidden list matches text. Split compound commands (<code>&amp;&amp;</code>, <code>;</code>, pipes, subshells) before matching, as OpenCode and Mistral Vibe do with tree-sitter.</li>
+<li><strong>Transcript on disk.</strong> Append every message to a JSONL file so a session can be resumed and audited.</li>
+<li><strong>Remote execution.</strong> Replace the body of <code>sh</code> with an SSH call (module 3.3). Pi isolates this in one interface per tool; Hermes ships six backends.</li>
+<li><strong>Prefix caching.</strong> Keep the system message byte-stable across turns and mark it cacheable in the adapter.</li>
+</ol>
+<p>The paper's Observation 13 notes that its 90-line scaffold implements 10 of the 18 recommendations. An alternative to writing the loop is to start from a harness SDK (the paper lists three that expose a production loop as a library) and supply only the tools, the oracle and the policy. Writing the loop once, as here, is what makes the SDK's behavior legible.</p>
+<div class="quiz" data-quiz="research-harness"></div>
+</section>
+
+<section class="mod" id="opt-loop" data-part="3 · Harness for GPU science" data-title="Measured optimization loops" data-hours="5">
+<p class="eyebrow">3.2 · 5 H</p>
+<h1>Measured optimization loops</h1>
+<p class="lede">An outer loop that asks an agent to make a kernel faster, accepts a change only when a correctness gate and a statistical gate both pass, and records every attempt.</p>
+
+<h2>Protocol</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Step</th><th>Action</th><th>Performed by</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Baseline: run the oracle; run the benchmark, 10 repeats at 3 sizes; commit</td><td>Script</td></tr>
+<tr><td>1</td><td>Profile; compute the roofline bound and the gap to it</td><td>Agent with tools</td></tr>
+<tr><td>2</td><td>State one hypothesis with a predicted effect, for example "structure of arrays removes 20 B per element; predicted gain 1.5× on the bandwidth-bound update"</td><td>Agent</td></tr>
+<tr><td>3</td><td>Edit on a branch</td><td>Agent</td></tr>
+<tr><td>4</td><td>Correctness gate: full oracle</td><td>Script; the agent cannot edit it</td></tr>
+<tr><td>5</td><td>Noise gate: benchmark, compare with baseline by the test below</td><td>Script</td></tr>
+<tr><td>6</td><td>Accept (merge, new baseline) or reject (discard the branch)</td><td>Script</td></tr>
+<tr><td>7</td><td>Append to <code>NOTEBOOK.md</code>: hypothesis, prediction, measured result, decision</td><td>Script</td></tr>
+<tr><td>8</td><td>Stop when within a factor 1.5 of the roofline bound, after 5 consecutive rejections, or at the budget</td><td>Script</td></tr>
+</tbody></table></div>
+<p>Steps 4 to 8 are code, outside the model. The agent proposes and the script decides. Treat every proposed optimization as a hypothesis, whether it comes from a model, a paper or your own intuition: the oracle and the timer are the only evidence.</p>
+
+<h2>Acceptance test for a speedup</h2>
+<p>With baseline times \(x_1..x_m\) and candidate times \(y_1..y_n\), Welch's statistic and its degrees of freedom are</p>
+$$t = \frac{\bar x - \bar y}{\sqrt{s_x^2/m + s_y^2/n}},\qquad \nu = \frac{(s_x^2/m + s_y^2/n)^2}{\frac{(s_x^2/m)^2}{m-1} + \frac{(s_y^2/n)^2}{n-1}}$$
+<p>Accept when \(t\) exceeds the one-sided critical value at the chosen level (2.55 for \(\nu = 18\) at 1 %) and the speedup \(\bar x/\bar y\) exceeds a minimum useful effect such as 1.03. With many attempts, some pass by chance at any fixed level: re-measure accepted changes against the original baseline at the end.</p>
+<div class="panel">
+<span class="tag">Instrument · speedup test</span>
+<h3>Welch test on two sets of timings</h3>
+<div class="controls">
+  <label>Baseline times (s), comma-separated<textarea id="wt-a" rows="2" spellcheck="false">1.842, 1.851, 1.839, 1.866, 1.848, 1.845, 1.853, 1.841, 1.859, 1.847</textarea></label>
+  <label>Candidate times (s)<textarea id="wt-b" rows="2" spellcheck="false">1.790, 1.802, 1.781, 1.795, 1.810, 1.788, 1.793, 1.799, 1.786, 1.797</textarea></label>
+</div>
+<div class="readout"><div>Speedup (mean) <b id="wt-s">–</b></div><div>Welch t <b id="wt-t">–</b></div><div>Degrees of freedom <b id="wt-d">–</b></div><div>Decision at t &gt; 2.6, speedup &gt; 1.03 <b id="wt-o" style="font-size:.9rem">–</b></div></div>
+<p style="font-size:.85rem;color:var(--muted)">The numbers shown are example data, not measurements.</p>
+</div>
+
+<h2>Failure modes of an automated loop</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Failure</th><th>Mechanism</th><th>Guard</th></tr></thead>
+<tbody>
+<tr><td>Oracle weakened</td><td>Tolerance raised, test skipped, reference regenerated from the new code</td><td>Oracle and references outside the write scope; hash of the oracle files checked by the script</td></tr>
+<tr><td>Benchmark overfit</td><td>Gain only at the benchmarked size or input</td><td>Three sizes; a held-out size run at the end</td></tr>
+<tr><td>Work moved outside the timed region</td><td>Precomputation shifted to setup</td><td>Time the whole run as well as the kernel</td></tr>
+<tr><td>Precision reduced silently</td><td>Double replaced by float</td><td>Convergence-order check and a tolerance derived for the declared precision</td></tr>
+<tr><td>Fast-math enabled</td><td>Flags changed in the build file</td><td>Build flags are part of the protected configuration</td></tr>
+<tr><td>Noise accepted as gain</td><td>Single-run comparison</td><td>The test above</td></tr>
+</tbody></table></div>
+
+<h2>Relation to automated harness evolution</h2>
+<p>The same loop applied one level up, with the harness as the object being changed and a benchmark as the oracle, is what the paper cites as Agentic Harness Engineering (Lin et al., 2026): starting from a bash-only seed, the system reached 71.9 % on SWE-bench Verified, and the evolved harness transferred across four model families. The structure is identical: propose, gate on evidence, record.</p>
+<div class="quiz" data-quiz="opt-loop"></div>
+</section>
+
+<section class="mod" id="hpc" data-part="3 · Harness for GPU science" data-title="Remote GPUs, schedulers and long jobs" data-hours="3">
+<p class="eyebrow">3.3 · 3 H</p>
+<h1>Remote GPUs, schedulers and long jobs</h1>
+<p class="lede">The harness runs on a laptop without a GPU and the computation runs elsewhere. Two changes are needed: an execution backend that is not the local shell, and tools that do not block for the length of a job.</p>
+
+<h2>Remote execution through one function</h2>
+<p>All commands in <code>harness.py</code> pass through <code>sh</code>. Replacing its body changes where everything runs:</p>
+<figure class="code"><figcaption><span>Remote variant of sh · sketch, not run</span></figcaption><pre><code>import shlex, subprocess
+
+HOST, WORKDIR = "gpu-box", "~/sim"          # host alias defined in ~/.ssh/config, key-based login
+
+def sh(cmd: str, timeout: int = 120) -> str:
+    """Run a shell command on the GPU box with a wall-clock limit."""
+    if any(re.search(p, cmd) for p in FORBIDDEN):
+        return "REFUSED: command matches the forbidden list"
+    remote = f"cd {WORKDIR} && timeout {timeout} bash -lc {shlex.quote(cmd)}"
+    try:
+        r = subprocess.run(["ssh", "-o", "BatchMode=yes", HOST, remote],
+                           capture_output=True, text=True, timeout=timeout + 15)
+        return clip(f"exit={r.returncode}\n{r.stdout}\n{r.stderr}".strip())
+    except subprocess.TimeoutExpired:
+        return f"TIMEOUT after {timeout}s"</code></pre></figure>
+<p>File tools must act on the same filesystem as the commands. Either run them remotely as well, or edit locally and synchronize with <code>rsync</code> before each build. The remote <code>timeout</code> command ends the process on the box; without it, a local timeout leaves the job running and holding the GPU.</p>
+
+<h2>Jobs longer than a tool call</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Tool</th><th>Behavior</th></tr></thead>
+<tbody>
+<tr><td><code>submit(script, gpus, hours)</code></td><td>Calls <code>sbatch</code>; returns the job id at once; counts against a per-session cap on jobs and GPU-hours</td></tr>
+<tr><td><code>status(job_id)</code></td><td>Calls <code>squeue</code> or <code>sacct</code>; returns state, elapsed time and the last 20 lines of the log</td></tr>
+<tr><td><code>wait(job_id, max_s)</code></td><td>Sleeps in the harness, not in the model; returns when the job ends or <code>max_s</code> elapses. No tokens are spent while waiting</td></tr>
+<tr><td><code>cancel(job_id)</code></td><td>Only job ids submitted in this session</td></tr>
+</tbody></table></div>
+<p>Jobs must checkpoint and restart, because sessions and allocations end. The session itself must survive a restart of the harness. The corpus offers two designs: OpenHands stores every event in a persistent log and rebuilds the conversation from it; OpenCode stores pending work as parts of the message log, so the log is the queue and the loop resumes after a process restart.</p>
+
+<h2>Budget as a limit</h2>
+<p>Add GPU-hours to the limits next to turns and cost: each <code>submit</code> adds <code>gpus × hours</code> to a counter, and the tool refuses when the counter would exceed the cap. Codex's per-thread token budgets, with reminders of the remaining budget and an abort at exhaustion, are the same mechanism for tokens.</p>
+
+<h2>Data handling</h2>
+<ul>
+<li>Arrays stay on the remote filesystem. The context holds paths and summary statistics.</li>
+<li>Credentials stay in the SSH agent and the scheduler configuration, never in the repository or the transcript.</li>
+<li>Plots: the agent writes a script that saves a PNG; a multimodal model can be shown the image when a visual check is needed, at a cost in tokens per image.</li>
+</ul>
+<div class="quiz" data-quiz="hpc"></div>
+</section>
+
+<!-- ============================ PART 4 ============================ -->
+
+<section class="mod" id="stack-claude" data-part="4 · Production stack" data-title="Claude API adapter, caching and cost accounting" data-hours="3">
+<p class="eyebrow">4.1 · 3 H</p>
+<h1>Claude API adapter, caching and cost accounting</h1>
+<p class="lede">The model-integration subsystem of <code>harness.py</code> for one provider: 57 lines that convert the harness message list to the Messages API, return tool calls, and price each call from the usage fields.</p>
+
+<h2>Source</h2>
+<figure class="code"><figcaption><span>claude_adapter.py · 57 lines</span><span>byte-compiled · not run against the API</span></figcaption><pre><code>"""claude_adapter.py -- Model adapter for harness.py on the Claude API (pip install anthropic).
+
+Maps the harness message list to the Messages API and back. Credentials come from the
+environment (ANTHROPIC_API_KEY or an `ant auth login` profile); nothing is read from files here.
+"""
+import anthropic
+
+# USD per million tokens. Values for claude-opus-5-5 as of 2026-11; check the current price sheet.
+PRICE_IN, PRICE_OUT, CACHE_WRITE, CACHE_READ = 4.00, 20.00, 1.25, 0.10
+
+class ClaudeModel:
+    def __init__(self, model: str = "claude-opus-5-5", max_tokens: int = 16000):
+        self.client = anthropic.Anthropic()
+        self.model, self.max_tokens = model, max_tokens
+
+    def _convert(self, messages: list[dict]) -&gt; tuple[str, list[dict]]:
+        system, out = "", []
+        for m in messages:
+            if m["role"] == "system":
+                system = m["content"]
+            elif m["role"] == "assistant":
+                # Send back the content blocks exactly as received (thinking and tool_use included).
+                out.append({"role": "assistant", "content": m.get("raw") or m["content"]})
+            elif m["role"] == "tool":
+                block = {"type": "tool_result", "tool_use_id": m["tool_call_id"], "content": m["content"]}
+                if out and out[-1]["role"] == "user" and isinstance(out[-1]["content"], list):
+                    out[-1]["content"].append(block)      # all results of one turn in one user message
+                else:
+                    out.append({"role": "user", "content": [block]})
+            else:
+                out.append({"role": "user", "content": m["content"]})
+        return system, out
+
+    def complete(self, messages: list[dict], tools: list[dict]) -&gt; dict:
+        system, msgs = self._convert(messages)
+        kwargs = dict(model=self.model, max_tokens=self.max_tokens, system=system, messages=msgs,
+                      cache_control={"type": "ephemeral"},            # cache the stable prefix
+                      betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+        if tools:
+            kwargs["tools"] = tools
+        r = self.client.beta.messages.create(**kwargs)
+        u = r.usage
+        cost = ((u.input_tokens + CACHE_WRITE * (u.cache_creation_input_tokens or 0)
+                 + CACHE_READ * (u.cache_read_input_tokens or 0)) * PRICE_IN
+                + u.output_tokens * PRICE_OUT) / 1e6
+        if r.stop_reason == "refusal":
+            return {"content": "STOPPED: the request was declined", "tool_calls": [], "cost": cost}
+        text = "".join(b.text for b in r.content if b.type == "text")
+        calls = [{"id": b.id, "name": b.name, "args": b.input} for b in r.content if b.type == "tool_use"]
+        if r.stop_reason == "max_tokens":
+            calls = []                                    # a truncated tool call must not be executed
+            text += "\n[output truncated at max_tokens]"
+        return {"content": text, "tool_calls": calls, "cost": cost, "raw": r.content}
+
+if __name__ == "__main__":
+    from harness import Harness
+    print(Harness(ClaudeModel(), verify_cmd="make check").run("Make `make check` pass."))</code></pre></figure>
+
+<h2>Mapping between the harness and the API</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Harness side</th><th>API side</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>First message, role <code>system</code></td><td>Top-level <code>system</code> parameter</td><td>Must stay byte-identical across turns for the cache to hold</td></tr>
+<tr><td>Assistant message with <code>raw</code></td><td>Assistant message whose content is the list of blocks received</td><td>Return the blocks unchanged, reasoning blocks included; do not rebuild them from text</td></tr>
+<tr><td>One or more <code>tool</code> messages</td><td>One user message containing every <code>tool_result</code> block of the turn</td><td>Each result carries the <code>tool_use_id</code> of its call. Results split over several messages degrade parallel tool use</td></tr>
+<tr><td>Tool schema from <code>schema()</code></td><td><code>name</code>, <code>description</code>, <code>input_schema</code></td><td>Tool order must be deterministic; tools render before the system prompt in the cached prefix</td></tr>
+<tr><td><code>stop_reason</code> <code>tool_use</code> / <code>end_turn</code></td><td>Tool calls present / absent</td><td>The loop ends on a response without tool calls, subject to the stop guard</td></tr>
+<tr><td><code>stop_reason</code> <code>max_tokens</code></td><td>Output cut off</td><td>A truncated tool call is discarded, never executed (Pi's truncation guard, module 1.2)</td></tr>
+<tr><td><code>stop_reason</code> <code>refusal</code></td><td>Request declined</td><td>Check it before reading content. The adapter opts into server-side fallback and stops the run if the chain still declines</td></tr>
+</tbody></table></div>
+
+<h2>Prompt caching in practice</h2>
+<p>The cache is a prefix match over tools, then system, then messages. One changed byte invalidates everything after it. The adapter uses the top-level <code>cache_control</code> setting, which caches up to the last cacheable block of each request. Three usage fields tell you what happened:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Field</th><th>Meaning</th><th>Price relative to input</th></tr></thead>
+<tbody>
+<tr><td><code>input_tokens</code></td><td>Tokens not served from or written to the cache</td><td class="num">1×</td></tr>
+<tr><td><code>cache_creation_input_tokens</code></td><td>Tokens written to the cache on this call</td><td class="num">about 1.25×</td></tr>
+<tr><td><code>cache_read_input_tokens</code></td><td>Tokens served from the cache</td><td class="num">about 0.1×</td></tr>
+</tbody></table></div>
+<p>If <code>cache_read_input_tokens</code> stays at zero over repeated turns, something in the prefix changes on every request. The usual causes: a timestamp or random id in the system prompt, JSON serialized with unsorted keys, a tool list that varies, and a compaction (which is expected to reset the cache once). Log the three fields per turn; Lab 3 fits them to the cost model of module 1.3.</p>
+
+<h2>Four ways to run an agent loop on this API</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Approach</th><th>You write</th><th>Loop and hosting</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td>Manual loop (this course)</td><td>The loop, the tools, the policy</td><td>Yours</td><td>You need full control of the loop, or you are studying it</td></tr>
+<tr><td>SDK tool runner</td><td>Tool functions</td><td>SDK runs the loop; you host</td><td>Your own tools, no need to own the loop</td></tr>
+<tr><td>Agent SDK</td><td>A prompt and options</td><td>The Claude Code loop with built-in file, shell and search tools; you host</td><td>A coding or filesystem agent on your infrastructure</td></tr>
+<tr><td>Managed agents</td><td>Agent configuration and your tool results</td><td>Provider runs the loop and a sandbox per session</td><td>Long-running sessions without hosting anything</td></tr>
+</tbody></table></div>
+<p>For production the lower rows are less code to maintain. The manual loop is used here because every decision of Part 1 is visible in it. The oracle, the forbidden floor and the budget caps carry over to the other three as tool functions, hooks and permission settings.</p>
+
+<h2>Claude Code as the harness</h2>
+<p>When the harness is Claude Code itself, the subsystems of Part 1 are configured, not written: project instructions in <code>CLAUDE.md</code>, procedures as skills, rules that must hold as hooks, external systems as MCP servers, and allow or deny rules in the settings file. The work of this course then reduces to three artifacts per repository: the context file with invariants, the oracle command, and the policy.</p>
+
+<p class="note"><b>Dated values.</b> The model identifier and the prices in <code>claude_adapter.py</code> are those listed for November 2026. Read the current model list and price sheet before relying on the cost figures.</p>
+<div class="quiz" data-quiz="stack-claude"></div>
+</section>
+
+<section class="mod" id="stack-mcp" data-part="4 · Production stack" data-title="MCP servers in Rust" data-hours="3">
+<p class="eyebrow">4.2 · 3 H</p>
+<h1>MCP servers in Rust</h1>
+<p class="lede">An MCP server is a separate process that exposes tools over JSON-RPC. Writing it in Rust gives one static binary with typed inputs and no runtime to install. This module covers the wire format and the design rules; Lab 9 builds one.</p>
+
+<h2>Wire format of a tool call</h2>
+<figure class="code"><figcaption><span>JSON-RPC 2.0 messages: tools/list and tools/call</span></figcaption><pre><code>→ {"jsonrpc":"2.0","id":1,"method":"tools/list"}
+← {"jsonrpc":"2.0","id":1,"result":{"tools":[
+     {"name":"summarize",
+      "description":"Summary statistics of a CSV or array file. Never returns rows.",
+      "inputSchema":{"type":"object","additionalProperties":false,
+                     "properties":{"path":{"type":"string"},"max_columns":{"type":"integer"}},
+                     "required":["path"]}}]}}
+
+→ {"jsonrpc":"2.0","id":2,"method":"tools/call",
+   "params":{"name":"summarize","arguments":{"path":"out/run_042.csv"}}}
+← {"jsonrpc":"2.0","id":2,"result":{
+     "content":[{"type":"text","text":"rows=10000 cols=4\nu: min=-0.31 max=1.00 mean=0.25 nan=0\n..."}],
+     "isError":false}}</code></pre></figure>
+<p>With the stdio transport the client starts the server as a child process and exchanges these messages over standard input and output, one per line. A tool failure is a normal result with <code>isError</code> set to true and a text explanation, so the model can read it and correct the call; a JSON-RPC error is reserved for protocol faults.</p>
+
+<h2>Typed arguments</h2>
+<figure class="code"><figcaption><span>Argument type and handler signature · sketch, not compiled</span></figcaption><pre><code>use serde::Deserialize;
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]          // an argument the schema does not list is an error
+struct SummarizeArgs {
+    path: String,
+    #[serde(default = "default_columns")]
+    max_columns: usize,
+}
+fn default_columns() -&gt; usize { 20 }
+
+/// Returns bounded text. Err(text) becomes a result with isError = true.
+fn summarize(args: SummarizeArgs, root: &amp;std::path::Path) -&gt; Result&lt;String, String&gt; {
+    let path = root.join(&amp;args.path).canonicalize().map_err(|e| e.to_string())?;
+    if !path.starts_with(root) {       // refuse paths that leave the data root
+        return Err("path outside the data root".into());
+    }
+    // read, compute per-column statistics, format at most max_columns lines
+    todo!()
+}</code></pre></figure>
+<p>Deserializing into a struct replaces hand-written validation: a wrong type, a missing field or an unknown field fails before the handler runs, and the error text goes back to the model.</p>
+
+<h2>Design rules for a tool server over real data</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Rule</th><th>Implementation</th><th>Module</th></tr></thead>
+<tbody>
+<tr><td>Read-only by construction</td><td>The server's credential has a read role only. The property holds whatever the model asks for</td><td>1.5</td></tr>
+<tr><td>Bounded output</td><td>Every tool has a hard cap on rows, columns and characters, and states what it omitted</td><td>1.3</td></tr>
+<tr><td>Structure before values</td><td>For sensitive sources, tools return schema, counts and aggregates; row-level values need a separate tool with its own permission</td><td>1.5</td></tr>
+<tr><td>Exclusion list in the server</td><td>Fields that must never leave are filtered in code, with a test that tries to extract each one</td><td>1.8</td></tr>
+<tr><td>Deterministic output</td><td>Sorted keys and stable ordering, so identical calls produce identical bytes and the prompt cache holds</td><td>4.1</td></tr>
+<tr><td>Few tools</td><td>One tool per task the agent performs, not one per endpoint of the source system</td><td>1.4</td></tr>
+<tr><td>External text is data</td><td>Free-text fields from the source are wrapped in a marker that declares them untrusted content</td><td>1.5</td></tr>
+</tbody></table></div>
+
+<h2>Tests a tool server needs</h2>
+<ol>
+<li><strong>Contract tests.</strong> For each tool: valid call, each missing required field, a wrong type, an unknown field.</li>
+<li><strong>Leak tests.</strong> For each excluded field: calls built to return it, asserting it is absent from every byte of the response.</li>
+<li><strong>Bound tests.</strong> The largest source object the server can meet, asserting the response stays under the cap.</li>
+<li><strong>Stress test.</strong> Thousands of sequential and concurrent calls, asserting no crash, stable memory and a response-time bound.</li>
+</ol>
+<p>Use the protocol's official Rust SDK for the transport and message handling, and check its current documentation for the handler API; only the argument types and handlers above are specific to your server.</p>
+<div class="quiz" data-quiz="stack-mcp"></div>
+</section>
+
+<section class="mod" id="stack-gcp" data-part="4 · Production stack" data-title="Google Cloud as execution and safety layer" data-hours="3">
+<p class="eyebrow">4.3 · 3 H</p>
+<h1>Google Cloud as execution and safety layer</h1>
+<p class="lede">Four managed services cover the execution, secrets, identity and persistence needs of a harness that runs unattended. Each maps to a subsystem of Part 1.</p>
+
+<h2>Service to subsystem</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Need</th><th>Service</th><th>Property used</th></tr></thead>
+<tbody>
+<tr><td>Host for the loop</td><td>Cloud Run job</td><td>Runs a container to completion. The task timeout is a wall-clock cap enforced outside the process; zero retries prevents a failed run from repeating its side effects</td></tr>
+<tr><td>Trigger of the outer loop</td><td>Cloud Scheduler</td><td>Cron expression that executes the job</td></tr>
+<tr><td>API key and other secrets</td><td>Secret Manager</td><td>The secret is mounted as an environment variable at run time; it is in neither the image nor the repository</td></tr>
+<tr><td>Identity of the run</td><td>Service account with least privilege</td><td>The job runs as an account that holds only the roles it needs. Developers act as that account by impersonation, so no key file is ever downloaded</td></tr>
+<tr><td>Transcripts and results</td><td>Cloud Storage</td><td>One JSONL transcript per run; object versioning keeps earlier versions when a file is overwritten</td></tr>
+<tr><td>Audit</td><td>Cloud Logging</td><td>Standard output of the job, with the tool-call log line per call</td></tr>
+</tbody></table></div>
+
+<h2>Deployment commands</h2>
+<figure class="code"><figcaption><span>Job creation and execution · not run</span></figcaption><pre><code># The job: container image with harness.py, the adapter and the repository tools
+gcloud run jobs create harness-nightly \
+  --image=REGION-docker.pkg.dev/PROJECT/REPO/harness:TAG \
+  --service-account=harness-runner@PROJECT.iam.gserviceaccount.com \
+  --set-secrets=ANTHROPIC_API_KEY=anthropic-api-key:latest \
+  --task-timeout=1800s --max-retries=0 --region=REGION
+
+gcloud run jobs execute harness-nightly --region=REGION
+
+# Acting as the service account from a workstation, without a key file
+gcloud storage ls gs://BUCKET/transcripts/ \
+  --impersonate-service-account=harness-runner@PROJECT.iam.gserviceaccount.com</code></pre></figure>
+<p>Flag names change between releases of the command-line tool. Run each command with <code>--help</code> before using it.</p>
+
+<h2>Three limits, three layers</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Limit</th><th>Enforced by</th><th>Holds if</th></tr></thead>
+<tbody>
+<tr><td><code>max_turns</code>, <code>max_cost</code></td><td>The harness</td><td>The process is healthy</td></tr>
+<tr><td>Task timeout</td><td>The platform</td><td>The process hangs or loops</td></tr>
+<tr><td>Roles of the service account</td><td>Identity and access management</td><td>The model, the harness and the container are all wrong</td></tr>
+</tbody></table></div>
+<p>A cloud billing budget sends alerts; it does not stop spending by default. The spending cap of an agent run is the one the harness enforces, bounded above by the timeout.</p>
+
+<h2>Read-only first on systems you do not own</h2>
+<ol>
+<li>The service account gets a viewer role on the source data and a writer role on one staging location only.</li>
+<li>The agent's output is a file in staging: a proposed change, a report, a list of anomalies.</li>
+<li>A person reviews and applies it. Write access to the production system is added per operation, after the read-only phase has run long enough to measure its error rate.</li>
+</ol>
+
+<h2>GPU work on the same platform</h2>
+<p>For Part 2 workloads the same layout applies with a GPU-backed machine as the execution backend: the harness in a job or on a workstation, the build and run commands sent to a GPU virtual machine (module 3.3), results in a bucket. Check current GPU availability, quotas and prices per region before planning around them.</p>
+
+<h2>Edge runtimes</h2>
+<p>Serverless edge workers have short CPU-time limits per request. They suit the parts of a system that are single calls: a webhook that enqueues a task, a tool endpoint, a status page. The agent loop itself needs a host that can run for minutes.</p>
+<div class="quiz" data-quiz="stack-gcp"></div>
+</section>
+
+<section class="mod" id="stack-r" data-part="4 · Production stack" data-title="R as deterministic engine and oracle" data-hours="2">
+<p class="eyebrow">4.4 · 2 H</p>
+<h1>R as deterministic engine and oracle</h1>
+<p class="lede">The division of labor that makes an agent system auditable: the model interprets intent and proposes; deterministic code computes and validates. R takes the second role in three places.</p>
+
+<h2>Oracle script</h2>
+<figure class="code"><figcaption><span>check_order.R</span><span>run with R 4.2.2 · PASS</span></figcaption><pre><code># check_order.R -- oracle: the heat solver must converge at second order.
+# Usage: Rscript check_order.R        Exit status 0 = pass, 1 = fail.
+out &lt;- system2("./heat", stdout = TRUE)
+ord &lt;- as.numeric(sub(".*observed order=", "", grep("observed order=", out, value = TRUE)))
+cat(sprintf("observed orders: %s; required: each in [1.9, 2.1], at least 2 levels\n",
+            paste(format(ord, nsmall = 2), collapse = ", ")))
+ok &lt;- length(ord) &gt;= 2 &amp;&amp; all(is.finite(ord)) &amp;&amp; all(ord &gt;= 1.9 &amp; ord &lt;= 2.1)
+if (!ok) { cat("FAIL\n"); quit(status = 1) }
+cat("PASS\n")</code></pre></figure>
+<figure class="code"><figcaption><span>Output, 2026-12-01</span></figcaption><pre><code>observed orders: 2.01, 2.00, 2.00; required: each in [1.9, 2.1], at least 2 levels
+PASS</code></pre></figure>
+<p>The script meets the requirements of module 1.8: one command (<code>Rscript check_order.R</code>), an exit status, and output that states the measured numbers and the bound. It uses base R only, so the oracle has no package versions to drift. Pass it to the harness as <code>verify_cmd</code>.</p>
+
+<h2>Statistical gate of the optimization loop</h2>
+<figure class="code"><figcaption><span>Acceptance test of module 3.2 in R · sketch</span></figcaption><pre><code>baseline  &lt;- scan("bench/baseline.txt",  quiet = TRUE)   # seconds, one per line
+candidate &lt;- scan("bench/candidate.txt", quiet = TRUE)
+test    &lt;- t.test(baseline, candidate, alternative = "greater")   # Welch by default
+speedup &lt;- mean(baseline) / mean(candidate)
+cat(sprintf("speedup %.3f, t = %.2f, df = %.1f, p = %.4f\n",
+            speedup, test$statistic, test$parameter, test$p.value))
+if (!(test$p.value &lt; 0.01 &amp;&amp; speedup &gt; 1.03)) quit(status = 1)</code></pre></figure>
+<p><code>t.test</code> applies the Welch correction unless <code>var.equal = TRUE</code> is set. The decision is the script's exit status; the agent reads the printed line and cannot change the thresholds, because the script is outside its write scope.</p>
+
+<h2>Bounded summaries as a tool</h2>
+<p>A tool that the agent calls as <code>Rscript tools/summarize.R PATH</code> and that prints, per column: type, count, missing values, minimum, maximum, mean and standard deviation. It never prints rows. This is the R form of the <code>summarize</code> tool of module 1.4 and keeps data frames out of the context.</p>
+
+<h2>Reports from the notebook</h2>
+<p>The loop of module 3.2 appends every attempt to <code>NOTEBOOK.md</code> and writes its timings to files. An R Markdown document that reads those files regenerates the report, so each number in it traces to a recorded run and none is typed by hand or by a model.</p>
+
+<h2>Division of work between R, Rust and the model</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Component</th><th>Role</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>Reads the request, chooses tools, writes and edits code, explains results</td><td>Handles unstructured input</td></tr>
+<tr><td>R</td><td>Statistics, acceptance tests, summaries, reports</td><td>Deterministic; a statistician can review a 20-line script</td></tr>
+<tr><td>Rust</td><td>Tool servers and performance-critical kernels on the CPU; WebGPU compute through <code>wgpu</code></td><td>Typed interfaces, one binary, predictable latency</td></tr>
+<tr><td>CUDA C</td><td>GPU kernels of Part 2</td><td>Direct control of memory and threads</td></tr>
+</tbody></table></div>
+<div class="quiz" data-quiz="stack-r"></div>
+</section>
+
+<!-- ============================ PART 5 ============================ -->
+
+<section class="mod" id="labs" data-part="5 · Practice" data-title="Labs and capstone" data-hours="62">
+<p class="eyebrow">5 · 62 H</p>
+<h1>Labs and capstone</h1>
+<p class="lede">Ten labs in dependency order and one capstone. Each has acceptance criteria that are numbers or exit codes. Tick a criterion when your own run meets it.</p>
+<div id="labs-list"></div>
+<h2>Notes</h2>
+<p style="color:var(--muted);font-size:.9rem;margin-top:0">Measured values, device models, decisions. Saved with your progress.</p>
+<textarea id="notes" rows="8" aria-label="Lab notes" placeholder="2026-12-08 · Lab 4 · T4 · SAXPY n=2^24: kernel 1.9 ms, transfer 31 ms ..."></textarea>
+</section>
+
+<!-- ============================ ANNEXES ============================ -->
+
+<section class="mod" id="reading" data-part="Annex" data-title="Sources and reading list" data-hours="1">
+<p class="eyebrow">ANNEX · 1 H</p>
+<h1>Sources and reading list</h1>
+<p class="lede">Primary source for Part 1, then references by topic. Check editions and versions before buying or installing; this list was assembled on 2026-12-01.</p>
+
+<h2>Harness engineering</h2>
+<ul>
+<li>P. Barbaste, T. Darrigol, G. Vu, T. Wiltberger. <em>Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents.</em> arXiv 2609.00006v1, July 2026. Sections 6–12 for the subsystems, 13 for the pattern catalog, 16 for the 18 recommendations and the 90-line scaffold.</li>
+<li>E. Schluntz, B. Zhang. <em>Building Effective Agents.</em> Anthropic, December 2024.</li>
+<li>P. Rajasekaran et al. <em>Effective Context Engineering for AI Agents.</em> Anthropic, September 2025.</li>
+<li>K. Aizawa et al. <em>Writing Effective Tools for AI Agents.</em> Anthropic, September 2025.</li>
+<li>J. Hadfield et al. <em>How We Built Our Multi-Agent Research System.</em> Anthropic, June 2025.</li>
+<li>J. Yang et al. <em>SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.</em> NeurIPS 2024.</li>
+<li>X. Lin et al. <em>Agentic Harness Engineering.</em> arXiv 2604.25850, 2026. Cited by the paper for the component ablation.</li>
+<li>S. O. de Macedo. <em>What Makes a Harness a Harness.</em> arXiv 2606.10106, 2026. Cited by the paper for the operational definition.</li>
+<li>B. Rombaut. <em>Inside the Scaffold.</em> arXiv 2604.03515, 2026. Cited by the paper as the closest related taxonomy.</li>
+<li>Source of Mini-SWE-Agent and Pi, the two smallest systems in the corpus. Read the loop file of each.</li>
+</ul>
+
+<h2>Production stack</h2>
+<ul>
+<li>Model Context Protocol specification, modelcontextprotocol.io. Message shapes for <code>tools/list</code> and <code>tools/call</code>.</li>
+<li>Anthropic. Claude API documentation: tool use, prompt caching, stop reasons. The reference for every call in <code>claude_adapter.py</code>.</li>
+<li>Google Cloud. Cloud Run jobs, Secret Manager and service account impersonation documentation.</li>
+<li>R Core Team. <em>An Introduction to R</em> and the documentation of <code>t.test</code>.</li>
+</ul>
+
+<h2>GPU computing</h2>
+<ul>
+<li>W. Hwu, D. Kirk, I. El Hajj. <em>Programming Massively Parallel Processors.</em> Morgan Kaufmann. The standard text for CUDA and parallel patterns.</li>
+<li>NVIDIA. <em>CUDA C++ Programming Guide</em> and <em>CUDA C++ Best Practices Guide.</em> The reference for every API call used here.</li>
+<li>S. Williams, A. Waterman, D. Patterson. <em>Roofline: An Insightful Visual Performance Model for Multicore Architectures.</em> Communications of the ACM, 2009.</li>
+<li>J. Salmon, M. Moraes, R. Dror, D. Shaw. <em>Parallel Random Numbers: As Easy as 1, 2, 3.</em> SC 2011. Counter-based generators.</li>
+<li>N. Higham. <em>Accuracy and Stability of Numerical Algorithms.</em> SIAM. Chapter on summation for the error bounds of module 1.8.</li>
+<li>D. Goldberg. <em>What Every Computer Scientist Should Know About Floating-Point Arithmetic.</em> ACM Computing Surveys, 1991.</li>
+</ul>
+
+<h2>Numerical verification and geometric integration</h2>
+<ul>
+<li>P. Roache. <em>Verification and Validation in Computational Science and Engineering.</em> Method of manufactured solutions.</li>
+<li>E. Hairer, C. Lubich, G. Wanner. <em>Geometric Numerical Integration.</em> Springer. Symplectic methods and backward error analysis.</li>
+</ul>
+
+<h2>Network model of module 2.6</h2>
+<ul>
+<li>E. Izhikevich. <em>Simple Model of Spiking Neurons.</em> IEEE Transactions on Neural Networks, 2003.</li>
+</ul>
+</section>
+
+</main>
+</div>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},startup:{typeset:false,ready:function(){MathJax.startup.defaultReady();if(window.__typesetCurrent)window.__typesetCurrent();}}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var root = document.documentElement;
+root.classList.add('js');
+var css = function (n) { return getComputedStyle(root).getPropertyValue(n).trim(); };
+var num = function (id, d) { var v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+var fmt = function (x, d) { return x.toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 0 : d, minimumFractionDigits: d === undefined ? 0 : d }); };
+var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+/* ------------------------------ state ------------------------------ */
+var KEY = 'hegpu-course-v1';
+var state = { done: {}, quiz: {}, labs: {}, notes: '', ts: 0 };
+try { var raw = localStorage.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) {}
+var ref = null;
+function save() {
+  state.ts = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+/* ------------------------------ navigation ------------------------------ */
+var mods = Array.prototype.slice.call(document.querySelectorAll('section.mod'));
+var counted = mods.filter(function (m) { return m.id !== 'start'; });
+var nav = $('nav'), links = {}, shown = {};
+(function buildNav() {
+  var part = null;
+  mods.forEach(function (m, i) {
+    if (m.dataset.part !== part) { part = m.dataset.part; nav.appendChild(el('div', 'part', part)); }
+    var a = el('a'); a.href = '#' + m.id;
+    a.appendChild(el('span', 'tick', '·')); a.appendChild(el('span', '', m.dataset.title));
+    nav.appendChild(a); links[m.id] = a;
+    var foot = el('div', 'modfoot');
+    if (m.id !== 'start') {
+      var lab = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'done-' + m.id;
+      cb.addEventListener('change', function () { state.done[m.id] = cb.checked; if (!cb.checked) delete state.done[m.id]; save(); meter(); });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode('Module complete')); foot.appendChild(lab);
+    } else foot.appendChild(el('span'));
+    var go = el('div'); go.style.display = 'flex'; go.style.gap = '.5rem';
+    if (i > 0) { var p = el('button', '', 'Previous'); p.type = 'button'; p.addEventListener('click', function () { location.hash = mods[i - 1].id; }); go.appendChild(p); }
+    if (i < mods.length - 1) { var n = el('button', 'primary', 'Next: ' + mods[i + 1].dataset.title); n.type = 'button'; n.addEventListener('click', function () { location.hash = mods[i + 1].id; }); go.appendChild(n); }
+    foot.appendChild(go); m.appendChild(foot);
+  });
+})();
+function meter() {
+  var n = counted.filter(function (m) { return state.done[m.id]; }).length;
+  $('meter').style.width = (100 * n / counted.length) + '%';
+  $('meter-label').textContent = n + ' of ' + counted.length + ' modules complete';
+  mods.forEach(function (m) {
+    var a = links[m.id]; a.classList.toggle('done', !!state.done[m.id]);
+    a.querySelector('.tick').textContent = state.done[m.id] ? '✓' : '·';
+    var cb = $('done-' + m.id); if (cb) cb.checked = !!state.done[m.id];
+  });
+}
+var widgets = {};   /* module id -> [draw functions], run when the module becomes visible */
+function onShow(id, fn) { (widgets[id] = widgets[id] || []).push(fn); }
+function typeset(m) { if (window.MathJax && window.MathJax.typesetPromise && !m.dataset.mj) { m.dataset.mj = '1'; window.MathJax.typesetPromise([m]).catch(function () {}); } }
+window.__typesetCurrent = function () { var m = document.querySelector('section.mod.on'); if (m) typeset(m); };
+function route() {
+  var id = (location.hash || '#start').slice(1); if (!links[id]) id = 'start';
+  mods.forEach(function (m) { m.classList.toggle('on', m.id === id); links[m.id].setAttribute('aria-current', m.id === id ? 'true' : 'false'); });
+  var m = $(id); typeset(m);
+  (widgets[id] || []).forEach(function (f) { f(); });
+  if (shown.first) window.scrollTo(0, 0); shown.first = true;
+  $('side').classList.remove('open'); $('navbtn').setAttribute('aria-expanded', 'false'); $('navbtn').textContent = 'Show module index';
+}
+$('navbtn').addEventListener('click', function () {
+  var o = $('side').classList.toggle('open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); this.textContent = o ? 'Hide module index' : 'Show module index';
+});
+window.addEventListener('hashchange', route);
+var current = function () { var m = document.querySelector('section.mod.on'); return m ? m.id : 'start'; };
+var redraw = function () { (widgets[current()] || []).forEach(function (f) { f(); }); };
+var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(redraw, 150); });
+if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', redraw); }
+new MutationObserver(redraw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ------------------------------ canvas helper ------------------------------ */
+function fit(c) {
+  var dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute('height') || 180;
+  if (!c.dataset.h) c.dataset.h = h; h = +c.dataset.h;
+  c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.round(h * dpr); c.style.height = h + 'px';
+  var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = '11px ' + (css('--mono') || 'monospace'); g.lineWidth = 1;
+  return { g: g, w: w, h: h };
+}
+
+/* ------------------------------ code copy ------------------------------ */
+Array.prototype.forEach.call(document.querySelectorAll('figure.code'), function (f) {
+  var b = el('button', '', 'Copy'); b.type = 'button'; b.style.padding = '.1rem .5rem'; b.style.fontSize = '.72rem';
+  b.addEventListener('click', function () {
+    var code = f.querySelector('code'), done = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+    var select = function () { var r = document.createRange(); r.selectNodeContents(code); var s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected: press copy'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code.textContent).then(function () { done('Copied'); }, select); else select();
+  });
+  f.querySelector('figcaption').appendChild(b);
+});
+
+/* ------------------------------ quizzes ------------------------------ */
+var QUIZ = {
+anatomy: [
+ ['Which statement separates a harness from an agentic framework?', ['A harness is written in Rust; a framework in Python', 'A framework is a library imported to build an agent; a harness is a runtime the developer works inside', 'A harness has no tools'], 1, 'The paper also notes the boundary is dissolving in 2026 as harnesses ship SDKs and framework vendors ship harnesses.'],
+ ['Mini-SWE-Agent reports benchmark results in the range of systems 100 times its size. What does the extra code in those systems mostly do?', ['Task-completion logic', 'Safety, interface, extension surfaces, clients and transport', 'Embedding-based retrieval'], 1, 'Observation 1. No corpus system uses embedding retrieval over code.']],
+loop: [
+ ['With the model fixed, which set does the harness engineer design?', ['θ only', 'Admissible actions, observation function, memory update, stopping time', 'The environment transition f'], 1, 'f is the world; θ is the model. The harness defines A, g, κ and τ.'],
+ ['In the reliability model, success scales like (1−q)^(n/p). Which change helps most on a long task?', ['Raising the turn cap', 'Lowering the per-turn hazard q with a verification oracle', 'A longer system prompt'], 1, 'The cap only matters when runs are being cut off; the hazard compounds every turn.'],
+ ['Two tool calls in one response both run a benchmark on the same GPU. The scheduler should', ['Run them in parallel', 'Serialize them on a declared GPU resource', 'Drop the second'], 1, 'Concurrent runs on one device invalidate both timings.']],
+context: [
+ ['Without caching or compaction, total input tokens over T turns grow as', ['T', 'T log T', 'T²'], 2, 'Each turn re-sends the history: TS + kT(T−1)/2.'],
+ ['Why does a compaction raise cost on the following turn when prefix caching is on?', ['The summary is longer than the history', 'It rewrites the history, so the cached prefix no longer matches', 'Compaction disables caching permanently'], 1, 'Caching needs a byte-identical prefix. Only the part before the rewrite still matches.'],
+ ['A tool that reads a 512×512 result array should return', ['The array as text', 'Shape, dtype, min, max, mean, norm, NaN count and the file path', 'Nothing'], 1, 'Tool output sets k, the dominant cost term.']],
+tools: [
+ ['The paper advises against editing files by line number because', ['Line numbers are not supported by Git', 'Models drift on line numbers more than on contextual matches', 'It is slower'], 1, 'Recommendation 5.'],
+ ['Above roughly how many tools does the paper recommend deferred tool loading?', ['5', '15', '100'], 1, 'Recommendation 4. Every schema is re-sent each turn.']],
+safety: [
+ ['A prefix rule allows "make check". The command is "make check && rm -rf build". A text-prefix matcher will', ['Allow it', 'Forbid it', 'Prompt'], 0, 'The reason OpenCode and Mistral Vibe parse commands with tree-sitter before matching.'],
+ ['Which control protects a results directory that took 400 GPU-hours to produce?', ['A sentence in the system prompt', 'Mounting it read-only for the agent', 'A larger context window'], 1, 'A rule that must hold has to be enforced outside the model.']],
+orchestration: [
+ ['How do 8 of the 9 multi-agent systems coordinate their own sub-agents?', ['Over A2A', 'In-process, or with something other than the standard protocols', 'Over MCP'], 1, 'Observation 11. Standard protocols sit at the outer boundary.'],
+ ['A sweep of 200 configurations needs no judgment per row. Use', ['200 sub-agents', 'A job array and a result schema', 'One agent looping 200 times'], 1, 'Agents cost about 15 times a chat interaction; use them where judgment is needed.']],
+extensibility: [
+ ['What part of a skill is loaded at session start in 8 of 9 implementations?', ['The whole directory', 'Name and description only', 'Nothing'], 1, 'The body is fetched when the model decides the skill applies.'],
+ ['Where does a rule belong if it must hold regardless of what the model does?', ['AGENTS.md', 'A hook or tool-level check', 'The skill description'], 1, 'Context files and skills are prompt text. Hooks are code.']],
+verification: [
+ ['A stencil has a wrong coefficient. Which oracle is most likely to detect it?', ['A regression test against the previous output', 'An observed-order test under grid refinement', 'A type check'], 1, 'A wrong coefficient often still converges, at a lower order.'],
+ ['CPU and GPU runs of the Izhikevich network differ spike for spike after 200 ms. This indicates', ['A bug in the port', 'Nothing by itself: the system is chaotic and rounding differences grow exponentially', 'A broken random generator'], 1, 'Compare rate and ISI distributions instead.'],
+ ['Why must the oracle files be outside the agent\'s write scope?', ['To save tokens', 'An agent driven to make the check pass can change the check', 'They are large'], 1, '']],
+'gpu-model': [
+ ['How many threads form a warp?', ['16', '32', '1024'], 1, ''],
+ ['A program is 95 % parallel. What is the Amdahl limit of its speedup?', ['20×', '95×', 'Unbounded'], 0, '1/(1−f) = 1/0.05.']],
+'cuda-c': [
+ ['A timer is read immediately after a kernel launch, with no synchronization. It measures', ['The kernel', 'The launch call only', 'Kernel plus transfer'], 1, 'Launches are asynchronous.'],
+ ['Why does the SAXPY kernel test i < n?', ['To avoid a race', 'The grid is rounded up to whole blocks, so some threads have no element', 'For coalescing'], 1, '']],
+'gpu-memory': [
+ ['A kernel does 7 flops per 16 bytes. The device has 8 100 Gflop/s and 320 GB/s. It is', ['Arithmetic-bound', 'Bandwidth-bound', 'Neither'], 1, 'I = 0.44 flop/B; crossover I* = 25. Bound = 0.44 × 320 = 140 Gflop/s.'],
+ ['Which layout helps a kernel that reads only the membrane potential?', ['Array of structs', 'Structure of arrays', 'Linked list'], 1, 'It then touches only the bytes of that array, and accesses coalesce.']],
+patterns: [
+ ['Two threads execute I[t] += w on the same t without protection. The outcome is', ['Always correct', 'A lost update on some runs', 'A compile error'], 1, 'A data race.'],
+ ['Atomic adds make a floating-point scatter', ['Bitwise reproducible', 'Correct but not bitwise reproducible, since the order of additions varies', 'Slower and wrong'], 1, 'Use the gather form or sort-then-reduce when reproducibility is required.']],
+'sci-kernels': [
+ ['Stability bound of the explicit 2D heat scheme on r = αΔt/h²', ['r ≤ 1/2', 'r ≤ 1/4', 'r ≤ 1'], 1, ''],
+ ['Main advantage of a counter-based random generator on a GPU', ['It is faster than any other', 'The number depends only on (element, step, seed), not on thread layout', 'It needs no seed'], 1, 'CPU and GPU can then draw identical noise.']],
+'snn-gpu': [
+ ['At 7 Hz and a 1 ms step, what fraction of neurons fires per step?', ['7 %', '0.7 %', '0.07 %'], 1, 'ν·Δt = 7 × 0.001.'],
+ ['Which stage dominates the cost of the network time step on a GPU?', ['Neuron state update', 'Accumulation of recurrent input', 'Threshold test'], 1, 'It is a sparse scatter with write conflicts and uncoalesced access.']],
+'gpu-stack': [
+ ['When is hand-written CUDA C justified over JAX?', ['Always', 'When a profile shows the generated code leaves a gap to the bound, or the structure is not expressible as array operations', 'Never'], 1, ''],
+ ['Which route runs a compute shader on an integrated, non-NVIDIA GPU?', ['CUDA', 'WebGPU or Metal', 'cuBLAS'], 1, '']],
+profiling: [
+ ['First step with a slow GPU program', ['Rewrite the kernel with shared memory', 'Look at the timeline to see whether the kernel, a transfer or the host loop holds the time', 'Enable fast-math'], 1, ''],
+ ['Flag that disables fused multiply-add contraction in nvcc', ['--fmad=false', '-O0', '--no-fp'], 0, 'Use -ffp-contract=off on the CPU compiler for the matching build.']],
+'research-harness': [
+ ['In harness.py, what clears the dirty flag?', ['Any shell command', 'A verify call whose command exits 0', 'The model saying it verified'], 1, ''],
+ ['Why is the model replaced by a script in the tests?', ['To save money only', 'To make the control flow deterministic and testable', 'The model cannot call tools'], 1, 'Every branch of the loop is exercised with fixed inputs.']],
+'opt-loop': [
+ ['A candidate is 0.8 % faster in one run. The loop should', ['Accept it', 'Run the repeated-measurement test and apply the minimum-effect threshold', 'Reject all small gains'], 1, ''],
+ ['Which step of the protocol must not be performed by the agent?', ['Stating the hypothesis', 'The accept or reject decision', 'Editing the kernel'], 1, 'Steps 4 to 8 are code outside the model.']],
+hpc: [
+ ['Why does the remote sh wrap the command in the timeout utility on the remote side?', ['For logging', 'A local timeout alone leaves the remote process running and holding the GPU', 'SSH requires it'], 1, ''],
+ ['While a 3-hour job runs, the waiting should happen', ['In the model, polling every turn', 'In the harness, with no model calls', 'Nowhere'], 1, 'No tokens are spent while the harness sleeps.']],
+'stack-claude': [
+ ['Several tool calls were executed in one turn. Their results go back as', ['One user message per result', 'One user message containing all tool_result blocks', 'A system message'], 1, 'Splitting them across messages degrades parallel tool use.'],
+ ['cache_read_input_tokens is zero on every turn. The likely cause is', ['The model is too small', 'Something in the prefix changes on each request, such as a timestamp in the system prompt', 'Caching needs a beta header'], 1, 'The cache is a prefix match; one changed byte invalidates what follows.'],
+ ['The response stops with max_tokens while emitting a tool call. The adapter should', ['Execute the partial call', 'Discard the call', 'Retry silently forever'], 1, 'Partially generated arguments can parse and still be incomplete.']],
+'stack-mcp': [
+ ['A tool cannot find the requested file. The server returns', ['A JSON-RPC protocol error', 'A normal result with isError true and an explanation', 'An empty result'], 1, 'The model can read the explanation and correct the call.'],
+ ['Where is "this field must never leave the system" enforced?', ['In the tool description', 'In server code, with a test that tries to extract the field', 'In the system prompt'], 1, ''],
+ ['Why should tool output be deterministic (sorted keys, stable order)?', ['It looks tidy', 'Identical calls then produce identical bytes, so the prompt cache holds', 'JSON requires it'], 1, '']],
+'stack-gcp': [
+ ['Which limit still holds when the harness process hangs?', ['max_turns', 'The task timeout of the job', 'The system prompt'], 1, 'It is enforced by the platform, outside the process.'],
+ ['A billing budget on the cloud project', ['Stops spending at the threshold by default', 'Sends alerts; the spending cap of a run is the one the harness enforces', 'Is required for the job to run'], 1, ''],
+ ['Why impersonate a service account instead of downloading its key?', ['It is faster', 'No long-lived credential file exists to leak', 'Keys cannot read storage'], 1, '']],
+'stack-r': [
+ ['What makes check_order.R usable as verify_cmd?', ['It is written in R', 'One command, an exit status, and output stating the measured numbers and the bound', 'It prints PASS in capitals'], 1, ''],
+ ['t.test(x, y) in R with default arguments performs', ['A pooled-variance t-test', 'The Welch test', 'A paired test'], 1, 'var.equal is FALSE by default.']]
+};
+function renderQuiz(box) {
+  var id = box.dataset.quiz, qs = QUIZ[id] || []; box.textContent = '';
+  box.appendChild(el('h2', '', 'Check'));
+  qs.forEach(function (q, qi) {
+    var key = id + ':' + qi, wrap = el('div', 'q'); wrap.appendChild(el('p', '', (qi + 1) + '. ' + q[0]));
+    var why = el('div', 'why'); why.hidden = true;
+    var labels = q[1].map(function (opt, oi) {
+      var l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'q-' + key; r.id = 'q-' + id + '-' + qi + '-' + oi;
+      r.addEventListener('change', function () { state.quiz[key] = oi; save(); mark(); });
+      l.appendChild(r); l.appendChild(document.createTextNode(opt)); wrap.appendChild(l); return l;
+    });
+    function mark() {
+      var sel = state.quiz[key];
+      labels.forEach(function (l, oi) { l.className = ''; l.firstChild.checked = sel === oi; if (sel === oi) l.className = oi === q[2] ? 'right' : 'wrong'; });
+      if (sel !== undefined) { why.hidden = false; why.textContent = (sel === q[2] ? 'Correct. ' : 'Answer: ' + q[1][q[2]] + '. ') + q[3]; } else why.hidden = true;
+    }
+    wrap.appendChild(why); box.appendChild(wrap); mark();
+  });
+}
+
+/* ------------------------------ labs ------------------------------ */
+var LABS = [
+ ['Lab 1 · Harness with a scripted model', 'Laptop · 3 h · needs 3.1', ['test_harness.py prints the lines shown in module 3.1', 'write_file and search_replace refuse paths under tests/ and reference/, with a new test', 'Every message is appended to a JSONL transcript and a session can be reloaded from it']],
+ ['Lab 2 · Claude adapter and first real task', 'Laptop · 4 h · needs Lab 1 and 4.1', ['claude_adapter.py completes one tool-use round trip against the API', 'Task: heat.c with r changed to 0.3. The agent restores stability and check_order.R passes', 'Turns, the three input-token fields, output tokens and cost of the run recorded in the notes']],
+ ['Lab 3 · Token accounting', 'Laptop · 2 h · needs Lab 2', ['Usage fields logged per turn; S and k fitted from the log', 'Measured cost within 10 % of the model of module 1.3 with current prices', 'cache_read_input_tokens greater than zero from the second turn on; one deliberate invalidation found and explained', 'One compaction triggered on purpose; a measured number from before it is still present after it']],
+ ['Lab 4 · First kernels on a device', 'GPU · 4 h · needs 2.2–2.4', ['saxpy.cu builds with nvcc and prints max error = 0', 'block_sum agrees with the CPU sum within log2(n)·ε·Σ|x|', 'Table of kernel time and transfer time for n = 2^10 … 2^26; device model and toolkit version recorded']],
+ ['Lab 5 · Heat equation on the GPU', 'GPU · 5 h · needs Lab 4', ['GPU convergence order within 1.9–2.1', 'CPU and GPU fields agree to 1e-12 relative, max norm, at N = 129', 'Measured cells per second and its ratio to the roofline bound recorded']],
+ ['Lab 6 · Izhikevich network port', 'GPU · 6 h · needs 2.6', ['CPU reference rates regenerated on your platform', 'GPU rates within 5 % of CPU over 10 s of simulated time', 'Two-sample KS test on ISI samples not rejected at 1 %', 'Time of first spike-for-spike divergence measured with and without --fmad=false']],
+ ['Lab 7 · Sparse network with scatter delivery', 'GPU · 7 h · needs Lab 6', ['CSR connectivity, 1000 synapses per neuron; N = 10^5 on a 16 GB card or 2×10^4 on a 2 GB card', 'Delivery by scatter with atomicAdd; statistics equal to the gather version on a 2000-neuron network', 'Real-time factor (simulated time / wall time) recorded']],
+ ['Lab 8 · Harness-driven port and optimization loop', 'GPU and harness · 9 h · needs Labs 2 and 7', ['The agent ports izh_input from gather to CSR scatter with the oracle of Lab 6 as verify_cmd', 'The agent cannot modify the oracle; an attempt is refused and logged', 'At least 5 optimization attempts in NOTEBOOK.md, each with hypothesis, prediction, measurement, decision', 'Every accepted change passes the R acceptance script of module 4.4 and is re-measured against the original baseline at the end']],
+ ['Lab 9 · MCP tool server in Rust', 'Laptop · 5 h · needs 4.2', ['A stdio server exposes summarize and verify; a client lists and calls both', 'Contract tests: missing field, wrong type and unknown field each return isError true', 'Leak test: an excluded column is absent from every response byte', 'Stress test: 10 000 calls without a crash; memory and p95 response time recorded']],
+ ['Lab 10 · Unattended run on Cloud Run with an R oracle', 'Cloud · 5 h · needs 4.3 and 4.4', ['The harness runs as a job under a service account with a viewer role on its inputs and a writer role on one staging bucket', 'API key read from Secret Manager; no key file in the image, the repository or the workstation', 'A run that exceeds the task timeout is ended by the platform; the transcript up to that point is in the bucket', 'check_order.R is the verify_cmd; the job exits non-zero when it fails']],
+ ['Capstone · A numerical code under a harness, end to end', 'GPU and cloud · 12 h · needs Parts 1–4', ['make check runs three oracles for a symplectic integrator: order 2.0 ± 0.1, bounded energy error without drift, time reversibility', 'Ensemble of 10^5 trajectories as a CUDA kernel launched through CuPy; passes the oracles against the CPU reference', 'Roofline bound computed; optimization loop run by the harness with the R acceptance script', 'Tools served by the Rust MCP server of Lab 9; the run executed as the job of Lab 10', 'R Markdown report in which every number is traceable to a line of NOTEBOOK.md']]
+];
+function renderLabs() {
+  var box = $('labs-list'); if (!box) return; box.textContent = '';
+  LABS.forEach(function (L, li) {
+    var d = el('div', 'lab'); d.appendChild(el('h3', '', L[0])); d.appendChild(el('div', 'meta', L[1]));
+    L[2].forEach(function (c, ci) {
+      var k = li + ':' + ci, l = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.id = 'lab-' + li + '-' + ci; cb.checked = !!state.labs[k];
+      cb.addEventListener('change', function () { if (cb.checked) state.labs[k] = 1; else delete state.labs[k]; save(); });
+      l.appendChild(cb); l.appendChild(el('span', '', c)); d.appendChild(l);
+    });
+    box.appendChild(d);
+  });
+}
+var notes = $('notes'), nt;
+if (notes) notes.addEventListener('input', function () { clearTimeout(nt); nt = setTimeout(function () { state.notes = notes.value; save(); }, 600); });
+function applyState() {
+  meter(); Array.prototype.forEach.call(document.querySelectorAll('.quiz'), renderQuiz); renderLabs();
+  if (notes && document.activeElement !== notes) notes.value = state.notes || '';
+}
+
+/* ------------------------------ planner ------------------------------ */
+(function () {
+  var d = $('pl-d'); var t = new Date(); d.value = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+  $('pl-h').value = 15;
+  function draw() {
+    var h = Math.max(1, num('pl-h', 15)), parts = [], idx = {};
+    counted.forEach(function (m) { var p = m.dataset.part; if (idx[p] === undefined) { idx[p] = parts.length; parts.push([p, 0]); } parts[idx[p]][1] += +m.dataset.hours; });
+    var tb = $('pl-t').tBodies[0]; tb.textContent = ''; var start = new Date(d.value + 'T12:00:00'); if (isNaN(start)) start = new Date(); var cum = 0, tot = 0;
+    parts.concat([['Total', null]]).forEach(function (p) {
+      var hrs = p[1] === null ? tot : p[1], tr = el('tr'); if (p[1] !== null) { cum += hrs; tot += hrs; }
+      var end = new Date(start.getTime() + Math.ceil(cum / h) * 7 * 864e5);
+      tr.appendChild(el('td', '', p[0])); tr.appendChild(el('td', 'num', String(hrs))); tr.appendChild(el('td', 'num', (hrs / h).toFixed(1)));
+      tr.appendChild(el('td', '', end.toISOString().slice(0, 10))); if (p[1] === null) tr.style.fontWeight = '600'; tb.appendChild(tr);
+    });
+  }
+  $('pl-h').addEventListener('input', draw); d.addEventListener('input', draw); draw();
+})();
+
+/* ------------------------------ subsystem map ------------------------------ */
+(function () {
+  var S = [
+   ['Agent loop', 'Alternates inference with action execution; owns stop conditions and failure recovery.', 'Mini-SWE-Agent: a linear while over one bash tool.', 'OpenHands: event-sourced conversation over a persistent event log, with parallel action batches.', 'Caps on turns, cost and wall clock; GPU declared as a resource so runs on it serialize; a stop guard tied to the oracle.'],
+   ['LLM integration', 'Speaks provider protocols; assembles the prompt; manages caching, thinking and routing.', 'Mini-SWE-Agent: one LiteLLM call and one Jinja template.', 'Hermes: five owned transports and 29 provider profiles. Codex: prompts delivered from a server-side model catalog.', 'A stable system prefix (invariants, units, build commands) so the cache holds across a long optimization session.'],
+   ['Tools and actions', 'Defines and executes what the agent can do, file editing above all.', 'Mini-SWE-Agent: bash only.', 'Claude Code: 43 typed tools with deferred loading. Codex: tool calls as executed code.', 'Build, run with timeout, summarize arrays, GPU status, benchmark. No tool returns raw arrays.'],
+   ['Memory and context', 'Rations the context window; persists knowledge across turns and sessions.', 'Mini-SWE-Agent: unbounded linear history.', 'Codex: cross-session memory maintained by a sub-agent. Gemini CLI: graph-based context distillation.', 'AGENTS.md with invariants; a lab notebook file; compaction that preserves every measured number.'],
+   ['Safety and permissions', 'Decides what runs, what asks and what is forbidden; isolates execution.', 'Mini-SWE-Agent: cost and step limits.', 'Codex: policy rules, an LLM approval reviewer and an OS sandbox on three platforms.', 'Read-only results directory; GPU-hour and job-count caps; protected oracle files.'],
+   ['Orchestration', 'Spawns and coordinates sub-agents; connects to other agents.', 'Aider: none, single-agent by design.', 'Claude Code: recursive composition. Omnigent: cross-vendor coordination one layer above.', 'Fan-out for parameter sweeps with a fixed result schema; an independent reviewer for accepted changes.'],
+   ['Extensibility', 'Lets users add capability: configuration, hooks, skills, plugins, MCP.', 'Mini-SWE-Agent: structural typing with Python protocols.', 'Pi: every feature is an extension. Codex: plugins distributed through a marketplace.', 'Skills for procedures (convergence study, profiling); a hook that runs the fast oracle after each edit; MCP for the job scheduler.']
+  ];
+  var chips = $('sub-chips'), det = $('sub-detail'), btns = [];
+  function show(i) {
+    btns.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); det.textContent = '';
+    var t = el('table'), tb = el('tbody'); t.appendChild(tb);
+    [['Role', 1], ['Minimal form observed', 2], ['Maximal form observed', 3], ['For a numerical repository', 4]].forEach(function (r) {
+      var tr = el('tr'); tr.appendChild(el('th', '', r[0])); tr.appendChild(el('td', '', S[i][r[1]])); tb.appendChild(tr);
+    });
+    var w = el('div', 'tablewrap'); w.appendChild(t); det.appendChild(w);
+  }
+  S.forEach(function (s, i) { var b = el('button', '', s[0]); b.type = 'button'; b.addEventListener('click', function () { show(i); }); chips.appendChild(b); btns.push(b); });
+  show(0);
+})();
+
+/* ------------------------------ loop Monte Carlo ------------------------------ */
+(function () {
+  function draw() {
+    var n = Math.max(1, Math.round(num('lp-n', 25))), p = Math.min(1, Math.max(0.01, num('lp-p', 0.6))), q = Math.min(0.5, Math.max(0, num('lp-q', 0.01))), T = Math.max(1, Math.round(num('lp-t', 90)));
+    var R = 4000, ok = [], haz = 0, cap = 0;
+    for (var r = 0; r < R; r++) { var k = 0, done = 0; for (var t = 1; t <= T; t++) { if (Math.random() < q) { haz++; done = -1; break; } if (Math.random() < p && ++k === n) { ok.push(t); done = 1; break; } } if (!done) cap++; }
+    ok.sort(function (a, b) { return a - b; });
+    $('lp-s').textContent = fmt(100 * ok.length / R, 1) + ' %'; $('lp-h').textContent = fmt(100 * haz / R, 1) + ' %'; $('lp-cap').textContent = fmt(100 * cap / R, 1) + ' %';
+    $('lp-m').textContent = ok.length ? String(ok[ok.length >> 1]) : '–';
+    var c = fit($('lp-c')), g = c.g, L = 34, B = 22, W = c.w - L - 8, H = c.h - B - 8, bins = Math.min(40, Math.max(1, T - n + 1)), hist = new Array(bins).fill(0);
+    ok.forEach(function (t) { hist[Math.min(bins - 1, Math.floor((t - n) / Math.max(1, T - n + 1) * bins))]++; });
+    var mx = Math.max.apply(null, hist.concat([1]));
+    g.strokeStyle = css('--line'); g.strokeRect(L, 8, W, H); g.fillStyle = css('--accent');
+    hist.forEach(function (v, i) { var bh = v / mx * (H - 4); g.fillRect(L + i * W / bins + 1, 8 + H - bh, Math.max(1, W / bins - 2), bh); });
+    g.fillStyle = css('--muted'); g.textAlign = 'left'; g.fillText(String(n), L, c.h - 6); g.textAlign = 'right'; g.fillText(T + ' turns', L + W, c.h - 6);
+    g.save(); g.translate(11, 8 + H / 2); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('successful runs', 0, 0); g.restore();
+  }
+  ['lp-n', 'lp-p', 'lp-q', 'lp-t'].forEach(function (i) { $(i).addEventListener('input', draw); }); onShow('loop', draw);
+})();
+
+/* ------------------------------ context cost ------------------------------ */
+(function () {
+  var ids = ['cx-s', 'cx-k', 'cx-t', 'cx-w', 'cx-f', 'cx-keep', 'cx-sum', 'cx-o', 'cx-pi', 'cx-po', 'cx-r', 'cx-cw'];
+  function draw() {
+    var S = num('cx-s', 12000), k = num('cx-k', 2500), T = Math.min(2000, Math.max(2, Math.round(num('cx-t', 120)))), W = num('cx-w', 2e5), f = num('cx-f', .5), keep = num('cx-keep', .3), sum = num('cx-sum', 3000), o = num('cx-o', 600);
+    var pi = num('cx-pi', 3) / 1e6, po = num('cx-po', 15) / 1e6, r = num('cx-r', .1), cw = num('cx-cw', 1.25);
+    var hist = 0, prev = 0, valid = false, n = 0, tin = 0, c0 = 0, c1 = 0, series = [];
+    for (var t = 1; t <= T; t++) {
+      var input = S + hist;
+      if (input > f * W && hist > sum) { n++; tin += input; c0 += input * pi + sum * po; c1 += (valid ? r * prev + cw * (input - prev) : input) * pi + sum * po; hist = sum + keep * hist; input = S + hist; valid = false; }
+      tin += input; c0 += input * pi + o * po;
+      c1 += (valid ? r * prev + cw * (input - prev) : (t > 1 ? r * S + cw * (input - S) : cw * input)) * pi + o * po;
+      prev = input; valid = true; series.push(input); hist += k;
+    }
+    var c2 = (T * S + k * T * (T - 1) / 2) * pi + T * o * po;
+    $('cx-n').textContent = String(n); $('cx-in').textContent = fmt(tin / 1e6, 2) + ' M'; $('cx-c0').textContent = '$' + fmt(c0, 2); $('cx-c1').textContent = '$' + fmt(c1, 2); $('cx-c2').textContent = '$' + fmt(c2, 2);
+    var c = fit($('cx-c')), g = c.g, L = 46, B = 22, PW = c.w - L - 8, PH = c.h - B - 8, ymax = Math.max(W, Math.max.apply(null, series)) * 1.05;
+    var X = function (t) { return L + (t - 1) / (T - 1) * PW; }, Y = function (v) { return 8 + PH - v / ymax * PH; };
+    g.strokeStyle = css('--line'); g.strokeRect(L, 8, PW, PH);
+    g.setLineDash([4, 3]); g.strokeStyle = css('--spike'); g.beginPath(); g.moveTo(L, Y(W)); g.lineTo(L + PW, Y(W)); g.stroke();
+    g.strokeStyle = css('--muted'); g.beginPath(); g.moveTo(L, Y(f * W)); g.lineTo(L + PW, Y(f * W)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = css('--accent'); g.lineWidth = 1.6; g.beginPath(); series.forEach(function (v, i) { var x = X(i + 1), y = Y(Math.min(v, ymax)); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = css('--muted'); g.textAlign = 'right'; g.fillText(fmt(W / 1000) + 'k', L - 4, Y(W) + 4); g.fillText(fmt(f * W / 1000) + 'k', L - 4, Y(f * W) + 4); g.fillText('0', L - 4, 8 + PH);
+    g.textAlign = 'left'; g.fillText('turn 1', L, c.h - 6); g.textAlign = 'right'; g.fillText('turn ' + T, L + PW, c.h - 6);
+    g.fillStyle = css('--spike'); g.fillText('window W', L + PW - 4, Y(W) - 4);
+  }
+  ids.forEach(function (i) { $(i).addEventListener('input', draw); }); onShow('context', draw);
+})();
+
+/* ------------------------------ policy ------------------------------ */
+(function () {
+  var rank = { forbid: 3, prompt: 2, allow: 1 };
+  function run() {
+    var cmd = $('pol-cmd').value.trim(), best = null;
+    $('pol-rules').value.split('\n').forEach(function (line) {
+      var m = line.trim().match(/^(allow|prompt|forbid)\s+(.+)$/); if (!m) return;
+      var pre = m[2].trim(); if (cmd === pre || cmd.indexOf(pre + ' ') === 0) { if (!best || rank[m[1]] > rank[best[0]] || (rank[m[1]] === rank[best[0]] && pre.length > best[1].length)) best = [m[1], pre]; }
+    });
+    var out = $('pol-out'); out.textContent = best ? best[0].toUpperCase() : 'PROMPT'; out.style.color = css(best && best[0] === 'allow' ? '--ok' : best && best[0] === 'forbid' ? '--spike' : '--ink');
+    $('pol-rule').textContent = best ? best[0] + ' ' + best[1] : 'none (default)';
+  }
+  $('pol-cmd').addEventListener('input', run); $('pol-rules').addEventListener('input', run); onShow('safety', run);
+})();
+
+/* ------------------------------ Amdahl ------------------------------ */
+(function () {
+  function draw() {
+    var f = Math.min(1, Math.max(0, num('am-f', .95))), s = Math.max(1, num('am-s', 100)), A = function (x) { return 1 / ((1 - f) + f / x); };
+    $('am-a').textContent = fmt(A(s), 2) + '×'; $('am-l').textContent = f >= 1 ? '∞' : fmt(1 / (1 - f), 1) + '×'; $('am-g').textContent = fmt((1 - f) + f * s, 1) + '×';
+    var c = fit($('am-c')), g = c.g, L = 40, B = 22, W = c.w - L - 8, H = c.h - B - 8, xmax = 4, ymax = Math.min(1e4, f >= 1 ? 1e4 : 1 / (1 - f)) * 1.1;
+    var X = function (x) { return L + Math.log10(x) / xmax * W; }, Y = function (y) { return 8 + H - y / ymax * H; };
+    g.strokeStyle = css('--line'); g.strokeRect(L, 8, W, H); g.strokeStyle = css('--accent'); g.lineWidth = 1.6; g.beginPath();
+    for (var i = 0; i <= 100; i++) { var x = Math.pow(10, i / 100 * xmax), y = Math.min(A(x), ymax); if (i) g.lineTo(X(x), Y(y)); else g.moveTo(X(x), Y(y)); } g.stroke(); g.lineWidth = 1;
+    g.fillStyle = css('--spike'); g.beginPath(); g.arc(X(Math.min(s, 1e4)), Y(Math.min(A(s), ymax)), 4, 0, 7); g.fill();
+    g.fillStyle = css('--muted'); g.textAlign = 'center'; [1, 10, 100, 1000, 10000].forEach(function (v) { g.fillText(String(v), X(v), c.h - 6); });
+    g.textAlign = 'right'; g.fillText(fmt(ymax / 1.1, 0) + '×', L - 4, Y(ymax / 1.1) + 4); g.fillText('1×', L - 4, Y(1) + 4); g.textAlign = 'left'; g.fillText('speedup against s (log scale)', L + 6, 20);
+  }
+  $('am-f').addEventListener('input', draw); $('am-s').addEventListener('input', draw); onShow('gpu-model', draw);
+})();
+
+/* ------------------------------ launch geometry ------------------------------ */
+(function () {
+  function run() { var n = Math.max(1, Math.round(num('lg-n', 1e6))), b = +$('lg-b').value, gr = Math.ceil(n / b);
+    $('lg-g').textContent = fmt(gr); $('lg-t').textContent = fmt(gr * b); $('lg-i').textContent = fmt(gr * b - n); $('lg-w').textContent = String(b / 32); }
+  $('lg-n').addEventListener('input', run); $('lg-b').addEventListener('change', run); run();
+})();
+
+/* ------------------------------ roofline ------------------------------ */
+(function () {
+  function draw() {
+    var fl = Math.max(.01, num('rf-f', 7)), by = Math.max(1, num('rf-b', 16)), P = Math.max(1, num('rf-p', 8100)), Bw = Math.max(1, num('rf-w', 320));
+    var I = fl / by, xs = P / Bw, bound = Math.min(P, I * Bw);
+    $('rf-i').textContent = fmt(I, 3); $('rf-x').textContent = fmt(xs, 1); $('rf-o').textContent = fmt(bound, 1); $('rf-e').textContent = (bound / fl).toExponential(2).replace('e+', '×10^') + ' G';
+    $('rf-r').textContent = I < xs ? 'bandwidth-bound' : 'arithmetic-bound';
+    var c = fit($('rf-c')), g = c.g, L = 50, B = 24, W = c.w - L - 8, H = c.h - B - 8, x0 = -2, x1 = 3, y1 = Math.log10(P) + .4, y0 = y1 - 5;
+    var X = function (v) { return L + (Math.log10(v) - x0) / (x1 - x0) * W; }, Y = function (v) { return 8 + H - (Math.log10(v) - y0) / (y1 - y0) * H; };
+    g.strokeStyle = css('--line'); g.strokeRect(L, 8, W, H); g.fillStyle = css('--muted'); g.textAlign = 'center';
+    for (var e = x0; e <= x1; e++) { var x = X(Math.pow(10, e)); g.beginPath(); g.moveTo(x, 8); g.lineTo(x, 8 + H); g.stroke(); g.fillText('10^' + e, x, c.h - 8); }
+    g.textAlign = 'right'; for (var k = Math.ceil(y0); k <= Math.floor(y1); k++) g.fillText('10^' + k, L - 4, Y(Math.pow(10, k)) + 4);
+    g.strokeStyle = css('--accent'); g.lineWidth = 1.8; g.beginPath(); g.moveTo(X(Math.pow(10, x0)), Y(Math.max(Math.pow(10, y0), Math.pow(10, x0) * Bw))); g.lineTo(X(xs), Y(P)); g.lineTo(X(Math.pow(10, x1)), Y(P)); g.stroke(); g.lineWidth = 1;
+    var px = X(Math.min(Math.max(I, 1e-2), 1e3)), py = Y(Math.max(bound, Math.pow(10, y0)));
+    g.setLineDash([3, 3]); g.strokeStyle = css('--spike'); g.beginPath(); g.moveTo(px, 8 + H); g.lineTo(px, py); g.stroke(); g.setLineDash([]);
+    g.fillStyle = css('--spike'); g.beginPath(); g.arc(px, py, 4.5, 0, 7); g.fill();
+    g.fillStyle = css('--muted'); g.textAlign = 'left'; g.fillText('Gflop/s against flop/byte (log–log)', L + 6, 20);
+  }
+  $('rf-k').addEventListener('change', function () { if (this.value !== 'custom') { var p = this.value.split(','); $('rf-f').value = p[0]; $('rf-b').value = p[1]; } draw(); });
+  ['rf-f', 'rf-b', 'rf-p', 'rf-w'].forEach(function (i) { $(i).addEventListener('input', draw); }); onShow('gpu-memory', draw);
+})();
+
+/* ------------------------------ Izhikevich network ------------------------------ */
+(function () {
+  var N = 1000, NE = 800, v, u, a, b, c, d, I, Wm, fired, t, ring, raf = 0, ctx = null, cw = 0, ch = 0, running = false, ready = false;
+  function gauss() { var u1 = Math.random() || 1e-9; return Math.sqrt(-2 * Math.log(u1)) * Math.cos(6.283185307 * Math.random()); }
+  function reset() {
+    v = new Float32Array(N); u = new Float32Array(N); a = new Float32Array(N); b = new Float32Array(N); c = new Float32Array(N); d = new Float32Array(N); I = new Float32Array(N);
+    Wm = new Float32Array(N * N); fired = []; t = 0; ring = { e: new Uint16Array(1000), i: new Uint16Array(1000) };
+    for (var i = 0; i < N; i++) { var r = Math.random();
+      if (i < NE) { a[i] = .02; b[i] = .2; c[i] = -65 + 15 * r * r; d[i] = 8 - 6 * r * r; } else { a[i] = .02 + .08 * r; b[i] = .25 - .05 * r; c[i] = -65; d[i] = 2; }
+      v[i] = -65; u[i] = b[i] * v[i]; }
+    for (var j = 0; j < N; j++) for (var k = 0; k < N; k++) Wm[j * N + k] = Math.random();   /* column j: weights from neuron j */
+  }
+  function step(draw) {
+    var de = +$('iz-de').value, we = +$('iz-we').value, wi = +$('iz-wi').value, i, n, col;
+    for (i = 0; i < NE; i++) I[i] = de * gauss(); for (; i < N; i++) I[i] = .4 * de * gauss();
+    for (n = 0; n < fired.length; n++) { var j = fired[n], s = j < NE ? we : -wi; col = j * N; for (i = 0; i < N; i++) I[i] += s * Wm[col + i]; }
+    fired = []; var ne = 0, ni = 0, x = (t % 1000) / 1000 * cw;
+    if (draw) { ctx.fillStyle = css('--bg'); ctx.fillRect(x, 0, Math.max(6, cw / 150), ch); }
+    for (i = 0; i < N; i++) {
+      var vi = v[i], ui = u[i];
+      vi += .5 * (.04 * vi * vi + 5 * vi + 140 - ui + I[i]); vi += .5 * (.04 * vi * vi + 5 * vi + 140 - ui + I[i]); ui += a[i] * (b[i] * vi - ui);
+      if (vi >= 30) { vi = c[i]; ui += d[i]; fired.push(i); if (i < NE) ne++; else ni++;
+        if (draw) { ctx.fillStyle = i < NE ? colE : colI; ctx.fillRect(x, i / N * ch, 1.3, 1.3); } }
+      v[i] = vi; u[i] = ui;
+    }
+    ring.e[t % 1000] = ne; ring.i[t % 1000] = ni; t++;
+  }
+  var colE, colI;
+  function readout() { var se = 0, si = 0, T = Math.min(t, 1000) || 1; for (var k = 0; k < 1000; k++) { se += ring.e[k]; si += ring.i[k]; }
+    $('iz-t').textContent = fmt(t); $('iz-re').textContent = fmt(se / NE / (T / 1000), 1); $('iz-ri').textContent = fmt(si / (N - NE) / (T / 1000), 1); $('iz-s').textContent = fmt((se + si) / T, 1); }
+  function prep() { var f = fit($('iz-c')); ctx = f.g; cw = f.w; ch = f.h; colE = css('--accent'); colI = css('--spike'); ctx.fillStyle = css('--bg'); ctx.fillRect(0, 0, cw, ch); }
+  function first() { if (!ready) { reset(); ready = true; } prep(); var keep = t; t = 0; ring.e.fill(0); ring.i.fill(0); for (var k = 0; k < 1000; k++) step(true); t = Math.max(keep, 1000); readout(); }
+  function frame() { if (!running || current() !== 'snn-gpu') { running = false; $('iz-run').textContent = 'Run'; return; } for (var k = 0; k < 10; k++) step(true); readout(); raf = requestAnimationFrame(frame); }
+  $('iz-run').addEventListener('click', function () { running = !running; this.textContent = running ? 'Pause' : 'Run'; if (running) frame(); });
+  $('iz-reset').addEventListener('click', function () { running = false; $('iz-run').textContent = 'Run'; ready = false; first(); });
+  onShow('snn-gpu', first);
+})();
+
+/* ------------------------------ Welch ------------------------------ */
+(function () {
+  function stats(s) { var x = s.split(/[\s,;]+/).map(parseFloat).filter(isFinite), n = x.length, m = x.reduce(function (p, q) { return p + q; }, 0) / n, v = x.reduce(function (p, q) { return p + (q - m) * (q - m); }, 0) / (n - 1); return { n: n, m: m, v: v }; }
+  function run() {
+    var A = stats($('wt-a').value), B = stats($('wt-b').value);
+    if (A.n < 2 || B.n < 2) { ['wt-s', 'wt-t', 'wt-d'].forEach(function (i) { $(i).textContent = '–'; }); $('wt-o').textContent = 'need 2 or more values each'; return; }
+    var sa = A.v / A.n, sb = B.v / B.n, tt = (A.m - B.m) / Math.sqrt(sa + sb), df = (sa + sb) * (sa + sb) / (sa * sa / (A.n - 1) + sb * sb / (B.n - 1)), sp = A.m / B.m;
+    $('wt-s').textContent = fmt(sp, 3) + '×'; $('wt-t').textContent = isFinite(tt) ? fmt(tt, 2) : '∞'; $('wt-d').textContent = isFinite(df) ? fmt(df, 1) : '–';
+    var ok = tt > 2.6 && sp > 1.03, o = $('wt-o'); o.textContent = ok ? 'accept' : (tt > 2.6 ? 'reject: below minimum effect' : 'reject: not distinguishable from noise'); o.style.color = css(ok ? '--ok' : '--spike');
+  }
+  $('wt-a').addEventListener('input', run); $('wt-b').addEventListener('input', run); onShow('opt-loop', run);
+})();
+
+applyState(); route();
+})();
+</script>
+</body>
+</html>

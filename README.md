@@ -19,6 +19,7 @@ HTML** — open them directly in a browser.
 - `tensors_kernels_course.html` — tensors & kernels for computing
 - `variational_course_companion.html` — calculus of variations companion
 - `variational_intelligent_systems_course.html` — variational methods for intelligent systems
+- `harness_gpu_course.html` — harness engineering for coding agents and GPU computing (CUDA C), with a production-stack part (Claude API, MCP in Rust, Google Cloud, R)
 
 ## Programming
 - `python_data_sense_course.html` — Python & data-sense practice course
