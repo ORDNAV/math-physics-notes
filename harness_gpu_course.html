@@ -1934,7 +1934,7 @@ var nav = $('nav'), links = {}, shown = {};
 function meter() {
   var n = counted.filter(function (m) { return state.done[m.id]; }).length;
   $('meter').style.width = (100 * n / counted.length) + '%';
-  $('meter-label').textContent = n + ' of ' + counted.length + ' modules complete';
+  $('meter-label').textContent = n + ' of ' + counted.length + ' sections complete';
   mods.forEach(function (m) {
     var a = links[m.id]; a.classList.toggle('done', !!state.done[m.id]);
     a.querySelector('.tick').textContent = state.done[m.id] ? '✓' : '·';
